@@ -1,0 +1,14 @@
+b'llvmpipe (LLVM 19.1.7, 256 bits)'
+box-blur.frag original 0:25(16): error: could not implicitly convert operands to arithmetic operator
+0:27(44): warning: `offset' used uninitialized
+0:31(17): error: could not implicitly convert operands to arithmetic operator
+PASS corrected box-blur.frag GLSL 110
+rounded-corners.frag original 0:19(2): error: initializer of type int cannot be assigned to variable of type float
+0:20(23): error: could not implicitly convert operands to arithmetic operator
+0:25(17): warning: `center_right' used uninitialized
+0:26(13): warning: `center_right' used uninitialized
+0:30(2): error: initializer of type int cannot be assigned to variable of type float
+0:31(2
+PASS corrected rounded-corners.frag GLSL 110
+PASS idempotent stop, protected flag and symlink unchanged
+PASS GPU log reads renderer evidence and excludes unrelated lines

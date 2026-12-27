@@ -1,0 +1,57 @@
+    install-stage)
+        [ -x "$BB" ] || die "Missing root manager BusyBox"
+        [ ! -e "$STAGE" ] && [ ! -L "$STAGE" ] && [ ! -e /data/local/tmp/lineage_stage ] || die "Existing OneOS installation preserved"
+        src=${2:-}
+        case "$src" in "$CACHE"/stage-*) ;; *) die "Invalid stage source";; esac
+        case "${src#"$CACHE"/stage-}" in *[!0-9a-f-]*|'') die "Invalid staging ID";; esac
+        [ -d "$src" ] && [ ! -L "$src" ] || die "Missing stage"
+        temp=$(mktemp -d /data/local/tmp/oneos-x520.XXXXXXXX) || die "Cannot create private stage"
+        mkdir -p "$temp/linux/session"
+        cp "$src/x520.sha256" "$temp/x520.sha256"
+        [ "$(digest "$temp/x520.sha256")" = "$INDEX" ] || die "Changed stage manifest"
+        while read -r sha name; do
+            [ -f "$src/$name" ] && [ ! -L "$src/$name" ] || die "Bad stage entry"
+            cp "$src/$name" "$temp/$name"
+            case "$name" in *.sh|linux/oe-start|zygote_exec|oneos_btaudio) chmod 755 "$temp/$name";; *) chmod 644 "$temp/$name";; esac
+        done < "$temp/x520.sha256"
+        verify_files "$temp"
+        chmod 755 "$temp/linux" "$temp/linux/session"
+        chmod 700 "$temp"
+        "$BB" mv -T "$temp" "$STAGE" || die "Cannot commit stage"
+        echo "OK:x520"
+        ;;
+    install-image)
+        src=${2:-}
+        [ "$src" = "$CACHE/images/import_staging.raw" ] && [ ! -L "$src" ] && [ -f "$src" ] || die "Invalid image path"
+        [ "${3:-}" = elementary ] && [ "${4:-}" = "$IMAGE" ] || die "Select the pinned SM-X520 elementary system.raw"
+        [ ! -e "$STAGE/system.raw" ] && [ ! -L "$STAGE/system.raw" ] || die "Installed image preserved"
+        is_mounted && die "Session mounted"
+        verify_files "$STAGE"
+        tmp=$(mktemp "$STAGE/.raw.XXXXXXXX") || die "Staging failed"
+        trap 'rm -f "$tmp"' EXIT
+        cp "$src" "$tmp"
+        [ "$(stat -c %s "$tmp")" = @BYTES@ ] && [ "$(digest "$tmp")" = "$IMAGE" ] &&
+        [ "$(detect_fstype "$tmp")" = erofs ] || die "Image integrity failure"
+        chmod 600 "$tmp"
+        echo "$IMAGE" > "$STAGE/rootfs.id"
+        echo elementary > "$STAGE/rootfs.distro"
+        mv "$tmp" "$STAGE/system.raw"
+        trap - EXIT
+        echo "OK:erofs:$IMAGE"
+        ;;
+    remove-image)
+        [ "$#" = 1 ] || die "No path arguments accepted"
+        [ "$(getenforce)" = Enforcing ] && [ "$(getprop init.svc.zygote)" = running ] &&
+            [ "$(getprop init.svc.surfaceflinger)" = running ] || die "Return to One UI first"
+        [ ! -e /data/local/tmp/lineage_stage ] || die "Another stage present"
+        [ -f "$STAGE/system.raw" ] && [ ! -L "$STAGE/rootfs.distro" ] || die "No installed image"
+        verify_install
+        for ns in /proc/1/mountinfo /proc/self/mountinfo; do
+            info=$(cat "$ns") || die "Cannot check mounts"
+            case "$info" in ''|*"$STAGE"*) die "Mount state uncertain or active";; esac
+        done
+        loops=$("$BB" losetup -a) || die "Cannot check loop devices"
+        case "$loops" in *"$STAGE"*|*system.raw*) die "Image may still be attached";; esac
+        rm "$STAGE/system.raw" || die "Could not remove base image"
+        echo "OK:removed-image"
+        ;;

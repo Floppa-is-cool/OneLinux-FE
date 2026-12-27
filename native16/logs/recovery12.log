@@ -1,0 +1,11 @@
+PASS X520 format, stride, blank and visible content checks
+PASS presenter-died ready False mock return requests 1
+PASS sf-died ready False mock return requests 1
+PASS desk-died ready False mock return requests 1
+PASS no-frames ready False mock return requests 1
+PASS stale ready True mock return requests 1
+PASS blank ready True mock return requests 1
+PASS no-desktop ready False mock return requests 1
+PASS manual ready True mock return requests 0
+PASS clean-exit ready True mock return requests 1
+PASS before-start ready False mock return requests 1

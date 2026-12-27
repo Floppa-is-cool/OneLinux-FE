@@ -1,0 +1,294 @@
+/dev/shm/pantheon16-fmEiFjMI
+_XSERVTransmkdir: Owner of /tmp/.X11-unix should be set to root
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Could not resolve keysym XF86CameraAccessEnable
+> Warning:          Could not resolve keysym XF86CameraAccessDisable
+> Warning:          Could not resolve keysym XF86CameraAccessToggle
+> Warning:          Could not resolve keysym XF86NextElement
+> Warning:          Could not resolve keysym XF86PreviousElement
+> Warning:          Could not resolve keysym XF86AutopilotEngageToggle
+> Warning:          Could not resolve keysym XF86MarkWaypoint
+> Warning:          Could not resolve keysym XF86Sos
+> Warning:          Could not resolve keysym XF86NavChart
+> Warning:          Could not resolve keysym XF86FishingChart
+> Warning:          Could not resolve keysym XF86SingleRangeRadar
+> Warning:          Could not resolve keysym XF86DualRangeRadar
+> Warning:          Could not resolve keysym XF86RadarOverlay
+> Warning:          Could not resolve keysym XF86TraditionalSonar
+> Warning:          Could not resolve keysym XF86ClearvuSonar
+> Warning:          Could not resolve keysym XF86SidevuSonar
+> Warning:          Could not resolve keysym XF86NavInfo
+Errors from xkbcomp are not fatal to the X server
+Authorization required, but no authorization protocol specified
+
+xdpyinfo:  unable to open display ":47".
+Private ARM64 X server ready, cookie enforced
+OE_GPU testing software
+OE_GPU GLX Gala resources compiled and linked, pixels passed, selected llvmpipe (LLVM 20.1.2, 128 bits)
+X520 GLX triangle and X11 pixels verified • OpenGL renderer string: llvmpipe (LLVM 20.1.2, 128 bits)
+libmutter-Message: 15:03:30.146: Running Mutter(Gala) (using mutter 46.2) as a X11 window and compositing manager
+libmutter-Message: 15:03:31.028: Enabling experimental feature 'scale-monitor-framebuffer'
+Xlib:  extension "DPMS" missing on display ":47".
+Window manager warning: Impossible to set scaling on crtc 59 to 1.000000, error id 2
+Window manager warning: Scalig CRTC 59 at 1.000000 failed
+
+Xlib:  extension "DPMS" missing on display ":47".
+
+** (gala:49733): WARNING **: 15:03:38.057: ShellClientsManager.vala:66: /home/pantheon/.config/io.elementary.desktop.wm.shell
+
+** (gala:49733): WARNING **: 15:03:38.059: ShellClientsManager.vala:66: /etc/xdg/io.elementary.desktop.wm.shell
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Could not resolve keysym XF86CameraAccessEnable
+> Warning:          Could not resolve keysym XF86CameraAccessDisable
+> Warning:          Could not resolve keysym XF86CameraAccessToggle
+> Warning:          Could not resolve keysym XF86NextElement
+> Warning:          Could not resolve keysym XF86PreviousElement
+> Warning:          Could not resolve keysym XF86AutopilotEngageToggle
+> Warning:          Could not resolve keysym XF86MarkWaypoint
+> Warning:          Could not resolve keysym XF86Sos
+> Warning:          Could not resolve keysym XF86NavChart
+> Warning:          Could not resolve keysym XF86FishingChart
+> Warning:          Could not resolve keysym XF86SingleRangeRadar
+> Warning:          Could not resolve keysym XF86DualRangeRadar
+> Warning:          Could not resolve keysym XF86RadarOverlay
+> Warning:          Could not resolve keysym XF86TraditionalSonar
+> Warning:          Could not resolve keysym XF86ClearvuSonar
+> Warning:          Could not resolve keysym XF86SidevuSonar
+> Warning:          Could not resolve keysym XF86NavInfo
+Errors from xkbcomp are not fatal to the X server
+
+** (gala:49733): WARNING **: 15:03:39.807: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+(gala:49733): Clutter-CRITICAL **: 15:03:39.864: clutter_actor_get_width: assertion 'CLUTTER_IS_ACTOR (self)' failed
+GLib-GIO-Message: 15:03:39.860: Adding GResources overlay '/io/elementary/desktop/gala/shaders/box-blur.frag=/run/one-elementary/box-blur.frag'
+GLib-GIO-Message: 15:03:39.870: Adding GResources overlay '/io/elementary/desktop/gala/shaders/rounded-corners.frag=/run/one-elementary/rounded-corners.frag'
+GLib-GIO-Message: 15:03:40.074: Adding GResources overlay '/io/elementary/desktop/gala/shaders/box-blur.frag=/run/one-elementary/box-blur.frag'
+GLib-GIO-Message: 15:03:40.076: Adding GResources overlay '/io/elementary/desktop/gala/shaders/rounded-corners.frag=/run/one-elementary/rounded-corners.frag'
+GLib-GIO-Message: 15:03:40.081: Mapped file '/run/one-elementary/box-blur.frag' as a resource overlay
+GLib-GIO-Message: 15:03:40.125: Mapped file '/run/one-elementary/box-blur.frag' as a resource overlay
+dbus-daemon[48716]: [session uid=1000 pid=48716] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.4' (uid=1000 pid=49863 comm="" label="kernel")
+Window manager warning: META_CURRENT_TIME used to choose focus window; focus window may not be correct.
+Window manager warning: Trying to re-add keybinding "switch-to-workspace-last".
+Window manager warning: Trying to re-add keybinding "move-to-workspace-last".
+
+(gala:49733): libmutter-WARNING **: 15:03:41.858: Failed to connect to colord daemon: Could not connect: No such file or directory
+Xlib:  extension "DPMS" missing on display ":47".
+
+(gala:49733): Clutter-CRITICAL **: 15:03:41.997: clutter_actor_get_width: assertion 'CLUTTER_IS_ACTOR (self)' failed
+dbus-daemon[48716]: [session uid=1000 pid=48716] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.6' (uid=1000 pid=49902 comm="" label="kernel")
+GLib-GIO-Message: 15:03:43.236: Adding GResources overlay '/io/elementary/desktop/gala/shaders/box-blur.frag=/run/one-elementary/box-blur.frag'
+GLib-GIO-Message: 15:03:43.244: Adding GResources overlay '/io/elementary/desktop/gala/shaders/rounded-corners.frag=/run/one-elementary/rounded-corners.frag'
+dbus-daemon[48716]: [session uid=1000 pid=48716] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+GLib-GIO-Message: 15:03:43.432: Adding GResources overlay '/io/elementary/desktop/gala/shaders/box-blur.frag=/run/one-elementary/box-blur.frag'
+GLib-GIO-Message: 15:03:43.450: Adding GResources overlay '/io/elementary/desktop/gala/shaders/rounded-corners.frag=/run/one-elementary/rounded-corners.frag'
+dbus-daemon[48716]: [session uid=1000 pid=48716] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.6' (uid=1000 pid=49902 comm="" label="kernel")
+
+** (gala:49733): WARNING **: 15:03:43.674: WindowStateSaver.vala:76: Unable to connect to logind bus: Could not connect: No such file or directory
+
+** (gala:49733): CRITICAL **: 15:03:43.805: SessionLocker.vala:160: Unable to connect to logind bus, screen locking disabled: Could not connect: No such file or directory
+
+** (gala:49733): WARNING **: 15:03:44.008: NotificationsManager.vala:49: NotificationsManager: Lost connection to notifications server
+
+** (gala:49733): WARNING **: 15:03:44.333: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Greeter wingpanel”
+
+** (gala:49733): WARNING **: 15:03:44.339: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Greeter Session Manager”
+
+** (gala:49733): WARNING **: 15:03:44.340: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Greeter”
+
+** (gala:49733): WARNING **: 15:03:44.344: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Greeter Settings Daemon”
+
+** (gala:49733): WARNING **: 15:03:44.350: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Installer wingpanel”
+
+** (gala:49733): CRITICAL **: 15:03:44.482: SessionLocker.vala:183: XDG_SEAT_PATH unset, screen locking disabled
+
+** (gala:49733): WARNING **: 15:03:44.826: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+GLib-GIO-Message: 15:03:48.928: Adding GResources overlay '/io/elementary/desktop/gala/shaders/box-blur.frag=/run/one-elementary/box-blur.frag'
+GLib-GIO-Message: 15:03:48.934: Adding GResources overlay '/io/elementary/desktop/gala/shaders/rounded-corners.frag=/run/one-elementary/rounded-corners.frag'
+
+** (gala:49733): WARNING **: 15:03:49.853: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+(io.elementary.wingpanel:49996): Gdk-CRITICAL **: 15:03:53.445: gdk_window_get_origin: assertion 'GDK_IS_WINDOW (window)' failed
+
+** (gala:49733): WARNING **: 15:03:54.857: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+GLib-GIO-Message: 15:03:58.799: Adding GResources overlay '/io/elementary/desktop/gala/shaders/box-blur.frag=/run/one-elementary/box-blur.frag'
+GLib-GIO-Message: 15:03:58.850: Adding GResources overlay '/io/elementary/desktop/gala/shaders/rounded-corners.frag=/run/one-elementary/rounded-corners.frag'
+
+** (gala:49733): WARNING **: 15:03:59.873: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+** (gala:49733): CRITICAL **: 15:04:00.025: gala_background_manager_swap_background_actor: assertion 'new_background_actor != null' failed
+
+** (gala:49733): CRITICAL **: 15:04:00.030: gala_background_manager_swap_background_actor: assertion 'new_background_actor != null' failed
+
+(io.elementary.wingpanel:49996): io.elementary.wingpanel.datetime-WARNING **: 15:04:02.130: TimeManager.vala:75: Could not connect: No such file or directory
+dbus-daemon[48716]: [session uid=1000 pid=48716] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+** (gala:49733): WARNING **: 15:04:04.882: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+** (gala-daemon-gtk3:49863): CRITICAL **: 15:04:06.246: Settings.vala:95: Could not connect: No such file or directory
+
+** (gala-daemon-gtk3:49863): CRITICAL **: 15:04:06.270: Settings.vala:136: Could not connect: No such file or directory
+
+(/usr/libexec/xdg-desktop-portal:49902): xdg-desktop-portal-WARNING **: 15:04:06.798: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:49902): xdg-desktop-portal-WARNING **: 15:04:06.859: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:49902): xdg-desktop-portal-WARNING **: 15:04:06.884: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+dbus-daemon[48716]: [session uid=1000 pid=48716] Activating service name='org.freedesktop.impl.portal.desktop.elementary.settings-daemon' requested by ':1.6' (uid=1000 pid=49902 comm="" label="kernel")
+
+(gala-daemon-gtk3:49863): Gtk-WARNING **: 15:04:08.668: Theme parsing error: gala-daemon.css:22:18: 'border-spacing' is not a valid property name
+
+** (io.elementary.settings-daemon.xdg-desktop-portal:52268): WARNING **: 15:04:09.858: Settings.vala:156: GSettings schema `org.freedesktop.appearance` not found on the system!
+dbus-daemon[48716]: [session uid=1000 pid=48716] Successfully activated service 'org.freedesktop.impl.portal.desktop.elementary.settings-daemon'
+
+** (gala:49733): WARNING **: 15:04:09.886: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+dbus-daemon[48716]: [session uid=1000 pid=48716] Activating service name='org.freedesktop.impl.portal.desktop.elementary.files' requested by ':1.6' (uid=1000 pid=49902 comm="" label="kernel")
+
+** (io.elementary.notifications:49859): CRITICAL **: 15:04:12.443: Settings.vala:114: Could not connect: No such file or directory
+
+** (io.elementary.notifications:49859): CRITICAL **: 15:04:12.481: Settings.vala:193: Could not connect: No such file or directory
+dbus-daemon[48716]: [session uid=1000 pid=48716] Successfully activated service 'org.freedesktop.impl.portal.desktop.elementary.files'
+
+** (gala:49733): WARNING **: 15:04:14.898: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+(/usr/libexec/xdg-desktop-portal:49902): xdg-desktop-portal-WARNING **: 15:04:16.884: Failed connect to PipeWire: Couldn't connect to PipeWire
+dbus-daemon[48716]: [session uid=1000 pid=48716] Successfully activated service 'org.freedesktop.portal.Desktop'
+
+** (io.elementary.wingpanel:49996): CRITICAL **: 15:04:17.986: Settings.vala:95: Could not connect: No such file or directory
+
+** (io.elementary.wingpanel:49996): CRITICAL **: 15:04:17.993: Settings.vala:136: Could not connect: No such file or directory
+
+** (io.elementary.dock:49999): CRITICAL **: 15:04:18.078: Settings.vala:114: Could not connect: No such file or directory
+
+** (io.elementary.dock:49999): CRITICAL **: 15:04:18.140: Settings.vala:193: Could not connect: No such file or directory
+
+** (io.elementary.notifications:49859): WARNING **: 15:04:18.854: Settings.vala:137: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Portal operation not allowed: Unable to open /proc/49859/root
+
+** (gala:49733): WARNING **: 15:04:19.943: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+(io.elementary.wingpanel:49996): io.elementary.wingpanel.datetime-CRITICAL **: 15:04:21.666: TimeManager.vala:101: Could not connect: No such file or directory
+
+(io.elementary.wingpanel:49996): io.elementary.wingpanel.datetime-CRITICAL **: 15:04:21.676: date_time_services_time_manager_on_unwatch: assertion 'conn != NULL' failed
+
+** (io.elementary.dock:49999): WARNING **: 15:04:22.339: Settings.vala:137: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Portal operation not allowed: Unable to open /proc/49999/root
+
+(io.elementary.dock:49999): GLib-GObject-CRITICAL **: 15:04:22.770: g_object_ref: assertion 'G_IS_OBJECT (object)' failed
+
+** (gala:49733): WARNING **: 15:04:24.968: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+** (gala:49733): WARNING **: 15:04:24.974: ToucheggBackend.vala:144: Maximum number of reconnections reached, aborting
+
+** (io.elementary.dock:49999): CRITICAL **: 15:04:26.201: SwitcherooControl.vala:26: Could not connect: No such file or directory
+
+** (io.elementary.dock:49999): CRITICAL **: 15:04:26.241: switcheroo_control_dbus_get_has_dual_gpu: assertion 'self != NULL' failed
+dbus-daemon[48716]: [session uid=1000 pid=48716] Activating service name='ca.desrt.dconf' requested by ':1.11' (uid=1000 pid=49999 comm="" label="kernel")
+dbus-daemon[48716]: [session uid=1000 pid=48716] Successfully activated service 'ca.desrt.dconf'
+
+** (io.elementary.dock:49999): CRITICAL **: 15:04:27.363: switcheroo_control_dbus_get_has_dual_gpu: assertion 'self != NULL' failed
+GLib-GIO-Message: 15:04:27.391: Mapped file '/run/one-elementary/rounded-corners.frag' as a resource overlay
+GLib-GIO-Message: 15:04:27.468: Mapped file '/run/one-elementary/box-blur.frag' as a resource overlay
+GLib-GIO-Message: 15:04:27.470: Mapped file '/run/one-elementary/box-blur.frag' as a resource overlay
+GLib-GIO-Message: 15:04:27.567: Mapped file '/run/one-elementary/rounded-corners.frag' as a resource overlay
+
+** (io.elementary.dock:49999): CRITICAL **: 15:04:27.958: switcheroo_control_dbus_get_has_dual_gpu: assertion 'self != NULL' failed
+X11 window manager ready
+Pantheon ready
+
+** (io.elementary.dock:49999): CRITICAL **: 15:04:28.900: switcheroo_control_dbus_get_has_dual_gpu: assertion 'self != NULL' failed
+
+** (io.elementary.dock:49999): CRITICAL **: 15:04:29.290: WorkspaceSystem.vala:92: DesktopIntegration is null
+
+** (io.elementary.settings-daemon:53673): WARNING **: 15:04:31.687: SystemUpdate.vala:59: Couldn't determine last offline results: no update results available
+Window manager warning: Buggy client sent a _NET_ACTIVE_WINDOW message with a timestamp of 0 for 0x1200004
+GLib-GIO-Message: 15:04:33.399: Adding GResources overlay '/io/elementary/desktop/gala/shaders/box-blur.frag=/run/one-elementary/box-blur.frag'
+GLib-GIO-Message: 15:04:33.400: Adding GResources overlay '/io/elementary/desktop/gala/shaders/rounded-corners.frag=/run/one-elementary/rounded-corners.frag'
+
+** (io.elementary.settings-daemon:53673): CRITICAL **: 15:04:36.159: UbuntuDrivers.vala:67: Failed to get ubuntu-drivers output
+
+** (io.elementary.settings-daemon:53673): CRITICAL **: 15:04:36.394: UbuntuDrivers.vala:111: Failed to get ubuntu-drivers output
+
+** (io.elementary.settings-daemon:53673): CRITICAL **: 15:04:36.403: PowerProfilesSync.vala:64: Lost connection to UPower
+
+** (io.elementary.settings-daemon:53673): CRITICAL **: 15:04:36.472: PowerProfilesSync.vala:86: Lost connection to power profiles daemon
+GLib-GIO-Message: 15:04:44.965: Adding GResources overlay '/io/elementary/desktop/gala/shaders/box-blur.frag=/run/one-elementary/box-blur.frag'
+GLib-GIO-Message: 15:04:44.995: Adding GResources overlay '/io/elementary/desktop/gala/shaders/rounded-corners.frag=/run/one-elementary/rounded-corners.frag'
+GLib-GIO-Message: 15:04:45.027: Adding GResources overlay '/io/elementary/desktop/gala/shaders/box-blur.frag=/run/one-elementary/box-blur.frag'
+GLib-GIO-Message: 15:04:45.125: Adding GResources overlay '/io/elementary/desktop/gala/shaders/rounded-corners.frag=/run/one-elementary/rounded-corners.frag'
+GLib-GIO-Message: 15:04:45.197: Adding GResources overlay '/io/elementary/desktop/gala/shaders/box-blur.frag=/run/one-elementary/box-blur.frag'
+GLib-GIO-Message: 15:04:45.254: Adding GResources overlay '/io/elementary/desktop/gala/shaders/rounded-corners.frag=/run/one-elementary/rounded-corners.frag'
+GLib-GIO-Message: 15:04:45.439: Adding GResources overlay '/io/elementary/desktop/gala/shaders/box-blur.frag=/run/one-elementary/box-blur.frag'
+GLib-GIO-Message: 15:04:45.457: Adding GResources overlay '/io/elementary/desktop/gala/shaders/rounded-corners.frag=/run/one-elementary/rounded-corners.frag'
+GLib-GIO-Message: 15:04:46.966: Adding GResources overlay '/io/elementary/desktop/gala/shaders/box-blur.frag=/run/one-elementary/box-blur.frag'
+GLib-GIO-Message: 15:04:46.985: Adding GResources overlay '/io/elementary/desktop/gala/shaders/rounded-corners.frag=/run/one-elementary/rounded-corners.frag'
+GLib-GIO-Message: 15:05:08.627: Mapped file '/run/one-elementary/rounded-corners.frag' as a resource overlay
+GLib-GIO-Message: 15:05:08.751: Mapped file '/run/one-elementary/box-blur.frag' as a resource overlay
+GLib-GIO-Message: 15:05:08.763: Mapped file '/run/one-elementary/box-blur.frag' as a resource overlay
+GLib-GIO-Message: 15:05:09.025: Mapped file '/run/one-elementary/rounded-corners.frag' as a resource overlay
+OE_GPU session panel colors verified in presenter buffer
+PASS nonblack center samples 3060 frame 18
+
+(io.elementary.dock:49999): GLib-GObject-CRITICAL **: 15:05:29.034: g_object_ref: assertion 'G_IS_OBJECT (object)' failed
+
+xwininfo: Window id: 0x21f (the root window) (has no name)
+
+  Root window id: 0x21f (the root window) (has no name)
+  Parent window id: 0x0 (none)
+     23 children:
+     0x1200004 "io.elementary.dock": ("io.elementary.dock" "io.elementary.dock")  325x160+989+1280  +989+1280
+        1 child:
+        0x1200005 (has no name): ()  1x1+-1+-1  +988+1279
+     0xe00003 "io.elementary.wingpanel": ("io.elementary.wingpanel" "Io.elementary.wingpanel")  2304x30+0+0  +0+0
+        1 child:
+        0xe00004 (has no name): ()  1x1+-1+-1  +-1+-1
+     0xa00004 "Pantheon session": ("mutter-x11-frames" "mutter-x11-frames")  589x398+857+564  +857+564
+        2 children:
+        0x1a00003 "Pantheon session": ("fe-panel.py" "Fe-panel.py")  535x310+27+48  +884+612
+PASS ARM64 Pantheon GIO discovered Switch to One UI
+Launching via Gio
+GLib-GIO-Message: 15:05:53.239: Mapped file '/run/one-elementary/rounded-corners.frag' as a resource overlay
+GLib-GIO-Message: 15:05:53.253: Mapped file '/run/one-elementary/box-blur.frag' as a resource overlay
+GLib-GIO-Message: 15:05:53.256: Mapped file '/run/one-elementary/box-blur.frag' as a resource overlay
+GLib-GIO-Message: 15:05:53.273: Mapped file '/run/one-elementary/rounded-corners.frag' as a resource overlay
+
+** (gala:49733): WARNING **: 15:05:53.294: WindowManager.vala:595: No transient found
+Confirmation mapped 10485769
+PASS Escape kept the desktop running
+Launching via Gio
+GLib-GIO-Message: 15:06:10.754: Mapped file '/run/one-elementary/rounded-corners.frag' as a resource overlay
+GLib-GIO-Message: 15:06:10.762: Mapped file '/run/one-elementary/box-blur.frag' as a resource overlay
+GLib-GIO-Message: 15:06:10.763: Mapped file '/run/one-elementary/box-blur.frag' as a resource overlay
+GLib-GIO-Message: 15:06:10.768: Mapped file '/run/one-elementary/rounded-corners.frag' as a resource overlay
+
+** (gala:49733): WARNING **: 15:06:10.772: WindowManager.vala:595: No transient found
+Confirmation mapped 10485773
+Confirming {'WINDOW': '29360131', 'X': '862', 'Y': '740', 'WIDTH': '633', 'HEIGHT': '149', 'SCREEN': '0'}
+PASS GTK action posted app request
+Switch to One UI confirmed, ending Pantheon
+Published 36 X4FB frames
+Stopped /usr/libexec/gsd-xsettings 0
+Stopped io.elementary.settings-daemon -15
+Stopped --sm-disable -2
+
+** (io.elementary.dock:49999): CRITICAL **: 15:06:15.060: WindowSystem.vala:59: GDBus.Error:org.freedesktop.DBus.Error.NoReply: Message recipient disconnected from message bus without replying
+
+** (io.elementary.dock:49999): CRITICAL **: 15:06:15.074: WorkspaceSystem.vala:99: GDBus.Error:org.freedesktop.DBus.Error.NoReply: Message recipient disconnected from message bus without replying
+
+(io.elementary.dock:49999): GLib-GIO-CRITICAL **: 15:06:15.078: g_list_store_remove: assertion '!g_sequence_iter_is_end (it)' failed
+Stopped /usr/libexec/gsd-sound 0
+
+** (io.elementary.dock:49999): CRITICAL **: 15:06:15.087: WorkspaceSystem.vala:99: GDBus.Error:org.freedesktop.DBus.Error.NoReply: Message recipient disconnected from message bus without replying
+
+** (io.elementary.dock:49999): CRITICAL **: 15:06:15.090: WorkspaceSystem.vala:99: GDBus.Error:org.freedesktop.DBus.Error.NoReply: Message recipient disconnected from message bus without replying
+
+** (io.elementary.dock:49999): CRITICAL **: 15:06:15.091: WorkspaceSystem.vala:99: GDBus.Error:org.freedesktop.DBus.Error.NoReply: Message recipient disconnected from message bus without replying
+
+** (io.elementary.dock:49999): CRITICAL **: 15:06:15.093: WindowSystem.vala:59: GDBus.Error:org.freedesktop.DBus.Error.NoReply: Message recipient disconnected from message bus without replying
+Stopped /usr/libexec/gsd-keyboard 0
+Stopped /usr/local/lib/registration.py -15
+Stopped /usr/local/lib/accounts.py -15
+Stopped --nopidfile 0
+
+** (io.elementary.notifications:49859): CRITICAL **: 15:06:15.523: __lambda15_: assertion 'conn != NULL' failed
+
+** (io.elementary.dock:49999): CRITICAL **: 15:06:15.556: dock_unity_handle_name_lost: assertion 'conn != NULL' failed
+Display and desktop stopped
+PASS ARM64 Xvfb, authenticated Pantheon and guest shutdown

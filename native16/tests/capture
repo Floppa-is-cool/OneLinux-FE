@@ -1,0 +1,27 @@
+#!/bin/bash
+# Host session test with only input and panel interaction simulated.
+set -euo pipefail
+export TMP_GUEST=${TMP_GUEST:-/tmp}
+python3 - <<'PY'
+from pathlib import Path
+src=Path('tests/desktop').read_text()
+src=src.replace(' -b "$w/mock-input:/opt/fe/input.py"', ' -b "$w/mock-input:/opt/fe/input.py" -b "$PWD/out/panel.py:/opt/fe/panel.py"')
+src=src.replace('head -15 "$w/runtime/windows"', '''for n in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    test -e "$w/runtime/desktop-online"
+    sleep 12
+    cp "$w/tmp/fb/fb.bin" "out/shot$n.fb"
+    echo "Captured $n"
+done''')
+Path('out/test-session').write_text(src)
+p=Path('guest/panel.py').read_text()
+p=p.replace('Gtk.main()', '''
+def open_test_app(name):
+    print("Capture test opening",name,flush=True)
+    subprocess.Popen(["dbus-run-session","--",name])
+    return False
+for delay, app in [(16,"io.elementary.files"),(72,"io.elementary.settings"),(127,"io.elementary.terminal")]:
+    GLib.timeout_add_seconds(delay,open_test_app,app)
+Gtk.main()''')
+Path('out/panel.py').write_text(p)
+PY
+bash out/test-session out/elementary.raw

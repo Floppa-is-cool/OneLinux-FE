@@ -1,0 +1,3 @@
+PASS APK GPU code and all local stage components match manifest
+PASS AArch64 PIE and shared library identities, server hash pins, stage launcher
+PASS mock GPU gate accepts paired libraries, rejects mismatches, traversal and corruption, skips software

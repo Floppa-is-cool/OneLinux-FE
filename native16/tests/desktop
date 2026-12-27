@@ -1,0 +1,54 @@
+#!/bin/bash
+# Host validation only. Run arm64 binaries on an x86 workstation using qemu.
+set -euo pipefail
+umask 077
+export PROOT_NO_SECCOMP=1
+test "$(id -u)" != 0
+w=$(mktemp -d "${TMP_GUEST:-/dev/shm}/test9-XXXXXXXX")
+echo "$w"
+root=$w/root
+fsck.erofs --extract="$root" --no-preserve-owner --preserve-perms "$1"
+mkdir -p "$w/runtime" "$w/tmp/.X11-unix" "$w/tmp/fb"
+# Emulate tablet input readiness only. No host input devices or Android services.
+cat > "$w/mock-input" <<'PY'
+import time
+from pathlib import Path
+Path('/run/user/12000/input-ready').touch()
+while not Path('/run/user/12000/stop').exists():time.sleep(.5)
+PY
+# Kernel SCM_CREDENTIALS reports the real host UID. Map only the passwd
+# and group entries in this disposable extraction for D-Bus EXTERNAL.
+sed "s/:12000:12000:/:$(id -u):$(id -g):/" "$root/etc/passwd" > "$w/passwd"
+sed "s/:12000:/:$(id -g):/" "$root/etc/group" > "$w/group"
+proot -b "$w/passwd:/etc/passwd" -b "$w/group:/etc/group" -q "$(command -v qemu-aarch64)" --kill-on-exit -r "$root" -w /home/pantheon  -b /dev/null -b /dev/zero -b /dev/urandom -b /dev/random -b /dev/pts -b /dev/ptmx -b /proc/self -b /proc/cpuinfo -b /proc/meminfo -b /proc/stat -b /proc/uptime -b /proc/version  -b "$w/mock-input:/opt/fe/input.py" -b "$w/runtime:/run/user/12000" -b "$w/tmp:/tmp"  /usr/bin/env -i HOME=/home/pantheon PATH=/usr/local/bin:/usr/bin:/bin USER=pantheon LANG=C.UTF-8 /usr/bin/python3 -B /opt/fe/session.py 3</dev/null 4</dev/null &
+child=$!
+trap 'touch "$w/runtime/stop"' EXIT
+for i in {1..300}; do
+ test -e "$w/runtime/desktop-online" && break
+ kill -0 "$child" || { wait "$child"; exit 1; }
+ sleep 1
+done
+test -e "$w/runtime/desktop-online"
+# Window registration alone can precede the compositor's first real paint.
+python3 - "$w/tmp/fb/fb.bin" <<'VIS'
+import time,sys,struct
+from pathlib import Path
+for _ in range(60):
+ time.sleep(2)
+ b=Path(sys.argv[1]).read_bytes()
+ seq=struct.unpack_from('<Q',b,32)[0]
+ center=sum(b[4096+i*4:4099+i*4]!=bytes(3) for y in range(540,900,8) for i in range(y*2304+880,y*2304+1424,8))
+ if center>2200:
+  print('PASS nonblack center samples',center,'frame',seq, flush=True)
+  time.sleep(12)
+  break
+else:raise TimeoutError('No central session panel visible')
+VIS
+test -e "$w/runtime/desktop-online"
+head -15 "$w/runtime/windows"
+if [ -n "${CAPTURE:-}" ]; then cp "$w/tmp/fb/fb.bin" "$CAPTURE"; fi
+test -s "$w/tmp/fb/fb.bin"
+touch "$w/runtime/stop"
+wait "$child"
+test -e "$w/runtime/returned" && test ! -e "$w/runtime/auth" && test ! -e "$w/tmp/.X11-unix/X47"
+echo 'PASS ARM64 Xvfb, authenticated Pantheon and guest shutdown'

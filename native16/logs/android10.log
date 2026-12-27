@@ -1,0 +1,5 @@
+PASS compiled APK model defaults, options round-trip, 60/90 Hz and eligibility tests
+PASS pre-boot battery, temperature, lock, missing readings, cancellation, stale authorization and duplicate dispatch
+OK Kotlin upstream ZIP and 29 stage files
+OK hash mismatch refused oneos_switch.sh
+OK hash mismatch refused linux/device.env

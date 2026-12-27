@@ -1,0 +1,63 @@
+WARNING: platform-tools package is not installed.
+Add android.sync.suppressAgpWarnings=MISSING_SDK_PACKAGE to the gradle.properties file to suppress this warning.
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:parseDebugLocalResources
+> Task :app:generateDebugRFile
+
+> Task :app:compileDebugKotlin FAILED
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/AnimatedTitleView.kt:36:49 Unresolved reference 'getBoldFont'.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/LauncherActivity.kt:32:39 Unresolved reference 'AdvancedActivity'.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/LauncherActivity.kt:32:63 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/LauncherActivity.kt:32:63 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+val <T> KClass<T>.java: Class<T>
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SwitchConfirm.kt:18:17 Unresolved reference 'EnvironmentActivity'.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SwitchConfirm.kt:22:23 Unresolved reference 'getString'.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SwitchConfirm.kt:36:53 Unresolved reference 'getString'.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SwitchConfirm.kt:36:97 Unresolved reference 'getString'.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SwitchConfirm.kt:37:54 Unresolved reference 'getString'.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SwitchConfirm.kt:37:99 Unresolved reference 'getString'.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SwitchConfirm.kt:47:58 Unresolved reference 'getColor'.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SwitchConfirm.kt:79:15 Unresolved reference 'startCheckedBoot'.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SystemsActivity.kt:78:39 Unresolved reference 'EnvironmentActivity'.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SystemsActivity.kt:78:39 Argument type mismatch: actual type is 'Class<uninferred T (of val <T> KClass<T>.java)>', but 'K (of fun <K> WHEN_CALL)' was expected.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SystemsActivity.kt:78:66 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SystemsActivity.kt:78:66 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+val <T> KClass<T>.java: Class<T>
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SystemsActivity.kt:78:76 Unresolved reference 'SetupProgressActivity'.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SystemsActivity.kt:78:76 Argument type mismatch: actual type is 'Class<uninferred T (of val <T> KClass<T>.java)>', but 'K (of fun <K> WHEN_CALL)' was expected.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SystemsActivity.kt:78:105 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SystemsActivity.kt:78:105 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+val <T> KClass<T>.java: Class<T>
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SystemsActivity.kt:93:65 Unresolved reference 'SetupProgressActivity'.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SystemsActivity.kt:93:94 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///workspace/native10/app-linux/app/src/main/java/com/fahadali/oneos/ui/SystemsActivity.kt:93:94 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+val <T> KClass<T>.java: Class<T>
+
+[Incubating] Problems report is available at: file:///workspace/native10/app-linux/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 10s
+7 actionable tasks: 7 executed

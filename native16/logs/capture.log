@@ -1,0 +1,431 @@
+/tmp/test9-JxZSwhO2
+_XSERVTransmkdir: Owner of /tmp/.X11-unix should be set to root
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Could not resolve keysym XF86CameraAccessEnable
+> Warning:          Could not resolve keysym XF86CameraAccessDisable
+> Warning:          Could not resolve keysym XF86CameraAccessToggle
+> Warning:          Could not resolve keysym XF86NextElement
+> Warning:          Could not resolve keysym XF86PreviousElement
+> Warning:          Could not resolve keysym XF86AutopilotEngageToggle
+> Warning:          Could not resolve keysym XF86MarkWaypoint
+> Warning:          Could not resolve keysym XF86Sos
+> Warning:          Could not resolve keysym XF86NavChart
+> Warning:          Could not resolve keysym XF86FishingChart
+> Warning:          Could not resolve keysym XF86SingleRangeRadar
+> Warning:          Could not resolve keysym XF86DualRangeRadar
+> Warning:          Could not resolve keysym XF86RadarOverlay
+> Warning:          Could not resolve keysym XF86TraditionalSonar
+> Warning:          Could not resolve keysym XF86ClearvuSonar
+> Warning:          Could not resolve keysym XF86SidevuSonar
+> Warning:          Could not resolve keysym XF86NavInfo
+Errors from xkbcomp are not fatal to the X server
+Authorization required, but no authorization protocol specified
+
+xdpyinfo:  unable to open display ":47".
+Private ARM64 X server ready, cookie enforced
+OpenGL renderer string: llvmpipe (LLVM 20.1.2, 128 bits)
+libmutter-Message: 19:39:34.599: Running Mutter(Gala) (using mutter 46.2) as a X11 window and compositing manager
+libmutter-Message: 19:39:34.946: Enabling experimental feature 'scale-monitor-framebuffer'
+dbus-daemon[27224]: [session uid=1000 pid=27224] Activating service name='ca.desrt.dconf' requested by ':1.3' (uid=1000 pid=27249 comm="" label="kernel")
+dbus-daemon[27224]: [session uid=1000 pid=27224] Successfully activated service 'ca.desrt.dconf'
+Xlib:  extension "DPMS" missing on display ":47".
+Window manager warning: Impossible to set scaling on crtc 59 to 1.000000, error id 2
+Window manager warning: Scalig CRTC 59 at 1.000000 failed
+
+Xlib:  extension "DPMS" missing on display ":47".
+
+** (gala:27254): WARNING **: 19:39:40.879: ShellClientsManager.vala:66: /home/pantheon/.config/io.elementary.desktop.wm.shell
+
+** (gala:27254): WARNING **: 19:39:40.881: ShellClientsManager.vala:66: /etc/xdg/io.elementary.desktop.wm.shell
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Could not resolve keysym XF86CameraAccessEnable
+> Warning:          Could not resolve keysym XF86CameraAccessDisable
+> Warning:          Could not resolve keysym XF86CameraAccessToggle
+> Warning:          Could not resolve keysym XF86NextElement
+> Warning:          Could not resolve keysym XF86PreviousElement
+> Warning:          Could not resolve keysym XF86AutopilotEngageToggle
+> Warning:          Could not resolve keysym XF86MarkWaypoint
+> Warning:          Could not resolve keysym XF86Sos
+> Warning:          Could not resolve keysym XF86NavChart
+> Warning:          Could not resolve keysym XF86FishingChart
+> Warning:          Could not resolve keysym XF86SingleRangeRadar
+> Warning:          Could not resolve keysym XF86DualRangeRadar
+> Warning:          Could not resolve keysym XF86RadarOverlay
+> Warning:          Could not resolve keysym XF86TraditionalSonar
+> Warning:          Could not resolve keysym XF86ClearvuSonar
+> Warning:          Could not resolve keysym XF86SidevuSonar
+> Warning:          Could not resolve keysym XF86NavInfo
+Errors from xkbcomp are not fatal to the X server
+
+** (gala:27254): WARNING **: 19:39:42.378: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+Window manager warning: META_CURRENT_TIME used to choose focus window; focus window may not be correct.
+Window manager warning: Trying to re-add keybinding "switch-to-workspace-last".
+Window manager warning: Trying to re-add keybinding "move-to-workspace-last".
+
+(gala:27254): libmutter-WARNING **: 19:39:43.624: Failed to connect to colord daemon: Could not connect: No such file or directory
+Xlib:  extension "DPMS" missing on display ":47".
+dbus-daemon[27224]: [session uid=1000 pid=27224] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.5' (uid=1000 pid=27352 comm="" label="kernel")
+
+** (gala:27254): WARNING **: 19:39:44.665: WindowStateSaver.vala:76: Unable to connect to logind bus: Could not connect: No such file or directory
+
+** (gala:27254): CRITICAL **: 19:39:44.674: SessionLocker.vala:160: Unable to connect to logind bus, screen locking disabled: Could not connect: No such file or directory
+
+** (gala:27254): WARNING **: 19:39:44.835: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Greeter wingpanel”
+
+** (gala:27254): WARNING **: 19:39:44.839: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Greeter Session Manager”
+
+** (gala:27254): WARNING **: 19:39:44.840: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Greeter”
+
+** (gala:27254): WARNING **: 19:39:44.868: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Greeter Settings Daemon”
+
+** (gala:27254): WARNING **: 19:39:44.870: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Installer wingpanel”
+
+** (gala:27254): WARNING **: 19:39:44.938: NotificationsManager.vala:49: NotificationsManager: Lost connection to notifications server
+dbus-daemon[27224]: [session uid=1000 pid=27224] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.7' (uid=1000 pid=27394 comm="" label="kernel")
+dbus-daemon[27224]: [session uid=1000 pid=27224] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[27224]: [session uid=1000 pid=27224] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.7' (uid=1000 pid=27394 comm="" label="kernel")
+
+** (gala:27254): WARNING **: 19:39:47.408: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+(io.elementary.wingpanel:27409): Gdk-CRITICAL **: 19:39:51.315: gdk_window_get_origin: assertion 'GDK_IS_WINDOW (window)' failed
+
+** (gala:27254): WARNING **: 19:39:52.592: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+** (gala:27254): WARNING **: 19:39:57.610: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+** (gala:27254): WARNING **: 19:40:02.624: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+** (gala:27254): CRITICAL **: 19:40:06.166: SessionLocker.vala:183: XDG_SEAT_PATH unset, screen locking disabled
+dbus-daemon[27224]: [session uid=1000 pid=27224] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+** (gala:27254): WARNING **: 19:40:07.627: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+(/usr/libexec/xdg-desktop-portal:27394): xdg-desktop-portal-WARNING **: 19:40:08.231: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:27394): xdg-desktop-portal-WARNING **: 19:40:08.253: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:27394): xdg-desktop-portal-WARNING **: 19:40:08.268: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+dbus-daemon[27224]: [session uid=1000 pid=27224] Activating service name='org.freedesktop.impl.portal.desktop.elementary.settings-daemon' requested by ':1.7' (uid=1000 pid=27394 comm="" label="kernel")
+
+** (gala-daemon-gtk3:27352): CRITICAL **: 19:40:09.168: Settings.vala:95: Could not connect: No such file or directory
+
+** (gala-daemon-gtk3:27352): CRITICAL **: 19:40:09.184: Settings.vala:136: Could not connect: No such file or directory
+
+** (io.elementary.settings-daemon.xdg-desktop-portal:27622): WARNING **: 19:40:09.634: Settings.vala:156: GSettings schema `org.freedesktop.appearance` not found on the system!
+dbus-daemon[27224]: [session uid=1000 pid=27224] Successfully activated service 'org.freedesktop.impl.portal.desktop.elementary.settings-daemon'
+dbus-daemon[27224]: [session uid=1000 pid=27224] Activating service name='org.freedesktop.impl.portal.desktop.elementary.files' requested by ':1.7' (uid=1000 pid=27394 comm="" label="kernel")
+
+(gala-daemon-gtk3:27352): Gtk-WARNING **: 19:40:10.295: Theme parsing error: gala-daemon.css:22:18: 'border-spacing' is not a valid property name
+dbus-daemon[27224]: [session uid=1000 pid=27224] Successfully activated service 'org.freedesktop.impl.portal.desktop.elementary.files'
+
+(io.elementary.wingpanel:27409): io.elementary.wingpanel.datetime-WARNING **: 19:40:10.832: TimeManager.vala:75: Could not connect: No such file or directory
+
+(/usr/libexec/xdg-desktop-portal:27394): xdg-desktop-portal-WARNING **: 19:40:11.277: Failed connect to PipeWire: Couldn't connect to PipeWire
+dbus-daemon[27224]: [session uid=1000 pid=27224] Successfully activated service 'org.freedesktop.portal.Desktop'
+
+** (io.elementary.dock:27411): CRITICAL **: 19:40:12.168: Settings.vala:114: Could not connect: No such file or directory
+
+** (io.elementary.notifications:27348): CRITICAL **: 19:40:12.164: Settings.vala:114: Could not connect: No such file or directory
+
+** (io.elementary.dock:27411): CRITICAL **: 19:40:12.242: Settings.vala:193: Could not connect: No such file or directory
+
+** (io.elementary.notifications:27348): CRITICAL **: 19:40:12.262: Settings.vala:193: Could not connect: No such file or directory
+
+** (io.elementary.wingpanel:27409): CRITICAL **: 19:40:12.395: Settings.vala:95: Could not connect: No such file or directory
+
+** (io.elementary.wingpanel:27409): CRITICAL **: 19:40:12.435: Settings.vala:136: Could not connect: No such file or directory
+
+** (gala:27254): WARNING **: 19:40:12.632: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+(io.elementary.wingpanel:27409): io.elementary.wingpanel.datetime-CRITICAL **: 19:40:16.966: TimeManager.vala:101: Could not connect: No such file or directory
+
+(io.elementary.wingpanel:27409): io.elementary.wingpanel.datetime-CRITICAL **: 19:40:16.992: date_time_services_time_manager_on_unwatch: assertion 'conn != NULL' failed
+
+** (io.elementary.dock:27411): WARNING **: 19:40:17.338: Settings.vala:137: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Portal operation not allowed: Unable to open /proc/27411/root
+
+(io.elementary.dock:27411): GLib-GObject-CRITICAL **: 19:40:17.622: g_object_ref: assertion 'G_IS_OBJECT (object)' failed
+
+** (gala:27254): WARNING **: 19:40:17.637: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+** (io.elementary.dock:27411): CRITICAL **: 19:40:19.935: SwitcherooControl.vala:26: Could not connect: No such file or directory
+
+** (io.elementary.dock:27411): CRITICAL **: 19:40:19.963: switcheroo_control_dbus_get_has_dual_gpu: assertion 'self != NULL' failed
+
+** (io.elementary.dock:27411): CRITICAL **: 19:40:20.236: switcheroo_control_dbus_get_has_dual_gpu: assertion 'self != NULL' failed
+
+** (io.elementary.dock:27411): CRITICAL **: 19:40:20.335: switcheroo_control_dbus_get_has_dual_gpu: assertion 'self != NULL' failed
+
+** (io.elementary.dock:27411): CRITICAL **: 19:40:20.507: switcheroo_control_dbus_get_has_dual_gpu: assertion 'self != NULL' failed
+
+** (io.elementary.notifications:27348): WARNING **: 19:40:20.630: Settings.vala:137: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Portal operation not allowed: Unable to open /proc/27348/root
+
+** (io.elementary.dock:27411): CRITICAL **: 19:40:20.699: WorkspaceSystem.vala:92: DesktopIntegration is null
+Window manager warning: Buggy client sent a _NET_ACTIVE_WINDOW message with a timestamp of 0 for 0x1000004
+
+** (gala:27254): WARNING **: 19:40:22.642: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+X11 window manager ready
+Pantheon ready
+
+** (io.elementary.settings-daemon:27713): WARNING **: 19:40:23.903: SystemUpdate.vala:59: Couldn't determine last offline results: no update results available
+
+** (io.elementary.settings-daemon:27713): CRITICAL **: 19:40:25.725: UbuntuDrivers.vala:67: Failed to get ubuntu-drivers output
+
+** (io.elementary.settings-daemon:27713): CRITICAL **: 19:40:25.835: UbuntuDrivers.vala:111: Failed to get ubuntu-drivers output
+
+** (io.elementary.settings-daemon:27713): CRITICAL **: 19:40:25.842: PowerProfilesSync.vala:64: Lost connection to UPower
+
+** (io.elementary.settings-daemon:27713): CRITICAL **: 19:40:25.861: PowerProfilesSync.vala:86: Lost connection to power profiles daemon
+
+(gala:27254): Clutter-WARNING **: 19:40:26.435: Can't update stage views actor unnamed [ClutterActor] is on because it needs an allocation.
+
+(gala:27254): Clutter-WARNING **: 19:40:26.437: Can't update stage views actor unnamed [MetaWindowActorX11] is on because it needs an allocation.
+
+(gala:27254): Clutter-WARNING **: 19:40:26.439: Can't update stage views actor unnamed [MetaSurfaceActorX11] is on because it needs an allocation.
+
+** (gala:27254): WARNING **: 19:40:27.660: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+** (gala:27254): WARNING **: 19:40:27.662: ToucheggBackend.vala:144: Maximum number of reconnections reached, aborting
+Capture test opening io.elementary.files
+dbus-daemon[27760]: [session uid=1000 pid=27760] Activating service name='org.a11y.Bus' requested by ':1.1' (uid=1000 pid=27775 comm="" label="kernel")
+
+(gala:27254): GLib-CRITICAL **: 19:40:53.989: Source ID 166 was not found when attempting to remove it
+
+(gala:27254): GLib-CRITICAL **: 19:40:53.990: Source ID 167 was not found when attempting to remove it
+dbus-daemon[27760]: [session uid=1000 pid=27760] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[27760]: [session uid=1000 pid=27760] Activating service name='org.gtk.vfs.Daemon' requested by ':1.0' (uid=1000 pid=27775 comm="" label="kernel")
+dbus-daemon[27760]: [session uid=1000 pid=27760] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[27760]: [session uid=1000 pid=27760] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.0' (uid=1000 pid=27775 comm="" label="kernel")
+dbus-daemon[27760]: [session uid=1000 pid=27760] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.4' (uid=1000 pid=27831 comm="" label="kernel")
+dbus-daemon[27760]: [session uid=1000 pid=27760] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+
+(/usr/libexec/xdg-desktop-portal:27831): xdg-desktop-portal-WARNING **: 19:41:00.909: Choosing gtk.portal for org.freedesktop.impl.portal.Lockdown as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:27831): xdg-desktop-portal-WARNING **: 19:41:00.912: The preferred method to match portal implementations to desktop environments is to use the portals.conf(5) configuration file
+dbus-daemon[27760]: [session uid=1000 pid=27760] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.4' (uid=1000 pid=27831 comm="" label="kernel")
+dbus-daemon[27801]: Activating service name='org.a11y.atspi.Registry' requested by ':1.1' (uid=1000 pid=27849 comm="" label="kernel")
+
+(xdg-desktop-portal-gtk:27849): xdg-desktop-portal-gtk-WARNING **: 19:41:02.932: error: Could not connect: No such file or directory
+
+dbus-daemon[27801]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+dbus-daemon[27760]: [session uid=1000 pid=27760] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+(/usr/libexec/xdg-desktop-portal:27831): xdg-desktop-portal-WARNING **: 19:41:04.606: Failed to create RealtimeKit proxy: Could not connect: No such file or directory
+
+(/usr/libexec/xdg-desktop-portal:27831): xdg-desktop-portal-WARNING **: 19:41:04.611: No skeleton to export
+
+(/usr/libexec/xdg-desktop-portal:27831): xdg-desktop-portal-WARNING **: 19:41:04.611: Choosing gtk.portal for org.freedesktop.impl.portal.FileChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:27831): xdg-desktop-portal-WARNING **: 19:41:04.642: Choosing gtk.portal for org.freedesktop.impl.portal.AppChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:27831): xdg-desktop-portal-WARNING **: 19:41:04.671: Choosing gtk.portal for org.freedesktop.impl.portal.Print as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:27831): xdg-desktop-portal-WARNING **: 19:41:04.700: Choosing gtk.portal for org.freedesktop.impl.portal.Notification as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:27831): xdg-desktop-portal-WARNING **: 19:41:04.728: Choosing gtk.portal for org.freedesktop.impl.portal.Inhibit as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:27831): xdg-desktop-portal-WARNING **: 19:41:04.758: Choosing gtk.portal for org.freedesktop.impl.portal.Access as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:27831): xdg-desktop-portal-WARNING **: 19:41:04.957: Failed connect to PipeWire: Couldn't connect to PipeWire
+
+(/usr/libexec/xdg-desktop-portal:27831): xdg-desktop-portal-WARNING **: 19:41:04.958: Choosing gtk.portal for org.freedesktop.impl.portal.Account as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:27831): xdg-desktop-portal-WARNING **: 19:41:04.983: Choosing gtk.portal for org.freedesktop.impl.portal.Email as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:27831): xdg-desktop-portal-WARNING **: 19:41:05.013: Choosing gtk.portal for org.freedesktop.impl.portal.DynamicLauncher as a last-resort fallback
+dbus-daemon[27760]: [session uid=1000 pid=27760] Successfully activated service 'org.freedesktop.portal.Desktop'
+dbus-daemon[27760]: [session uid=1000 pid=27760] Activating service name='org.gtk.vfs.UDisks2VolumeMonitor' requested by ':1.0' (uid=1000 pid=27775 comm="" label="kernel")
+
+(process:27907): GVFS-UDisks2-WARNING **: 19:41:06.752: Failed to connect to UDisks: Could not connect: No such file or directory
+
+(process:27907): GVFS-RemoteVolumeMonitorDaemon-WARNING **: 19:41:06.758: monitor says it's not supported
+dbus-daemon[27760]: [session uid=1000 pid=27760] Successfully activated service 'org.gtk.vfs.UDisks2VolumeMonitor'
+
+(process:27907): GVFS-RemoteVolumeMonitorDaemon-WARNING **: 19:41:07.008: monitor says it's not supported
+
+(io.elementary.files:27775): GVFS-RemoteVolumeMonitor-WARNING **: 19:41:07.016: remote volume monitor with dbus name org.gtk.vfs.UDisks2VolumeMonitor is not supported
+
+** (io.elementary.files:27775): CRITICAL **: 19:41:07.161: Settings.vala:95: Could not connect: No such file or directory
+
+** (io.elementary.files:27775): CRITICAL **: 19:41:07.163: Settings.vala:136: Could not connect: No such file or directory
+dbus-daemon[27760]: [session uid=1000 pid=27760] Activating service name='org.gnome.zeitgeist.Engine' requested by ':1.0' (uid=1000 pid=27775 comm="" label="kernel")
+dbus-daemon[27760]: [session uid=1000 pid=27760] Activating service name='org.freedesktop.thumbnails.Thumbnailer1' requested by ':1.0' (uid=1000 pid=27775 comm="" label="kernel")
+
+** (zeitgeist-daemon:27950): WARNING **: 19:41:16.231: zeitgeist-daemon.vala:476: Failed to open database "/home/pantheon/.local/share/zeitgeist/activity.sqlite" (unable to open database file)
+dbus-daemon[27760]: [session uid=1000 pid=27760] Activating service name='org.gnome.zeitgeist.SimpleIndexer' requested by ':1.12' (uid=1000 pid=27958 comm="" label="kernel")
+dbus-daemon[27760]: [session uid=1000 pid=27760] Successfully activated service 'org.gnome.zeitgeist.Engine'
+[31m[19:41:18.207996 WARNING][0m zeitgeist-daemon.vala:333: Failed to execute child process “zeitgeist-datahub” (No such file or directory)
+
+(process:27907): GVFS-RemoteVolumeMonitorDaemon-WARNING **: 19:41:18.975: monitor says it's not supported
+
+(tumblerd:27955): GVFS-RemoteVolumeMonitor-WARNING **: 19:41:18.991: remote volume monitor with dbus name org.gtk.vfs.UDisks2VolumeMonitor is not supported
+** Message: 19:41:19.073: Index must be upgraded. Doing full rebuild
+dbus-daemon[27760]: [session uid=1000 pid=27760] Successfully activated service 'org.gnome.zeitgeist.SimpleIndexer'
+
+(gala:27254): GLib-CRITICAL **: 19:41:19.356: Source ID 235 was not found when attempting to remove it
+
+(gala:27254): GLib-CRITICAL **: 19:41:19.438: Source ID 236 was not found when attempting to remove it
+dbus-daemon[27760]: [session uid=1000 pid=27760] Successfully activated service 'org.freedesktop.thumbnails.Thumbnailer1'
+PASS nonblack center samples 2680 frame 13
+dbus-daemon[27760]: [session uid=1000 pid=27760] Activating service name='ca.desrt.dconf' requested by ':1.0' (uid=1000 pid=27775 comm="" label="kernel")
+Window manager warning: Buggy client sent a _NET_ACTIVE_WINDOW message with a timestamp of 0 for 0x1c00003
+dbus-daemon[27760]: [session uid=1000 pid=27760] Successfully activated service 'ca.desrt.dconf'
+
+(io.elementary.dock:27411): GLib-GObject-CRITICAL **: 19:41:30.181: g_object_ref: assertion 'G_IS_OBJECT (object)' failed
+Captured 1
+Capture test opening io.elementary.settings
+dbus-daemon[28045]: [session uid=1000 pid=28045] Activating service name='org.gtk.vfs.Daemon' requested by ':1.0' (uid=1000 pid=28048 comm="" label="kernel")
+dbus-daemon[28045]: [session uid=1000 pid=28045] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[28045]: [session uid=1000 pid=28045] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.0' (uid=1000 pid=28048 comm="" label="kernel")
+dbus-daemon[28045]: [session uid=1000 pid=28045] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.2' (uid=1000 pid=28100 comm="" label="kernel")
+dbus-daemon[28045]: [session uid=1000 pid=28045] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+
+(/usr/libexec/xdg-desktop-portal:28100): xdg-desktop-portal-WARNING **: 19:41:55.003: Choosing gtk.portal for org.freedesktop.impl.portal.Lockdown as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28100): xdg-desktop-portal-WARNING **: 19:41:55.008: The preferred method to match portal implementations to desktop environments is to use the portals.conf(5) configuration file
+dbus-daemon[28045]: [session uid=1000 pid=28045] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.2' (uid=1000 pid=28100 comm="" label="kernel")
+Captured 2
+
+(xdg-desktop-portal-gtk:28118): xdg-desktop-portal-gtk-WARNING **: 19:41:56.969: error: Could not connect: No such file or directory
+
+dbus-daemon[28045]: [session uid=1000 pid=28045] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+(/usr/libexec/xdg-desktop-portal:28100): xdg-desktop-portal-WARNING **: 19:41:57.865: Failed to create RealtimeKit proxy: Could not connect: No such file or directory
+
+(/usr/libexec/xdg-desktop-portal:28100): xdg-desktop-portal-WARNING **: 19:41:57.875: No skeleton to export
+
+(/usr/libexec/xdg-desktop-portal:28100): xdg-desktop-portal-WARNING **: 19:41:57.875: Choosing gtk.portal for org.freedesktop.impl.portal.FileChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28100): xdg-desktop-portal-WARNING **: 19:41:57.911: Choosing gtk.portal for org.freedesktop.impl.portal.AppChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28100): xdg-desktop-portal-WARNING **: 19:41:57.951: Choosing gtk.portal for org.freedesktop.impl.portal.Print as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28100): xdg-desktop-portal-WARNING **: 19:41:57.978: Choosing gtk.portal for org.freedesktop.impl.portal.Notification as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28100): xdg-desktop-portal-WARNING **: 19:41:58.020: Choosing gtk.portal for org.freedesktop.impl.portal.Inhibit as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28100): xdg-desktop-portal-WARNING **: 19:41:58.056: Choosing gtk.portal for org.freedesktop.impl.portal.Access as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28100): xdg-desktop-portal-WARNING **: 19:41:58.345: Failed connect to PipeWire: Couldn't connect to PipeWire
+
+(/usr/libexec/xdg-desktop-portal:28100): xdg-desktop-portal-WARNING **: 19:41:58.350: Choosing gtk.portal for org.freedesktop.impl.portal.Account as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28100): xdg-desktop-portal-WARNING **: 19:41:58.388: Choosing gtk.portal for org.freedesktop.impl.portal.Email as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28100): xdg-desktop-portal-WARNING **: 19:41:58.443: Choosing gtk.portal for org.freedesktop.impl.portal.DynamicLauncher as a last-resort fallback
+dbus-daemon[28045]: [session uid=1000 pid=28045] Successfully activated service 'org.freedesktop.portal.Desktop'
+
+** (io.elementary.settings:28048): CRITICAL **: 19:41:58.700: Settings.vala:114: Could not connect: No such file or directory
+
+** (io.elementary.settings:28048): CRITICAL **: 19:41:58.707: Settings.vala:193: Could not connect: No such file or directory
+
+** (io.elementary.settings:28048): WARNING **: 19:42:00.026: Settings.vala:137: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: No such interface “org.freedesktop.portal.Settings” on object at path /org/freedesktop/portal/desktop
+dbus-daemon[28045]: [session uid=1000 pid=28045] Activating service name='org.a11y.Bus' requested by ':1.0' (uid=1000 pid=28048 comm="" label="kernel")
+dbus-daemon[28045]: [session uid=1000 pid=28045] Successfully activated service 'org.a11y.Bus'
+Captured 3
+dbus-daemon[28045]: [session uid=1000 pid=28045] Activating service name='ca.desrt.dconf' requested by ':1.0' (uid=1000 pid=28048 comm="" label="kernel")
+Window manager warning: Buggy client sent a _NET_ACTIVE_WINDOW message with a timestamp of 0 for 0x2200004
+dbus-daemon[28045]: [session uid=1000 pid=28045] Successfully activated service 'ca.desrt.dconf'
+Captured 4
+Captured 5
+Capture test opening io.elementary.terminal
+Captured 6
+dbus-daemon[28240]: [session uid=1000 pid=28240] Activating service name='org.gtk.vfs.Daemon' requested by ':1.0' (uid=1000 pid=28243 comm="" label="kernel")
+dbus-daemon[28240]: [session uid=1000 pid=28240] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[28240]: [session uid=1000 pid=28240] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.0' (uid=1000 pid=28243 comm="" label="kernel")
+dbus-daemon[28240]: [session uid=1000 pid=28240] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.2' (uid=1000 pid=28299 comm="" label="kernel")
+dbus-daemon[28240]: [session uid=1000 pid=28240] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+
+(/usr/libexec/xdg-desktop-portal:28299): xdg-desktop-portal-WARNING **: 19:42:49.090: Choosing gtk.portal for org.freedesktop.impl.portal.Lockdown as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28299): xdg-desktop-portal-WARNING **: 19:42:49.096: The preferred method to match portal implementations to desktop environments is to use the portals.conf(5) configuration file
+dbus-daemon[28240]: [session uid=1000 pid=28240] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.2' (uid=1000 pid=28299 comm="" label="kernel")
+dbus-daemon[28140]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=28048 comm="" label="kernel")
+dbus-daemon[28140]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+
+(xdg-desktop-portal-gtk:28317): xdg-desktop-portal-gtk-WARNING **: 19:42:51.387: error: Could not connect: No such file or directory
+
+dbus-daemon[28240]: [session uid=1000 pid=28240] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+(/usr/libexec/xdg-desktop-portal:28299): xdg-desktop-portal-WARNING **: 19:42:52.711: Failed to create RealtimeKit proxy: Could not connect: No such file or directory
+
+(/usr/libexec/xdg-desktop-portal:28299): xdg-desktop-portal-WARNING **: 19:42:52.717: No skeleton to export
+
+(/usr/libexec/xdg-desktop-portal:28299): xdg-desktop-portal-WARNING **: 19:42:52.718: Choosing gtk.portal for org.freedesktop.impl.portal.FileChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28299): xdg-desktop-portal-WARNING **: 19:42:52.745: Choosing gtk.portal for org.freedesktop.impl.portal.AppChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28299): xdg-desktop-portal-WARNING **: 19:42:52.768: Choosing gtk.portal for org.freedesktop.impl.portal.Print as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28299): xdg-desktop-portal-WARNING **: 19:42:52.793: Choosing gtk.portal for org.freedesktop.impl.portal.Notification as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28299): xdg-desktop-portal-WARNING **: 19:42:52.876: Choosing gtk.portal for org.freedesktop.impl.portal.Inhibit as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28299): xdg-desktop-portal-WARNING **: 19:42:52.903: Choosing gtk.portal for org.freedesktop.impl.portal.Access as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28299): xdg-desktop-portal-WARNING **: 19:42:53.123: Failed connect to PipeWire: Couldn't connect to PipeWire
+
+(/usr/libexec/xdg-desktop-portal:28299): xdg-desktop-portal-WARNING **: 19:42:53.124: Choosing gtk.portal for org.freedesktop.impl.portal.Account as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28299): xdg-desktop-portal-WARNING **: 19:42:53.161: Choosing gtk.portal for org.freedesktop.impl.portal.Email as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:28299): xdg-desktop-portal-WARNING **: 19:42:53.197: Choosing gtk.portal for org.freedesktop.impl.portal.DynamicLauncher as a last-resort fallback
+dbus-daemon[28240]: [session uid=1000 pid=28240] Successfully activated service 'org.freedesktop.portal.Desktop'
+
+** (io.elementary.terminal:28243): CRITICAL **: 19:42:53.362: Settings.vala:114: Could not connect: No such file or directory
+
+** (io.elementary.terminal:28243): CRITICAL **: 19:42:53.371: Settings.vala:193: Could not connect: No such file or directory
+
+** (io.elementary.terminal:28243): WARNING **: 19:42:54.590: Settings.vala:137: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: No such interface “org.freedesktop.portal.Settings” on object at path /org/freedesktop/portal/desktop
+dbus-daemon[28240]: [session uid=1000 pid=28240] Activating service name='org.a11y.Bus' requested by ':1.0' (uid=1000 pid=28243 comm="" label="kernel")
+dbus-daemon[28240]: [session uid=1000 pid=28240] Successfully activated service 'org.a11y.Bus'
+Captured 7
+dbus-daemon[28240]: [session uid=1000 pid=28240] Activating service name='ca.desrt.dconf' requested by ':1.0' (uid=1000 pid=28243 comm="" label="kernel")
+dbus-daemon[28240]: [session uid=1000 pid=28240] Successfully activated service 'ca.desrt.dconf'
+Window manager warning: Buggy client sent a _NET_ACTIVE_WINDOW message with a timestamp of 0 for 0x2600004
+Captured 8
+Captured 9
+dbus-daemon[28348]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=28243 comm="" label="kernel")
+dbus-daemon[28348]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+Captured 10
+Captured 11
+Captured 12
+Published 43 X4FB frames
+Stopped /usr/libexec/gsd-xsettings 0
+Stopped io.elementary.settings-daemon -15
+Stopped --sm-disable -2
+Stopped /usr/libexec/gsd-sound 0
+
+** (io.elementary.dock:27411): CRITICAL **: 19:43:58.031: WorkspaceSystem.vala:99: GDBus.Error:org.freedesktop.DBus.Error.NoReply: Message recipient disconnected from message bus without replying
+
+** (io.elementary.dock:27411): WARNING **: 19:43:58.032: WorkspaceSystem.vala:47: WorkspaceSystem.sync_windows: Unexpected window workspace index: 0
+
+** (io.elementary.dock:27411): WARNING **: 19:43:58.032: WorkspaceSystem.vala:47: WorkspaceSystem.sync_windows: Unexpected window workspace index: 0
+
+** (io.elementary.dock:27411): WARNING **: 19:43:58.032: WorkspaceSystem.vala:47: WorkspaceSystem.sync_windows: Unexpected window workspace index: 0
+Stopped /usr/libexec/gsd-keyboard 0
+Stopped /usr/local/lib/registration.py -15
+Stopped /usr/local/lib/accounts.py -15
+Stopped --nopidfile 0
+X connection to :47 broken (explicit kill or server shutdown).
+X connection to :47 broken (explicit kill or server shutdown).
+X connection to :47 broken (explicit kill or server shutdown).
+A connection to the bus can't be made
+A connection to the bus can't be made
+A connection to the bus can't be made
+
+(zeitgeist-fts:27975): GLib-GIO-WARNING **: 19:43:59.026: Error releasing name org.gnome.zeitgeist.SimpleIndexer: The connection is closed
+
+** (zeitgeist-fts:27975): WARNING **: 19:43:59.034: zeitgeist-fts.vala:252: The connection is closed
+
+(tumblerd:27955): tumblerd-CRITICAL **: 19:43:59.027: Name org.freedesktop.thumbnails.Cache1 lost on the message dbus, exiting.
+Display and desktop stopped
+
+(tumblerd:27955): tumblerd-CRITICAL **: 19:43:59.091: Name org.freedesktop.thumbnails.Manager1 lost on the message dbus, exiting.
+
+(tumblerd:27955): tumblerd-CRITICAL **: 19:43:59.097: Name org.freedesktop.thumbnails.Thumbnailer1 lost on the message dbus, exiting.
+[31m[19:43:59.162311 WARNING][0m zeitgeist-daemon.vala:453: The connection is closed
+A connection to the bus can't be made
+PASS ARM64 Xvfb, authenticated Pantheon and guest shutdown

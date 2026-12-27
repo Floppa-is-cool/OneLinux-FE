@@ -1,0 +1,47 @@
+# S10 FE compatibility path. Original switcher owns the Android lifecycle.
+set -eu
+[ "$DEVICE_ID" = x520 ] && [ "$ONEOS_DISTRO" = elementary ] && [ "$ONEOS_DE" = pantheon ] || exit 3
+{ [ "$ONEOS_GPU" = sw ] || [ "$ONEOS_GPU" = virgl ]; } && [ "$ONEOS_SHARE" = 0 ] || exit 3
+case "$ONEOS_HZ" in 60|90) ;; *) exit 3;; esac
+[ -x "$R/usr/bin/gala" ] && [ -x "$R/opt/fe/bin/Xvfb" ] || exit 3
+[ "$(readlink /proc/self/ns/mnt)" != "$(readlink /proc/1/ns/mnt)" ] || exit 3
+$BB mount --make-rprivate /
+mkdir -p "$D/fb" "$D/logs"
+$BB mount -t tmpfs -o mode=1777,size=256m,nosuid,nodev tmpfs "$R/tmp"
+$BB mount -t tmpfs -o mode=755,size=128m,nosuid,nodev tmpfs "$R/run"
+$BB mount -t tmpfs -o mode=755,size=32m,nosuid tmpfs "$R/dev"
+mkdir -p "$R/dev/shm" "$R/dev/pts" "$R/tmp/fb" "$R/tmp/.X11-unix" "$R/run/user/12000"
+chmod 1777 "$R/tmp/.X11-unix" "$R/dev/shm"
+for node in null zero random urandom; do
+    : > "$R/dev/$node"
+    $BB mount --bind "/dev/$node" "$R/dev/$node"
+done
+$BB mount -t devpts -o newinstance,ptmxmode=0666,mode=620 devpts "$R/dev/pts"
+ln -s pts/ptmx "$R/dev/ptmx"
+ln -s /proc/self/fd "$R/dev/fd"
+$BB mount -t proc -o nosuid,nodev,noexec,hidepid=2 proc "$R/proc"
+$BB mount -t tmpfs -o size=32m,mode=700,uid=12000,gid=12000,nosuid,nodev,noexec tmpfs "$D/fb"
+$BB mount --bind "$D/fb" "$R/tmp/fb"
+chown 12000:12000 "$R/run/user/12000"
+chmod 700 "$R/run/user/12000"
+cp "$LSTAGE/session-inner.sh" "$R/tmp/session-inner.sh"
+chmod 644 "$R/tmp/session-inner.sh"
+[ "$(cat /sys/class/input/event10/device/name)" = sec_touchscreen ]
+[ "$(cat /sys/class/input/event8/device/name)" = sec_e-pen ]
+# Use the common OneOS SurfaceFlinger handoff below.
+
+for fe in selector.py render_check.py fe-session.py fe-panel.py fe-desktop.py fe-pantheon.sh; do
+    cp "$LSTAGE/$fe" "$R/tmp/$fe"
+    chmod 644 "$R/tmp/$fe"
+done
+# Install into root-owned session tmpfs, preserving all files in the home directory.
+OE="$R/run/one-elementary"
+mkdir -p "$OE/applications"
+chmod 755 "$OE" "$OE/applications" "$R/run/user"
+for fe in switch-oneui.py one-ui-home.png dome.jpg box-blur.frag rounded-corners.frag; do
+    cp "$LSTAGE/$fe" "$OE/$fe"
+    chmod 644 "$OE/$fe"
+done
+entry=io.oneelementary.SwitchToOneUI.desktop
+cp "$LSTAGE/$entry" "$OE/applications/$entry"
+chmod 644 "$OE/applications/$entry"

@@ -1,0 +1,9 @@
+PASS APK, upstream ZIP, manifest, EROFS identity
+PASS absent, unknown, missing manifest and symlink cases
+PASS LEGACY-11 read-only check, integrity and mount gates, bad payload rejected, backup, interruption, resume, home and base preserved
+PASS LEGACY-12 read-only check, integrity and mount gates, bad payload rejected, backup, interruption, resume, home and base preserved
+PASS wrong model rejected, clean stage accepted, duplicate refused
+PASS unsafe share, wrong image ID and duplicate refused. Correct system.raw accepted
+PASS wrong graphics driver, changed keys and non-executable return helper refused
+PASS mocked preflight, mismatched touchscreen and missing EROFS rejected, no stage edits or dispatch
+PASS active mounts, loop, wrong device, path argument, link, unknown image refused. Removed only system.raw and reinstalled with persistence intact

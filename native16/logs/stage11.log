@@ -1,0 +1,5 @@
+PASS APK, upstream ZIP, manifest, EROFS identity
+PASS wrong model rejected, clean stage accepted, duplicate refused
+PASS unsafe share, wrong image ID and duplicate refused. Correct system.raw accepted
+PASS mocked preflight, mismatched touchscreen and missing EROFS rejected, no stage edits or dispatch
+PASS active mounts, loop, wrong device, path argument, link, unknown image refused. Removed only system.raw and reinstalled with persistence intact

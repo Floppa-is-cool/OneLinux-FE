@@ -1,0 +1,16 @@
+PASS software renderer identified and excluded: LLVMPIPE (LLVM 19.1.7, 256 bits)
+PASS packaged Java client, two VirGL surface clears and pixel readbacks
+PASS missing, oversized and empty renderer records rejected
+PASS empty, truncated and stale color responses rejected
+vtest_client_dispatch_commands: client context created.
+client: VTEST_CLIENT_DISCONNECTED
+Rejected VirGL renderer: virgl (Xclipse 540 llvmpipe)
+Rejected VirGL renderer: Xclipse 540
+Rejected VirGL renderer: virgl (Mali)
+Rejected VirGL renderer: virgl (Xclipse 5400)
+Rejected VirGL renderer: virgl (Xclipse 540 SwiftShader)
+Rejected VirGL renderer: virgl (LLVMPIPE)
+VirGL draw or presentation failed: ValueError
+VirGL draw or presentation failed: TimeoutExpired
+Rejected VirGL renderer: unknown
+PASS simulated Xclipse selection, rejection of software, wrong model and timeout, failed fallback refused

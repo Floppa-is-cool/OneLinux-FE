@@ -1,0 +1,94 @@
+[ "$n" -lt 50 ] || exit 3
+X400_HZ=$ONEOS_HZ
+export X400_HZ X400_NOFD=1
+$BB chroot "$R" /bin/sh /tmp/session-inner.sh "$FE_GPU" 3<"$INPUT_TOUCH" 4<"$INPUT_PEN" >"$D/logs/session-inner.log" 2>&1 &
+DESK=$!
+n=0
+while [ "$n" -lt 120 ]; do
+    kill -0 "$DESK" 2>/dev/null || exit 3
+    if [ -f "$D/fb/fb.bin" ] && [ ! -L "$D/fb/fb.bin" ]; then
+        gen=$($BB od -A n -t u8 -j 32 -N 8 "$D/fb/fb.bin" | tr -d ' \r\n')
+        case "$gen" in ''|*[!0-9]*) ;; *) [ "$gen" -gt 0 ] && break;; esac
+    fi
+    sleep 1
+    n=$((n+1))
+done
+[ "$n" -lt 120 ] || exit 3
+"$LSTAGE/display.sh" "$LSTAGE" "$D/fb/fb.bin" "$DISPLAY_WIDTH" "$DISPLAY_HEIGHT" --power > "$D/logs/display.log" 2>&1 &
+PRESENTER=$!
+# S10 FE. Read a fresh post counter from our private presenter log.
+# Surface submission alone is insufficient to establish physical visibility.
+shown=0; last=0; stale=0; boot=0; blank=0
+while kill -0 "$DESK" 2>/dev/null; do
+    if [ -e "$STAGE/data/oneos_rec_stop" ]; then
+        (set -C; : > "$R/run/user/12000/stop") 2>/dev/null || true
+        exit 0
+    fi
+    kill -0 "$SF_PID" 2>/dev/null || { say "SurfaceFlinger exited"; exit 3; }
+    kill -0 "$PRESENTER" 2>/dev/null || { say "Presenter exited"; exit 3; }
+    pulse=$("$BB" tail -n 10 "$D/logs/display.log" | "$BB" awk '/^X520_POST [0-9]+ [01]$/ {v=$2 ":" $3} END{print v}')
+    count=${pulse%:*}
+    case "$count" in ''|*[!0-9]*) count=0;; esac
+    stale=$((stale+1))
+    if [ "$count" -gt "$last" ]; then
+        stale=0; last=$count
+        if [ "${pulse#*:}" = 1 ]; then
+            blank=0
+            if [ "$shown" = 0 ] && [ -f "$R/run/user/12000/desktop-online" ]; then
+                echo "[UI Activator] Home activated! (oneos-linux x520 desktop)" >> /data/local/tmp/ui_activator.log
+                shown=1
+            fi
+        else
+            blank=$((blank+1))
+        fi
+    fi
+    [ "$stale" -lt 16 ] || { say "No surface posts"; exit 3; }
+    if [ "$shown" = 1 ]; then
+        [ "$blank" -lt 8 ] || { say "Blank framebuffer"; exit 3; }
+        [ -f "$R/run/user/12000/desktop-online" ] || [ -f "$R/run/user/12000/oneos_return" ] || exit 3
+    else
+        boot=$((boot+1))
+        [ "$boot" -lt 145 ] || { say "No usable desktop"; exit 3; }
+    fi
+    sleep 1
+done
+wait "$DESK" || exit 3
+# Relay only after a clean guest exit. The app has no access to the Android data tree.
+notify_oneos(){
+    dir=$STAGE/data
+    [ -d "$dir" ] && [ ! -L "$dir" ] || return 1
+    for part in user 0 com.fahadali.oneos.guest files; do
+        dir="$dir/$part"
+        [ ! -L "$dir" ] || return 1
+        if [ ! -d "$dir" ]; then mkdir -m 700 "$dir" || return 1; fi
+    done
+    req="$dir/oneos_return"
+    [ ! -L "$req" ] && [ ! -e "$req" ] || return 1
+    (umask 077; set -C; printf 'app\n' > "$req") || return 1
+    say "Switch to One UI requested via the OneOS watcher"
+}
+rt="$R/run/user/12000"
+if [ -f "$rt/returned" ] && [ ! -L "$rt/returned" ] &&
+   [ -f "$rt/oneos_return" ] && [ ! -L "$rt/oneos_return" ] &&
+   [ ! -e "$STAGE/data/oneos_rec_stop" ]; then
+    if notify_oneos; then
+        n=0
+        while [ "$n" -lt 12 ] && [ ! -e "$STAGE/data/oneos_rec_stop" ]; do
+            sleep 1
+            n=$((n+1))
+        done
+        # The upstream watcher consumes the token before starting its return
+        # script. Do not start a second recovery while the first is running.
+        if [ ! -e "$req" ]; then
+            say "OneOS watcher consumed the app request"
+            trap - EXIT
+        elif [ ! -e "$STAGE/data/oneos_rec_stop" ]; then
+            say "No watcher acknowledgement, requesting the standard exit fallback"
+            # Retract only our unconsumed request so a late watcher cannot re-read it.
+            if [ ! -L "$req" ] && [ -f "$req" ] && ! rm "$req"; then
+                if [ ! -e "$req" ]; then trap - EXIT; fi
+            fi
+        fi
+    fi
+fi
+exit 0

@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <application android:allowBackup="false" android:icon="@mipmap/ic_one_elementary" android:roundIcon="@mipmap/ic_one_elementary" android:label="@string/app_name"
+        android:theme="@style/Theme.OneOS" android:usesCleartextTraffic="false" android:supportsRtl="true">
+        <activity android:name="com.fahadali.oneos.ui.LauncherActivity" android:exported="true" android:launchMode="singleTop">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity>
+        <activity android:name="com.fahadali.oneos.ui.PicturesActivity" android:exported="false"/>
+        <activity android:name="com.fahadali.oneos.ui.HardwareActivity" android:exported="false"/>
+        <activity android:name="com.fahadali.oneos.ui.OnboardingActivity" android:exported="false"/>
+        <activity android:name="com.fahadali.oneos.ui.SetupProgressActivity" android:exported="false"/>
+        <activity android:name="com.fahadali.oneos.ui.EnvironmentActivity" android:exported="false"/>
+        <activity android:name="com.fahadali.oneos.ui.AdvancedActivity" android:exported="false"/>
+        <activity android:name="com.fahadali.oneos.ui.BootProgressActivity" android:exported="false"/>
+        <activity android:name=".ui.LogViewerActivity" android:exported="false"/>
+        <activity android:name="com.fahadali.oneos.ui.GapSplashActivity" android:theme="@style/Theme.OneOS.Handoff" android:exported="false" android:launchMode="singleTop" android:excludeFromRecents="true" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboardHidden"/>
+    </application>
+</manifest>

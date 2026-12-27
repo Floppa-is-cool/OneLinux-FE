@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<title>One Elementary</title>
+<defs>
+<linearGradient id="night" x1="0.13" y1="0" x2=".55" y2="1">
+ <stop stop-color="#213552"/><stop offset="1" stop-color="#070E21"/>
+</linearGradient>
+<linearGradient id="blue" x1=".2" y1="0" x2=".8" y2="1">
+ <stop stop-color="#4BBFFF"/><stop offset=".48" stop-color="#287FFA"/><stop offset="1" stop-color="#1D45DF"/>
+</linearGradient>
+<linearGradient id="frost" x1=".2" y1="0" x2=".65" y2="1">
+ <stop stop-color="#DFFFFF"/><stop offset=".45" stop-color="#75D7FF"/><stop offset="1" stop-color="#1B97FE"/>
+</linearGradient>
+<linearGradient id="ocean" x1=".1" y1="0" x2=".5" y2=".98">
+ <stop stop-color="#41CAFF"/><stop offset=".55" stop-color="#247CFA"/><stop offset="1" stop-color="#303ADC"/>
+</linearGradient>
+<linearGradient id="light" x1="0" y1="0" x2=".75" y2=".95">
+ <stop stop-color="#FFF"/><stop offset=".54" stop-color="#E9F7FF"/><stop offset="1" stop-color="#9DDEFF"/>
+</linearGradient>
+<linearGradient id="line" x2=".2" y2="1">
+ <stop stop-color="white" stop-opacity=".52"/><stop offset=".67" stop-color="#D6F1FF" stop-opacity=".08"/><stop offset="1" stop-color="#FFF" stop-opacity=".21"/>
+</linearGradient>
+</defs>
+<path d="M64 1C111 1 127 17 127 64S111 127 64 127 1 111 1 64 17 1 64 1Z" fill="url(#night)" stroke="url(#line)" stroke-width="1.25"/><g class="back"><path fill="url(#ocean)" d="M55 49C55 43 57.5 39.5 63 36.75L91 22.75C99 18.75 103 22 103 30.75V71.5C103 78 100.5 81.5 95 84.25L67 98.25C59 102.25 55 99 55 90.25Z"/></g>
+<g class="front">
+<path fill="url(#light)" d="M25 56.5C25 50 27.5 46.5 33 43.75L61 29.75C69 25.75 73 29 73 37.75V78.5C73 85 70.5 88.5 65 91.25L37 105.25C29 109.25 25 106 25 97.25Z"/>
+<clipPath id="window"><path d="M55 49C55 43 57.5 39.5 63 36.75L91 22.75C99 18.75 103 22 103 30.75V71.5C103 78 100.5 81.5 95 84.25L67 98.25C59 102.25 55 99 55 90.25Z"/></clipPath>
+<path clip-path="url(#window)" fill="url(#frost)" d="M25 56.5C25 50 27.5 46.5 33 43.75L61 29.75C69 25.75 73 29 73 37.75V78.5C73 85 70.5 88.5 65 91.25L37 105.25C29 109.25 25 106 25 97.25Z"/>
+<path stroke="url(#line)" fill="none" stroke-width=".8" d="M25 56.5C25 50 27.5 46.5 33 43.75L61 29.75C69 25.75 73 29 73 37.75V78.5C73 85 70.5 88.5 65 91.25L37 105.25C29 109.25 25 106 25 97.25Z"/>
+</g>
+</svg>

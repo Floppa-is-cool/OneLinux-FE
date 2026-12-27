@@ -1,0 +1,212 @@
+/workspace/native13/out/vtest-ArDS5vpD
+_XSERVTransmkdir: Owner of /tmp/.X11-unix should be set to root
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Could not resolve keysym XF86CameraAccessEnable
+> Warning:          Could not resolve keysym XF86CameraAccessDisable
+> Warning:          Could not resolve keysym XF86CameraAccessToggle
+> Warning:          Could not resolve keysym XF86NextElement
+> Warning:          Could not resolve keysym XF86PreviousElement
+> Warning:          Could not resolve keysym XF86AutopilotEngageToggle
+> Warning:          Could not resolve keysym XF86MarkWaypoint
+> Warning:          Could not resolve keysym XF86Sos
+> Warning:          Could not resolve keysym XF86NavChart
+> Warning:          Could not resolve keysym XF86FishingChart
+> Warning:          Could not resolve keysym XF86SingleRangeRadar
+> Warning:          Could not resolve keysym XF86DualRangeRadar
+> Warning:          Could not resolve keysym XF86RadarOverlay
+> Warning:          Could not resolve keysym XF86TraditionalSonar
+> Warning:          Could not resolve keysym XF86ClearvuSonar
+> Warning:          Could not resolve keysym XF86SidevuSonar
+> Warning:          Could not resolve keysym XF86NavInfo
+Errors from xkbcomp are not fatal to the X server
+Authorization required, but no authorization protocol specified
+
+xdpyinfo:  unable to open display ":47".
+Private ARM64 X server ready, cookie enforced
+OE_RENDER virgl (LLVMPIPE (LLVM 19.1.7, 256 bits))
+libmutter-Message: 09:59:47.077: Running Mutter(Gala) (using mutter 46.2) as a X11 window and compositing manager
+libmutter-Message: 09:59:47.407: Enabling experimental feature 'scale-monitor-framebuffer'
+Xlib:  extension "DPMS" missing on display ":47".
+Window manager warning: Impossible to set scaling on crtc 59 to 1.000000, error id 2
+Window manager warning: Scalig CRTC 59 at 1.000000 failed
+
+Xlib:  extension "DPMS" missing on display ":47".
+
+** (gala:8148): WARNING **: 09:59:50.517: ShellClientsManager.vala:66: /home/pantheon/.config/io.elementary.desktop.wm.shell
+
+** (gala:8148): WARNING **: 09:59:50.519: ShellClientsManager.vala:66: /etc/xdg/io.elementary.desktop.wm.shell
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Could not resolve keysym XF86CameraAccessEnable
+> Warning:          Could not resolve keysym XF86CameraAccessDisable
+> Warning:          Could not resolve keysym XF86CameraAccessToggle
+> Warning:          Could not resolve keysym XF86NextElement
+> Warning:          Could not resolve keysym XF86PreviousElement
+> Warning:          Could not resolve keysym XF86AutopilotEngageToggle
+> Warning:          Could not resolve keysym XF86MarkWaypoint
+> Warning:          Could not resolve keysym XF86Sos
+> Warning:          Could not resolve keysym XF86NavChart
+> Warning:          Could not resolve keysym XF86FishingChart
+> Warning:          Could not resolve keysym XF86SingleRangeRadar
+> Warning:          Could not resolve keysym XF86DualRangeRadar
+> Warning:          Could not resolve keysym XF86RadarOverlay
+> Warning:          Could not resolve keysym XF86TraditionalSonar
+> Warning:          Could not resolve keysym XF86ClearvuSonar
+> Warning:          Could not resolve keysym XF86SidevuSonar
+> Warning:          Could not resolve keysym XF86NavInfo
+Errors from xkbcomp are not fatal to the X server
+
+** (gala:8148): WARNING **: 09:59:51.568: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+dbus-daemon[8123]: [session uid=1000 pid=8123] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.4' (uid=1000 pid=8241 comm="" label="kernel")
+Window manager warning: META_CURRENT_TIME used to choose focus window; focus window may not be correct.
+Window manager warning: Trying to re-add keybinding "switch-to-workspace-last".
+Window manager warning: Trying to re-add keybinding "move-to-workspace-last".
+
+(gala:8148): libmutter-WARNING **: 09:59:52.927: Failed to connect to colord daemon: Could not connect: No such file or directory
+Xlib:  extension "DPMS" missing on display ":47".
+dbus-daemon[8123]: [session uid=1000 pid=8123] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.7' (uid=1000 pid=8297 comm="" label="kernel")
+
+** (gala:8148): WARNING **: 09:59:53.669: WindowStateSaver.vala:76: Unable to connect to logind bus: Could not connect: No such file or directory
+
+** (gala:8148): CRITICAL **: 09:59:53.682: SessionLocker.vala:160: Unable to connect to logind bus, screen locking disabled: Could not connect: No such file or directory
+
+** (gala:8148): WARNING **: 09:59:53.784: NotificationsManager.vala:49: NotificationsManager: Lost connection to notifications server
+
+** (gala:8148): WARNING **: 09:59:53.883: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Greeter wingpanel”
+
+** (gala:8148): WARNING **: 09:59:53.884: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Greeter Session Manager”
+
+** (gala:8148): WARNING **: 09:59:53.886: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Greeter”
+
+** (gala:8148): WARNING **: 09:59:53.887: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Greeter Settings Daemon”
+
+** (gala:8148): WARNING **: 09:59:53.889: ShellClientsManager.vala:103: Failed to check whether client should be launched on x, assuming yes: Key file does not have key “launch-on-x” in group “Installer wingpanel”
+
+** (gala:8148): CRITICAL **: 09:59:54.002: SessionLocker.vala:183: XDG_SEAT_PATH unset, screen locking disabled
+dbus-daemon[8123]: [session uid=1000 pid=8123] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[8123]: [session uid=1000 pid=8123] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.7' (uid=1000 pid=8297 comm="" label="kernel")
+
+** (gala:8148): WARNING **: 09:59:56.574: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+(io.elementary.wingpanel:8340): Gdk-CRITICAL **: 09:59:58.722: gdk_window_get_origin: assertion 'GDK_IS_WINDOW (window)' failed
+
+(io.elementary.wingpanel:8340): io.elementary.wingpanel.datetime-WARNING **: 09:59:59.280: TimeManager.vala:75: Could not connect: No such file or directory
+dbus-daemon[8123]: [session uid=1000 pid=8123] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+(/usr/libexec/xdg-desktop-portal:8297): xdg-desktop-portal-WARNING **: 09:59:59.970: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:8297): xdg-desktop-portal-WARNING **: 10:00:00.007: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:8297): xdg-desktop-portal-WARNING **: 10:00:00.021: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+dbus-daemon[8123]: [session uid=1000 pid=8123] Activating service name='org.freedesktop.impl.portal.desktop.elementary.settings-daemon' requested by ':1.7' (uid=1000 pid=8297 comm="" label="kernel")
+
+** (io.elementary.settings-daemon.xdg-desktop-portal:8496): WARNING **: 10:00:00.851: Settings.vala:156: GSettings schema `org.freedesktop.appearance` not found on the system!
+dbus-daemon[8123]: [session uid=1000 pid=8123] Successfully activated service 'org.freedesktop.impl.portal.desktop.elementary.settings-daemon'
+dbus-daemon[8123]: [session uid=1000 pid=8123] Activating service name='org.freedesktop.impl.portal.desktop.elementary.files' requested by ':1.7' (uid=1000 pid=8297 comm="" label="kernel")
+
+** (gala:8148): WARNING **: 10:00:01.577: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+dbus-daemon[8123]: [session uid=1000 pid=8123] Successfully activated service 'org.freedesktop.impl.portal.desktop.elementary.files'
+
+(/usr/libexec/xdg-desktop-portal:8297): xdg-desktop-portal-WARNING **: 10:00:02.581: Failed connect to PipeWire: Couldn't connect to PipeWire
+dbus-daemon[8123]: [session uid=1000 pid=8123] Successfully activated service 'org.freedesktop.portal.Desktop'
+
+** (io.elementary.wingpanel:8340): CRITICAL **: 10:00:02.840: Settings.vala:95: Could not connect: No such file or directory
+
+** (io.elementary.wingpanel:8340): CRITICAL **: 10:00:02.843: Settings.vala:136: Could not connect: No such file or directory
+
+** (io.elementary.notifications:8236): CRITICAL **: 10:00:02.857: Settings.vala:114: Could not connect: No such file or directory
+
+** (gala-daemon-gtk3:8241): CRITICAL **: 10:00:02.862: Settings.vala:95: Could not connect: No such file or directory
+
+** (io.elementary.notifications:8236): CRITICAL **: 10:00:02.867: Settings.vala:193: Could not connect: No such file or directory
+
+** (gala-daemon-gtk3:8241): CRITICAL **: 10:00:02.869: Settings.vala:136: Could not connect: No such file or directory
+
+** (io.elementary.dock:8345): CRITICAL **: 10:00:02.877: Settings.vala:114: Could not connect: No such file or directory
+
+** (io.elementary.dock:8345): CRITICAL **: 10:00:02.887: Settings.vala:193: Could not connect: No such file or directory
+
+(gala-daemon-gtk3:8241): Gtk-WARNING **: 10:00:03.446: Theme parsing error: gala-daemon.css:22:18: 'border-spacing' is not a valid property name
+
+(io.elementary.wingpanel:8340): io.elementary.wingpanel.datetime-CRITICAL **: 10:00:03.679: TimeManager.vala:101: Could not connect: No such file or directory
+
+(io.elementary.wingpanel:8340): io.elementary.wingpanel.datetime-CRITICAL **: 10:00:03.688: date_time_services_time_manager_on_unwatch: assertion 'conn != NULL' failed
+
+** (io.elementary.dock:8345): WARNING **: 10:00:04.723: Settings.vala:137: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Portal operation not allowed: Unable to open /proc/8345/root
+
+(io.elementary.dock:8345): GLib-GObject-CRITICAL **: 10:00:04.906: g_object_ref: assertion 'G_IS_OBJECT (object)' failed
+
+** (io.elementary.notifications:8236): WARNING **: 10:00:05.143: Settings.vala:137: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Portal operation not allowed: Unable to open /proc/8236/root
+
+** (gala:8148): WARNING **: 10:00:06.580: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+** (gala:8148): WARNING **: 10:00:11.584: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+** (gala:8148): WARNING **: 10:00:16.592: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+** (io.elementary.dock:8345): CRITICAL **: 10:00:16.696: SwitcherooControl.vala:26: Could not connect: No such file or directory
+
+** (io.elementary.dock:8345): CRITICAL **: 10:00:16.700: switcheroo_control_dbus_get_has_dual_gpu: assertion 'self != NULL' failed
+dbus-daemon[8123]: [session uid=1000 pid=8123] Activating service name='ca.desrt.dconf' requested by ':1.11' (uid=1000 pid=8345 comm="" label="kernel")
+
+** (io.elementary.dock:8345): CRITICAL **: 10:00:16.932: switcheroo_control_dbus_get_has_dual_gpu: assertion 'self != NULL' failed
+
+** (io.elementary.dock:8345): CRITICAL **: 10:00:17.007: switcheroo_control_dbus_get_has_dual_gpu: assertion 'self != NULL' failed
+
+** (io.elementary.dock:8345): CRITICAL **: 10:00:17.141: switcheroo_control_dbus_get_has_dual_gpu: assertion 'self != NULL' failed
+dbus-daemon[8123]: [session uid=1000 pid=8123] Successfully activated service 'ca.desrt.dconf'
+X11 window manager ready
+
+** (io.elementary.dock:8345): CRITICAL **: 10:00:17.209: WorkspaceSystem.vala:92: DesktopIntegration is null
+Pantheon ready
+
+** (io.elementary.settings-daemon:8690): WARNING **: 10:00:18.304: SystemUpdate.vala:59: Couldn't determine last offline results: no update results available
+Window manager warning: Buggy client sent a _NET_ACTIVE_WINDOW message with a timestamp of 0 for 0x1200004
+
+** (io.elementary.settings-daemon:8690): CRITICAL **: 10:00:19.488: UbuntuDrivers.vala:67: Failed to get ubuntu-drivers output
+
+** (io.elementary.settings-daemon:8690): CRITICAL **: 10:00:19.539: UbuntuDrivers.vala:111: Failed to get ubuntu-drivers output
+
+** (io.elementary.settings-daemon:8690): CRITICAL **: 10:00:19.551: PowerProfilesSync.vala:64: Lost connection to UPower
+
+** (io.elementary.settings-daemon:8690): CRITICAL **: 10:00:19.560: PowerProfilesSync.vala:86: Lost connection to power profiles daemon
+
+** (gala:8148): WARNING **: 10:00:21.594: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+** (gala:8148): WARNING **: 10:00:26.597: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+(io.elementary.dock:8345): GLib-GObject-CRITICAL **: 10:00:27.257: g_object_ref: assertion 'G_IS_OBJECT (object)' failed
+PASS nonblack center samples 2680 frame 27
+
+** (gala:8148): WARNING **: 10:00:31.599: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+** (gala:8148): WARNING **: 10:00:36.601: ToucheggBackend.vala:136: Error connecting to Touchégg daemon: Could not connect: Connection refused
+
+** (gala:8148): WARNING **: 10:00:36.601: ToucheggBackend.vala:144: Maximum number of reconnections reached, aborting
+
+xwininfo: Window id: 0x21f (the root window) (has no name)
+
+  Root window id: 0x21f (the root window) (has no name)
+  Parent window id: 0x0 (none)
+     23 children:
+     0x1200004 "io.elementary.dock": ("io.elementary.dock" "io.elementary.dock")  385x160+959+1292  +959+1292
+        1 child:
+        0x1200005 (has no name): ()  1x1+-1+-1  +958+1291
+     0xe00003 "io.elementary.wingpanel": ("io.elementary.wingpanel" "Io.elementary.wingpanel")  2304x30+0+0  +0+0
+        1 child:
+        0xe00004 (has no name): ()  1x1+-1+-1  +-1+-1
+     0xa00004 "Pantheon session": ("mutter-x11-frames" "mutter-x11-frames")  589x398+857+564  +857+564
+        2 children:
+        0x1a00003 "Pantheon session": ("fe-panel.py" "Fe-panel.py")  535x310+27+48  +884+612
+Published 27 X4FB frames
+Stopped /usr/libexec/gsd-xsettings 0
+Stopped io.elementary.settings-daemon -15
+Stopped --sm-disable -2
+
+** (io.elementary.dock:8345): CRITICAL **: 10:00:43.406: WindowSystem.vala:59: GDBus.Error:org.freedesktop.DBus.Error.NoReply: Message recipient disconnected from message bus without replying
+Stopped /usr/libexec/gsd-sound 0
+Stopped /usr/libexec/gsd-keyboard 0
+Stopped /usr/local/lib/registration.py -15
+Stopped /usr/local/lib/accounts.py -15
+Stopped --nopidfile 0
+Display and desktop stopped
+PASS ARM64 Xvfb, authenticated Pantheon and guest shutdown

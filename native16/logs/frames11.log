@@ -1,0 +1,3 @@
+Published 1 X4FB frames
+PASS landscape, touch primary slot, stylus click, barrel, release, loss of sync
+PASS X4FB 2304x1440 header, sequence, BGRA, overwrite refusal, public and corrupt XWD refused

@@ -1,0 +1,4 @@
+PASS layout activity and included layout IDs
+PASS layout-w600dp-h480dp activity and included layout IDs
+PASS packaged DEX includes all activities, private splash component matches, preflight precedes dispatch
+PASS APK home bytes and native bridge match project

@@ -1,0 +1,4 @@
+package: name='com.oneos.linux.x520.nativeport' versionCode='11' versionName='0.11.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+uses-permission: name='android.permission.INTERNET'
+application-label:'OneOS'
+launchable-activity: name='com.fahadali.oneos.ui.LauncherActivity'  label='' icon=''

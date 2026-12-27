@@ -1,0 +1,3 @@
+PASS APK, upstream ZIP, manifest, EROFS identity
+PASS wrong model rejected, clean stage accepted, duplicate refused
+PASS unsafe share, wrong image ID and duplicate refused. Correct system.raw accepted

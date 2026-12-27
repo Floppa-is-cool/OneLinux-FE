@@ -1,0 +1,14 @@
+/usr/bin/io.elementary.files Uid: 0   Gid: 0  Access: 0755/rwxr-xr-x
+/usr/bin/io.elementary.terminal Uid: 0   Gid: 0  Access: 0755/rwxr-xr-x
+/usr/bin/io.elementary.settings Uid: 0   Gid: 0  Access: 0755/rwxr-xr-x
+/usr/bin/io.elementary.wingpanel Uid: 0   Gid: 0  Access: 0755/rwxr-xr-x
+/usr/bin/io.elementary.dock Uid: 0   Gid: 0  Access: 0755/rwxr-xr-x
+/usr/bin/gala Uid: 0   Gid: 0  Access: 0755/rwxr-xr-x
+/usr/bin/setpriv Uid: 0   Gid: 0  Access: 0755/rwxr-xr-x
+/usr/bin/xdpyinfo Uid: 0   Gid: 0  Access: 0755/rwxr-xr-x
+/usr/bin/glxinfo Uid: 0   Gid: 0  Access: 0777/rwxrwxrwx
+/usr/bin/xprop Uid: 0   Gid: 0  Access: 0755/rwxr-xr-x
+/usr/bin/xwininfo Uid: 0   Gid: 0  Access: 0755/rwxr-xr-x
+/usr/bin/xinput Uid: 0   Gid: 0  Access: 0755/rwxr-xr-x
+/opt/fe/bin/Xvfb Uid: 0   Gid: 0  Access: 0755/rwxr-xr-x
+/usr/lib/aarch64-linux-gnu/libXtst.so.6 Uid: 0   Gid: 0  Access: 0777/rwxrwxrwx

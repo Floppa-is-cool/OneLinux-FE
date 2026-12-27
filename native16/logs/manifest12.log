@@ -1,0 +1,6 @@
+package: name='com.oneos.linux.x520.nativeport' versionCode='12' versionName='0.12.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.BLUETOOTH_CONNECT'
+application-label:'One Elementary'
+launchable-activity: name='com.fahadali.oneos.ui.LauncherActivity'  label='' icon=''

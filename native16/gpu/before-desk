@@ -1,0 +1,17 @@
+# Registered Android server, running as the same non-root identity as Pantheon.
+# The shared endpoint is one filesystem socket in this session's private tmpfs.
+FE_GPU=0
+if [ "$ONEOS_GPU" = virgl ]; then
+    if [ -f "$LSTAGE/fe-libs" ] && [ ! -L "$LSTAGE/fe-libs" ]; then
+        libs=$(cat "$LSTAGE/fe-libs")
+        (cd "$R/run/user/12000" && exec "$LSTAGE/oe-start" "$libs") </dev/null >"$D/logs/virgl.log" 2>&1 &
+        BRIDGE=$!
+        n=0
+        while [ "$n" -lt 50 ] && kill -0 "$BRIDGE" 2>/dev/null; do
+            if [ -S "$R/run/user/12000/virgl" ]; then FE_GPU=1; break; fi
+            sleep 0.1
+            n=$((n+1))
+        done
+    fi
+    [ "$FE_GPU" = 1 ] || say "GPU endpoint unavailable, testing llvmpipe"
+fi

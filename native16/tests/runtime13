@@ -1,0 +1,18 @@
+#!/bin/bash
+set -eu
+# Reuse the full host suite and its mock digitizer. Only swap in this release's staged session.
+python3 - <<'PY'
+from pathlib import Path
+src=Path('tests/desktop').read_text()
+a=src.index('w=$(mktemp')
+b=src.index('mkdir -p "$w/runtime"',a)
+src=src[:a]+'''w=$(mktemp -d "$PWD/out/pantheon-XXXXXXXX")
+echo "$w"
+root=$PWD/out/fs
+mkdir "$w/tmp"
+cp stage/linux/{selector.py,render_check.py,fe-*.py,fe-pantheon.sh} "$w/tmp/"
+''' +src[b:]
+src=src.replace('LANG=C.UTF-8 /usr/bin/python3 -B /opt/fe/session.py','FE_GPU=1 LANG=C.UTF-8 /usr/bin/python3 -B /tmp/fe-session.py')
+Path('out/test-session13').write_text(src)
+PY
+bash out/test-session13

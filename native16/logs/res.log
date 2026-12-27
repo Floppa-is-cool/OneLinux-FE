@@ -1,0 +1,47 @@
+WARNING: platform-tools package is not installed.
+Add android.sync.suppressAgpWarnings=MISSING_SDK_PACKAGE to the gradle.properties file to suppress this warning.
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:processDebugNavigationResources
+> Task :app:generateDebugResources
+> Task :app:compileDebugNavigationResources
+
+> Task :app:mergeDebugResources FAILED
+ERROR: [string/tested_scope] /workspace/native10/app-linux/app/src/main/res/values/common_strings.xml [string/tested_scope] /workspace/native10/app-linux/app/src/main/res/values/strings_advanced.xml: Resource and asset merger: Duplicate resources
+ERROR: [string/report_title] /workspace/native10/app-linux/app/src/main/res/values/common_strings.xml [string/report_title] /workspace/native10/app-linux/app/src/main/res/values/strings_advanced.xml: Resource and asset merger: Duplicate resources
+ERROR: [string/tests_title] /workspace/native10/app-linux/app/src/main/res/values/common_strings.xml [string/tests_title] /workspace/native10/app-linux/app/src/main/res/values/strings_advanced.xml: Resource and asset merger: Duplicate resources
+ERROR: [string/logs_delete_summary] /workspace/native10/app-linux/app/src/main/res/values/common_strings.xml [string/logs_delete_summary] /workspace/native10/app-linux/app/src/main/res/values/strings_advanced.xml: Resource and asset merger: Duplicate resources
+ERROR: [string/about_what_summary] /workspace/native10/app-linux/app/src/main/res/values/common_strings.xml [string/about_what_summary] /workspace/native10/app-linux/app/src/main/res/values/strings_advanced.xml: Resource and asset merger: Duplicate resources
+ERROR: [string/about_tested_summary] /workspace/native10/app-linux/app/src/main/res/values/common_strings.xml [string/about_tested_summary] /workspace/native10/app-linux/app/src/main/res/values/strings_advanced.xml: Resource and asset merger: Duplicate resources
+ERROR: [string/about_credit_oneos_summary] /workspace/native10/app-linux/app/src/main/res/values/common_strings.xml [string/about_credit_oneos_summary] /workspace/native10/app-linux/app/src/main/res/values/strings_advanced.xml: Resource and asset merger: Duplicate resources
+
+[Incubating] Problems report is available at: file:///workspace/native10/app-linux/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:mergeDebugResources' (registered by plugin 'com.android.internal.application').
+> [string/tested_scope] /workspace/native10/app-linux/app/src/main/res/values/common_strings.xml	[string/tested_scope] /workspace/native10/app-linux/app/src/main/res/values/strings_advanced.xml: Error: Duplicate resources
+  [string/report_title] /workspace/native10/app-linux/app/src/main/res/values/common_strings.xml	[string/report_title] /workspace/native10/app-linux/app/src/main/res/values/strings_advanced.xml: Error: Duplicate resources
+  [string/tests_title] /workspace/native10/app-linux/app/src/main/res/values/common_strings.xml	[string/tests_title] /workspace/native10/app-linux/app/src/main/res/values/strings_advanced.xml: Error: Duplicate resources
+  [string/logs_delete_summary] /workspace/native10/app-linux/app/src/main/res/values/common_strings.xml	[string/logs_delete_summary] /workspace/native10/app-linux/app/src/main/res/values/strings_advanced.xml: Error: Duplicate resources
+  [string/about_what_summary] /workspace/native10/app-linux/app/src/main/res/values/common_strings.xml	[string/about_what_summary] /workspace/native10/app-linux/app/src/main/res/values/strings_advanced.xml: Error: Duplicate resources
+  [string/about_tested_summary] /workspace/native10/app-linux/app/src/main/res/values/common_strings.xml	[string/about_tested_summary] /workspace/native10/app-linux/app/src/main/res/values/strings_advanced.xml: Error: Duplicate resources
+  [string/about_credit_oneos_summary] /workspace/native10/app-linux/app/src/main/res/values/common_strings.xml	[string/about_credit_oneos_summary] /workspace/native10/app-linux/app/src/main/res/values/strings_advanced.xml: Error: Duplicate resources
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 5s
+6 actionable tasks: 6 executed
