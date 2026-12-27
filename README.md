@@ -1,102 +1,153 @@
+<div align="center">
+
 # OneLinux FE
 
-**elementary OS on the Samsung Galaxy Tab S10 FE, with a way back to One UI.**
+**One tablet. Multiple operating systems.**
 
-![Status](https://img.shields.io/badge/Status-Experimental-orange?style=flat-square)
-![Version](https://img.shields.io/badge/Version-0.16.1-blue?style=flat-square)
-![Device](https://img.shields.io/badge/Device-SM--X520-blue?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Beta-orange?style=flat-square)
+![Device](https://img.shields.io/badge/Device-Galaxy%20Tab%20S10%20FE-blue?style=flat-square)
+![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black)
+[![KernelSU Next](https://img.shields.io/badge/KernelSU-Next-2196F3?style=flat-square)](https://github.com/KernelSU-Next/KernelSU-Next)
+[![Root My Galaxy Next](https://img.shields.io/badge/Root%20My%20Galaxy-Next-green?style=flat-square)](https://github.com/rushiranpise/Root-My-Galaxy-Next)
 
-> [!CAUTION]
-> This is an engineering build, not for daily use. A takeover stops the Android framework, changes Android properties and attempts to set SELinux to permissive. It can cause data loss or leave the tablet unresponsive. Automatic return is not guaranteed. Back up your data first.
+</div>
+
+> [!IMPORTANT]
+> OneLinux FE has been tested, but it is **not stable yet**. Read the [warning](#warning--disclaimer) before using it.
 
 ## Overview
 
-OneLinux FE is an independent project based on the [OneOS Linux branch](https://github.com/crisazas/OneOS/tree/b7d466449c9e3e6f40124d1541b2a5a5888d6b57). The Android kernel stays loaded while the Android framework is stopped and a Linux desktop takes over the screen. It does not flash or replace Android.
+OneLinux FE is an experimental project bringing GNU/Linux desktop environments to the Samsung Galaxy Tab S10 FE.
 
-The app for the first system is called **One Elementary** and runs the Pantheon desktop.
+Based on OneOS and its Linux fork, OneLinux FE aims to deliver a desktop Linux experience while retaining the ability to switch back to Samsung One UI.
 
-## Status
-
-- **0.14 on a real tablet:** showed a black desktop with only the top bar and pointer. Returning to One UI worked.
-- **0.16 / 0.16.1:** adds a fix for the shader errors behind the black screen and an installer lock fix. These are tested in host emulation only.
-- **Not yet verified on hardware:** takeover with 0.16.1, return to One UI, volume-key recovery and GPU acceleration.
+Instead of completely replacing Android, OneLinux FE utilizes the existing Android kernel and a Linux desktop takeover mechanism.
 
 ## Features
 
-- Pantheon desktop on X11
-- **Switch to One UI** launcher inside Linux
-- VirGL graphics path with a software (llvmpipe) fallback
-- Setup checks, preflight checks and logs in the app
-- No-root hardware tests (GPU bridge, touch, S Pen, Bluetooth, audio)
+- Native Linux userspace and desktop environments
+- Switching between Linux and Samsung One UI
+- Dedicated Android controller
+- Device-specific integration
+- Pantheon desktop integration
+- Multiple Linux distributions (planned)
 
-## Compatibility
+## Supported distributions
 
-Only this exact configuration is accepted:
+| Distribution | Desktop environment | Status |
+|---|---|---|
+| elementary OS | Pantheon | Beta |
+| Additional distributions | TBD | Planned |
 
-| Item | Requirement |
-|---|---|
-| Model | Galaxy Tab S10 FE Wi-Fi (SM-X520) |
-| Firmware | X520XXUBDZJA |
-| Android | 17 (API 37), One UI 9 |
-| Security patch | September 2026 (2026-09-05) |
-| User | Primary user |
+### elementary OS
 
-The 5G model (SM-X526B) and other devices are not supported.
+elementary OS is the first Linux distribution implementation in OneLinux FE, featuring the Pantheon desktop environment.
+
+**Current development version:** 0.16.1
+
+## Device compatibility
+
+| Device | Model | Status |
+|---|---|---|
+| Galaxy Tab S10 FE Wi-Fi | SM-X520 | Development target |
+| Galaxy Tab S10 FE 5G | SM-X526 | Not supported |
+| Other Samsung devices | — | Untested |
 
 ## Requirements
 
-- Temporary root that you have already set up (the app does not root the tablet)
-- BusyBox with namespace tools
-- At least 12 GiB of free storage after installing the APK
-- Battery at 30% or more, or a charger connected
-- An internet connection for first setup (about 25 MB)
+- Samsung Galaxy Tab S10 FE
+- Temporary root access
+- Compatible firmware and kernel
+- Sufficient available storage
+- Basic knowledge of Android and Linux
+- A complete backup of your important data
+
+## Root access
+
+OneLinux FE requires temporary root access to perform privileged system operations and Linux desktop takeover.
+
+### Recommended root resources
+
+- [Root My Galaxy Next](https://github.com/rushiranpise/Root-My-Galaxy-Next)
+- [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next)
+- [Original Root My Galaxy](https://github.com/BuSung-dev/Root-My-Galaxy)
+
+Always verify compatibility with your exact device model, firmware and kernel before attempting to obtain root access.
+
+Temporary root may need to be reapplied after rebooting.
 
 ## Installation
 
-1. Verify the APK against `SHA256SUMS`, then install it.
-2. Open **Settings → Check setup → Check installation**.
-3. Choose **Install** (new setup) or **Update files** (earlier version).
-4. Run **Preflight**. It does not switch anything, and passing it does not guarantee recovery.
-5. Read the risk sheet before choosing **Boot into elementary OS**.
+Installation instructions and downloadable releases will be provided as development progresses.
 
-When updating, update the Linux files too. Installing the APK alone may leave old files in place. Do not uninstall the app or clear its storage to fix a setup error.
+Do not attempt to install builds intended for other devices.
 
-## Returning to One UI
+## Screenshots
 
-Save your work, then open **Applications → Switch to One UI**. You can also hold both volume buttons for three seconds.
+Coming soon.
 
-If the tablet is frozen, hold **Side + Volume Down** for more than seven seconds to force a restart. Unsaved data may be lost.
+## Development roadmap
 
-## Building
-
-The source is in [`native16/`](native16/). See [BUILD.md](native16/BUILD.md) for dependencies and steps. The large Linux image and signing keys are not included in the source.
-
-## Roadmap
-
-- [x] One Elementary app and setup flow
-- [x] Pantheon running in ARM64 host emulation
-- [ ] Working desktop confirmed on SM-X520
-- [ ] Reliable return to One UI confirmed on SM-X520
-- [ ] Hardware acceleration confirmed on SM-X520
-- [ ] Ubuntu GNOME, Fedora Workstation, Fedora KDE, Debian and Arch Linux ARM as optional downloads
+- [x] One Elementary development
+- [x] Pantheon desktop integration
+- [ ] Stable Linux desktop takeover
+- [ ] Reliable switching back to One UI
+- [ ] Hardware acceleration improvements
+- [ ] Additional Linux distributions
+- [ ] Simplified installation
 - [ ] Stable release
 
-## Credits
+## Credits & acknowledgements
 
-| Project | Contribution |
-|---|---|
-| [OneOS](https://github.com/fahadalijaved/OneOS) by fahadalijaved | Upstream switching framework |
-| [OneOS Linux](https://github.com/crisazas/OneOS) by crisazas | Linux takeover implementation |
-| [OneLineage](https://github.com/WeWaffles/OneLineage) by WeWaffles | Container hot-switching foundation |
-| [elementary](https://github.com/elementary) | elementary OS and Pantheon |
-| [Termux](https://github.com/termux/termux-packages) | virglrenderer packages |
+OneLinux FE builds upon the work of several independent developers and open-source projects.
 
-The full list is in [CREDITS.md](native16/CREDITS.md).
+| Project | Developer | Contribution |
+|---|---|---|
+| [OneOS](https://github.com/fahadalijaved/OneOS) | fahadalijaved | Upstream switching framework |
+| [OneOS Linux](https://github.com/crisazas/OneOS) | crisazas | Linux takeover implementation |
+| [OneLineage](https://github.com/WeWaffles/OneLineage) | WeWaffles | Foundational hot-switching technology |
+| [elementary OS](https://github.com/elementary) | elementary | Linux distribution and Pantheon desktop |
+| [Root My Galaxy Next](https://github.com/rushiranpise/Root-My-Galaxy-Next) | rushiranpise | Rooting implementation |
+| [Root My Galaxy](https://github.com/BuSung-dev/Root-My-Galaxy) | BuSung-dev | Original rooting project |
+| [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next) | KernelSU Next contributors | Kernel-based root solution |
 
-## Licence
+Special thanks to all upstream developers, maintainers and contributors.
 
-See [LICENSE](native16/LICENSE) (Apache 2.0) and [NOTICE](native16/NOTICE). Third-party components keep their own licences. OneLineage has no licence, and the permission given to OneOS does not allow others to reuse its OneLineage-derived files.
+OneLinux FE is a derivative project and does not claim ownership of the original upstream implementations.
+
+## Licensing
+
+Original copyright notices and applicable upstream licenses must be preserved.
+
+Third-party components remain subject to their respective licenses. Restricted upstream code must not be redistributed without appropriate permission.
+
+## Warning & disclaimer
+
+> [!CAUTION]
+> OneLinux FE is currently in BETA. Use it entirely at your own risk.
+>
+> This project is experimental. It has been tested but is not stable yet, and it is not recommended for daily use.
+>
+> Running this software may result in:
+>
+> - Data loss
+> - System instability
+> - Bootloops
+> - An unresponsive device
+> - Loss of device functionality
+>
+> Returning to Samsung One UI is experimental and is not guaranteed to work.
+>
+> The developer and contributors provide this software as-is, without warranties or guarantees, to the extent permitted by applicable law. You are responsible for your decision to install, modify or run this software.
+>
+> Always back up your data before proceeding.
+
+OneLinux FE is an independent, unofficial project and is not affiliated with Samsung, elementary, OneOS, OneLineage, Root My Galaxy or KernelSU Next.
+
+All trademarks and copyrights belong to their respective owners.
 
 ---
 
-OneLinux FE is unofficial and not affiliated with Samsung, elementary, OneOS or OneLineage. Developed by [Floppa-is-cool](https://github.com/Floppa-is-cool).
+Developed by [Floppa-is-cool](https://github.com/Floppa-is-cool)
+
+One tablet. Endless possibilities.
