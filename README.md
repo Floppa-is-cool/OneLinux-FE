@@ -134,7 +134,7 @@ Third-party components remain subject to their respective licenses. Restricted u
 > - An unresponsive device
 > - Loss of device functionality
 >
-> Returning to Samsung One UI is experimental and is not guaranteed to work.
+> 
 >
 > The developer and contributors provide this software as-is, without warranties or guarantees, to the extent permitted by applicable law. You are responsible for your decision to install, modify or run this software.
 >
