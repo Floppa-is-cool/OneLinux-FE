@@ -107,9 +107,7 @@ OneLinux FE builds upon the work of several independent developers and open-sour
 | [OneOS Linux](https://github.com/crisazas/OneOS) | crisazas | Linux takeover implementation |
 | [OneLineage](https://github.com/WeWaffles/OneLineage) | WeWaffles | Foundational hot-switching technology |
 | [elementary OS](https://github.com/elementary) | elementary | Linux distribution and Pantheon desktop |
-| [Root My Galaxy Next](https://github.com/rushiranpise/Root-My-Galaxy-Next) | rushiranpise | Rooting implementation |
-| [Root My Galaxy](https://github.com/BuSung-dev/Root-My-Galaxy) | BuSung-dev | Original rooting project |
-| [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next) | KernelSU Next contributors | Kernel-based root solution |
+
 
 Special thanks to all upstream developers, maintainers and contributors.
 
