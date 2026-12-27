@@ -50,7 +50,7 @@ elementary OS is the first Linux distribution implementation in OneLinux FE, fea
 | Device | Model | Status |
 |---|---|---|
 | Galaxy Tab S10 FE Wi-Fi | SM-X520 | Development target |
-| Galaxy Tab S10 FE 5G | SM-X526 | Not supported |
+| Galaxy Tab S10 FE 5G | SM-X526 | untested but probably works|
 | Other Samsung devices | — | Untested |
 
 ## Requirements
