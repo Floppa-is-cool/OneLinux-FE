@@ -90,8 +90,8 @@ Coming soon.
 
 - [x] One Elementary development
 - [x] Pantheon desktop integration
-- [ ] Stable Linux desktop takeover
-- [ ] Reliable switching back to One UI
+- [x] Stable Linux desktop takeover
+- [x] Reliable switching back to One UI
 - [ ] Hardware acceleration improvements
 - [ ] Additional Linux distributions
 - [ ] Simplified installation
