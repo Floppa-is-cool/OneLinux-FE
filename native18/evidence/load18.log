@@ -1,0 +1,16 @@
+PASS load gala
+PASS load io.elementary.wingpanel
+PASS load io.elementary.dock
+PASS load io.elementary.files
+PASS load io.elementary.terminal
+PASS load io.elementary.settings
+PASS load io.elementary.appcenter
+PASS load io.elementary.calendar
+PASS load io.elementary.code
+PASS load io.elementary.mail
+PASS load io.elementary.monitor
+PASS load io.elementary.photos
+PASS load io.elementary.tasks
+PASS load /usr/lib/aarch64-linux-gnu/wingpanel/libpower.so
+PASS load /usr/lib/aarch64-linux-gnu/wingpanel/libdatetime.so
+PASS load /usr/lib/aarch64-linux-gnu/wingpanel/libslingshot.so

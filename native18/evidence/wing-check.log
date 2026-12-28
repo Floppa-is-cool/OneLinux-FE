@@ -1,0 +1,4 @@
+PASS compiled APK model defaults, options round-trip, 60/90 Hz and eligibility tests
+PASS pre-boot battery, temperature, lock, missing readings, cancellation, stale authorization and duplicate dispatch
+PASS external desktop, SHA-256, streaming progress, short, oversized and modified images
+PASS scoped cache cleanup, idempotency, symlinks, no overwrite and unrelated data preserved

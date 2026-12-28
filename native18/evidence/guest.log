@@ -1,0 +1,23 @@
+OE_HOME write and sync passed
+OE_GPU testing software
+OE_GPU GLX Gala resources compiled and linked, pixels passed, selected llvmpipe (LLVM 20.1.2, 128 bits)
+X520 GLX triangle and X11 pixels verified • OpenGL renderer string: llvmpipe (LLVM 20.1.2, 128 bits)
+Shell window wingpanel _NET_WM_WINDOW_TYPE(ATOM) = _NET_WM_WINDOW_TYPE_NORMAL _NET_WM_WINDOW_TYPE(ATOM) = _NET_WM_WINDOW_TYPE_DOCK
+Shell window dock _NET_WM_WINDOW_TYPE(ATOM) = _NET_WM_WINDOW_TYPE_DOCK _NET_WM_WINDOW_TYPE(ATOM) = _NET_WM_WINDOW_TYPE_DOCK
+X11 window manager ready
+Pantheon ready
+OE_GPU session panel colors verified in presenter buffer
+PASS nonblack center samples 3060 frame 34
+PASS ARM64 Pantheon GIO discovered Switch to One UI
+PASS UPower 63% fixture via private system bus
+Before panel click ['0x1000003 "io.elementary.wingpanel": ("io.elementary.wingpanel" "Io.elementary.wingpanel")  2304x30+0+0  +0+0', '0x1000001 "io.elementary.wingpanel": ("io.elementary.wingpanel" "Io.elementary.wingpanel")  10x10+10+10  +10+10']
+After panel click ['0x1000003 "io.elementary.wingpanel": ("io.elementary.wingpanel" "Io.elementary.wingpanel")  2304x1440+0+0  +0+0', '0x1000001 "io.elementary.wingpanel": ("io.elementary.wingpanel" "Io.elementary.wingpanel")  10x10+10+10  +10+10']
+PASS private Home, XDG folders, and seven native elementary app entries
+PASS opened Code
+PASS opened Monitor
+Confirmation mapped 31457283
+PASS Escape kept the desktop running
+Confirmation mapped 10485773
+PASS GTK action posted app request
+Display and desktop stopped
+PASS ARM64 Xvfb, authenticated Pantheon and guest shutdown

@@ -1,0 +1,8 @@
+MAPPED calendar 0x20000d "Calendar": ("io.elementary.calendar" "Io.elementary.calendar")  1271x329+0+0  +0+0
+MAPPED settings 0x400004 "System Settings": ("io.elementary.settings" "io.elementary.settings")  900x500+0+0  +0+0
+MAPPED terminal 0x600004 "Terminal": ("io.elementary.terminal" "io.elementary.terminal")  1024x700+0+0  +0+0
+MAPPED mail 0xe00003 "Mail": ("io.elementary.mail" "Io.elementary.mail")  1024x750+0+0  +0+0
+MAPPED photos 0x1000003 "Photos": ("io.elementary.photos" "Io.elementary.photos")  1010x690+0+0  +0+0
+MAPPED tasks 0x1200004 "Tasks": ("io.elementary.tasks" "io.elementary.tasks")  1024x750+0+0  +0+0
+MAPPED installer 0x1800003 "Install elementary Apps": ("install-flatpak-apps" "Install-flatpak-apps")  540x480+0+0  +0+0
+MAPPED appcenter 0x1400004 "AppCenter": ("io.elementary.appcenter" "io.elementary.appcenter")  1024x660+0+0  +0+0
