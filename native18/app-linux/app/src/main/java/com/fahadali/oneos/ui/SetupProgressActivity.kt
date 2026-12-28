@@ -20,7 +20,7 @@ data class SetupState(val step:Step=Step.CHECK,val detail:String="Check for an e
 class SetupJob:ViewModel(){
     val state=MutableLiveData(SetupState())
     private var running=false
-    fun run(c:Context,uri:Uri?=null,approved:String=""){
+    fun run(c:Context,uri:Uri?=null,approved:String="",image:Uri?=null){
         if(running||state.value?.step==Step.READY)return
         running=true
         val app=c.applicationContext
@@ -58,29 +58,29 @@ class SetupJob:ViewModel(){
                     if(detected=="IMAGE-16"){
                         at=Step.IMAGE
                         check(DeviceGate.space(app)>=(2L shl 30)){"Set aside at least 2 GiB for the image update."}
-                        manager.installBundled(replace=true){n->
+                        manager.installSelected(requireNotNull(image),replace=true){n->
                             state.postValue(SetupState(at,"Updating the verified desktop image…",true,n))
                         }.checked()
                     }
                     var status=read()
                     if(!status.readyToLaunch && (action.isEmpty() || legacy)){
-                        val msg=if(detected=="EMPTY")"No OneOS installation found." else "Compatibility files verified. The Linux image is missing."
+                        val msg=if(detected=="EMPTY")"No OneLinux-FE installation found." else "Compatibility files verified. The Linux image is missing."
                         SetupState(detail="$msg Installation needs 12 GiB free.",offer=if(legacy)"CURRENT" else detected)
                     }else{
                         if(!status.scriptsReady){
                             check(detected=="EMPTY"){"Existing files preserved. Check script permissions."}
                             check(DeviceGate.space(app)>=(12L shl 30)){"Set aside at least 12 GiB before setup."}
                             at=Step.PROJECT
-                            state.postValue(SetupState(at,if(uri==null)"Getting OneOS files from GitHub…" else "Verifying the project ZIP…",true))
+                            state.postValue(SetupState(at,if(uri==null)"Getting OneLinux-FE files from GitHub…" else "Verifying the project ZIP…",true))
                             (if(uri==null)manager.fromGitHub() else manager.fromProject(uri)).checked()
                             status=read()
                         }
-                        check(status.scriptsReady){"The OneOS files are incomplete."}
+                        check(status.scriptsReady){"The OneLinux-FE files are incomplete."}
                         if(!status.imageExists){
                             at=Step.IMAGE
                             check(DeviceGate.space(app)>=(11L shl 30)){"Set aside 11 GiB before installing the desktop."}
-                            manager.installBundled{n->
-                                state.postValue(SetupState(at,if(n==100)"Installing the verified image…" else "Verifying the included desktop…",true,n))
+                            manager.installSelected(requireNotNull(image){ "Choose the ARM64 .raw image after checking setup." }){n->
+                                state.postValue(SetupState(at,if(n==100)"Installing the verified image…" else "Verifying the selected desktop…",true,n))
                             }.checked()
                             status=read()
                         }
@@ -99,6 +99,12 @@ class SetupJob:ViewModel(){
 class SetupProgressActivity:EdgeToEdgeActivity(){
     private lateinit var job:SetupJob
     private val picker=registerForActivityResult(OpenDocument()){uri->if(uri!=null)job.run(this,uri)}
+    private val imagePicker=registerForActivityResult(OpenDocument()){uri->
+        if(uri!=null){
+            val offer=job.state.value?.offer.orEmpty()
+            if(offer in setOf("CURRENT","EMPTY","IMAGE-16")) job.run(this,approved=offer,image=uri)
+        }
+    }
     private val hold=object:OnBackPressedCallback(false){
         override fun handleOnBackPressed(){Toast.makeText(this@SetupProgressActivity,"Finishing the current step…",Toast.LENGTH_SHORT).show()}
     }
@@ -118,7 +124,7 @@ class SetupProgressActivity:EdgeToEdgeActivity(){
         job=ViewModelProvider(this)[SetupJob::class.java]
         val list=findViewById<LinearLayout>(R.id.setup_steps)
         Cards.round(list)
-        val steps=listOf("Check this tablet","Prepare OneOS","Install elementary OS").map { label->
+        val steps=listOf("Check this tablet","Prepare OneLinux-FE","Install elementary OS").map { label->
             val row=layoutInflater.inflate(R.layout.setup_step,list,false)
             row.findViewById<TextView>(R.id.setup_step_title).text=label
             list.addView(row);row
@@ -137,11 +143,11 @@ class SetupProgressActivity:EdgeToEdgeActivity(){
                     val message=when{
                         imageUpdate->"Install the expanded elementary OS image and retain the previous image as a backup. Your Linux home stays in the existing writable layer."
                         update->"Use temporary root to back up and replace verified compatibility files in /data/local/tmp/oneos. The Linux image, home and Android stay in place. No switch will start."
-                        offer.isEmpty()->"Use existing temporary root to check the OneOS folder, active mounts and file hashes. This does not install, update or start Linux."
+                        offer.isEmpty()->"Use existing temporary root to check the OneLinux-FE folder, active mounts and file hashes. This does not install, update or start Linux."
                         else->"Use temporary root to install missing files in /data/local/tmp/oneos. First setup downloads about 25 MB from GitHub. Android stays running."
                     }
-                    AlertDialog.Builder(this).setTitle(title).setMessage(message)
-                        .setPositiveButton(when{imageUpdate->"Update desktop";update->"Update files";offer.isEmpty()->"Check";else->"Install"}){_,_->job.run(this,approved=offer)}
+                    AlertDialog.Builder(this).setTitle(title).setMessage(message + if(offer in setOf("CURRENT","EMPTY","IMAGE-16")) " Choose the downloaded 551.2 MiB ARM64 .raw file. Setup verifies its size and SHA-256." else "")
+                        .setPositiveButton(when{imageUpdate->"Update desktop";update->"Update files";offer.isEmpty()->"Check";else->"Install"}){_,_->if(offer in setOf("CURRENT","EMPTY","IMAGE-16")) imagePicker.launch(arrayOf("*/*")) else job.run(this,approved=offer)}
                         .setNegativeButton(android.R.string.cancel,null).show()
                 }
                 Step.READY->ArtworkTransitions.start(this,Intent(this,EnvironmentActivity::class.java),art,true)

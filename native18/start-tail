@@ -1,4 +1,5 @@
 [ "$n" -lt 50 ] || exit 3
+snapshot
 X400_HZ=$ONEOS_HZ
 export X400_HZ X400_NOFD=1
 $BB chroot "$R" /bin/sh /tmp/session-inner.sh "$FE_GPU" 3<"$INPUT_TOUCH" 4<"$INPUT_PEN" >"$D/logs/session-inner.log" 2>&1 &
@@ -22,15 +23,7 @@ power_tick=0; shown=0; last=0; stale=0; boot=0; blank=0
 while kill -0 "$DESK" 2>/dev/null; do
     power_tick=$(((power_tick + 1) % 10))
     if [ "$power_tick" = 1 ]; then
-        battery=/sys/class/power_supply/battery
-        capacity=$(cat "$battery/capacity" 2>/dev/null || true)
-        status=$(cat "$battery/status" 2>/dev/null || true)
-        case "$capacity" in
-            ''|*[!0-9]*) ;;
-            *) printf 'Battery %s%% · %s\n' "$capacity" "$status" > "$OE/battery.new"
-               chmod 644 "$OE/battery.new"
-               mv -f "$OE/battery.new" "$OE/battery" ;;
-        esac
+        snapshot
     fi
     if [ -e "$STAGE/data/oneos_rec_stop" ]; then
         (set -C; : > "$R/run/user/12000/stop") 2>/dev/null || true

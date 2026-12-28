@@ -114,10 +114,10 @@ class LinuxStageManager(private val context: Context) {
 
     fun removeImage()=shell.run("remove-image",timeoutSeconds=120L)
 
-    fun installBundled(replace:Boolean=false,progress:(Int)->Unit):ShellResult {
+    fun installSelected(image:Uri,replace:Boolean=false,progress:(Int)->Unit):ShellResult {
         val tmp=BundleFiles.create(context.cacheDir)
         try {
-            context.assets.open("pantheon.raw",android.content.res.AssetManager.ACCESS_STREAMING).use { input ->
+            (context.contentResolver.openInputStream(image) ?: error("Cannot open the selected desktop image")).use { input ->
                 tmp.outputStream().use { BundleFiles.copy(input,it,progress) }
             }
             return if(replace) shell.run("upgrade-image",tmp.absolutePath,"elementary",BundleFiles.HASH,timeoutSeconds=600L)

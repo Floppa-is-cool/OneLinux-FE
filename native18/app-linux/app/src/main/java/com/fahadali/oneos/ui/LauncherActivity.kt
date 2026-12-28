@@ -50,7 +50,7 @@ class LauncherActivity:EdgeToEdgeActivity(){
     }
     private fun reports(){
         AlertDialog.Builder(this).setTitle("Last session")
-            .setItems(arrayOf("Hardware report","OneOS logs • temporary root")){_,i->
+            .setItems(arrayOf("Hardware report","OneLinux-FE logs • temporary root")){_,i->
                 if(i==0)notice("Hardware report",prefs.getString("report",null)?:"Run This tablet first.")
                 else DeviceGate.reason(this)?.let{notice("Device",it)}?:startActivity(Intent(this,LogViewerActivity::class.java))
             }.show()

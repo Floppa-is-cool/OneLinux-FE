@@ -13,6 +13,7 @@ while read -r sha url name; do
     # Merge files from exact packages without running installer scripts on the host.
     dpkg-deb -x "$path" "$work/fs"
 done < inputs/desktop-apps.lock
+sed -i 's|/run/user/12000/battery.json|/run/one-elementary/battery.json|' "$work/fs/usr/local/lib/power.py"
 install -m 755 out/frames-arm64 "$work/fs/opt/fe/frames-arm64"
 install -m 755 guest/install-flatpak-apps "$work/fs/usr/local/bin/install-elementary-apps"
 install -m 644 guest/input.py "$work/fs/opt/fe/input.py"

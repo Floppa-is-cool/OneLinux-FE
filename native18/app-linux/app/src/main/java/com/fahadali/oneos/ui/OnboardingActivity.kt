@@ -85,7 +85,7 @@ class OnboardingActivity : EdgeToEdgeActivity() {
         if (page == 1) {
             row(R.string.onboarding_root, "Owner-approved temporary root is requested only when you check the tablet or set up elementary OS.", R.drawable.ic_oneos_check_root)
             row(R.string.onboarding_tablet, DeviceGate.reason(this) ?: "SM-X520 • One UI 9 • X520XXUBDZJA", R.drawable.ic_catalog_device)
-            row(R.string.onboarding_files, "The desktop is included. Allow 12 GiB free and about 25 MB for OneOS files from GitHub.", R.drawable.ic_oneos_check_space)
+            row(R.string.onboarding_files, "The desktop is included. Allow 12 GiB free and about 25 MB for OneLinux-FE files from GitHub.", R.drawable.ic_oneos_check_space)
         } else {
             row(R.string.onboarding_experimental, getString(R.string.onboarding_experimental_summary), R.drawable.ic_oneos_mark)
             row(R.string.onboarding_backup, getString(R.string.onboarding_backup_summary), R.drawable.ic_oneos_check_space)

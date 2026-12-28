@@ -23,6 +23,17 @@ def window(visible):
         if bool(found)==visible:return found.splitlines()[0] if visible else None
         time.sleep(.5)
     raise RuntimeError('window state timeout '+str(visible))
+os.environ['DBUS_SYSTEM_BUS_ADDRESS']='unix:path='+str(r/'system-bus')
+output=sp.check_output(['dbus-send','--system','--print-reply','--dest=org.freedesktop.UPower','/org/freedesktop/UPower/devices/DisplayDevice','org.freedesktop.DBus.Properties.Get','string:org.freedesktop.UPower.Device','string:Percentage'],text=True,timeout=20)
+assert 'double 63' in output,output
+print('PASS UPower 63% fixture via private system bus',flush=True)
+def panel_tree():
+    return [l.strip() for l in sp.check_output(['xwininfo','-root','-tree'],text=True,timeout=20).splitlines() if 'wingpanel' in l.lower()]
+print('Before panel click',panel_tree(),flush=True)
+x('mousemove','50','15','sleep','0.3','click','1')
+time.sleep(5)
+print('After panel click',panel_tree(),flush=True)
+x('key','Escape')
 uid=os.getuid()
 home=Path.home()
 assert home==Path('/home/pantheon') and home.stat().st_uid==uid

@@ -36,6 +36,7 @@ int main(int argc,char **argv){
     uint32_t *dst=(uint32_t*)((char*)h+FB_PIXELS), *src=file+OFFSET/4;
     signal(SIGTERM,stop);signal(SIGINT,stop);
     uint64_t seq=0;
+    unsigned idle=0, tick=0; int saving=0;
     struct timespec next;
     if (clock_gettime(CLOCK_MONOTONIC, &next) < 0) return 69;
     do{
@@ -46,8 +47,13 @@ int main(int argc,char **argv){
         }
         if(changed)__atomic_store_n(&h->seq,++seq,__ATOMIC_RELEASE);
         if(!strcmp(argv[3],"once"))break;
-        // Use an absolute 60 Hz deadline so copy time does not extend each frame.
-        next.tv_nsec += 16666667;
+        // Reduce memory bandwidth on static screens. No Android power changes.
+        if (changed) idle=0; else if (idle<60) ++idle;
+        if (++tick>=30) {
+            tick=0;
+            saving=access("/run/user/12000/save-power", F_OK)==0;
+        }
+        next.tv_nsec += idle>=60 ? 50000000 : saving ? 33333333 : 16666667;
         if (next.tv_nsec >= 1000000000) {
             next.tv_sec++;
             next.tv_nsec -= 1000000000;

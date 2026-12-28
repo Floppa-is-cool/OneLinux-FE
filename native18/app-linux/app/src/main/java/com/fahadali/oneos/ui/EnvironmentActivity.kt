@@ -119,7 +119,7 @@ internal fun EdgeToEdgeActivity.preview(art:OsArtworkView?=null){
 private object Presets {
     fun more(col:LinearLayout,a:EdgeToEdgeActivity){
         val card=PrebootCards.section(col,"Diagnostics")
-        PrebootCards.row(card,"Last session","Read the OneOS logs with root",true){
+        PrebootCards.row(card,"Last session","Read the OneLinux-FE logs with root",true){
             DeviceGate.reason(a)?.let{a.notice("Device",it)}?:a.startActivity(Intent(a,LogViewerActivity::class.java))
         }
         PrebootCards.row(card,"How to return","Press both volume keys for 3 seconds",true){
@@ -137,17 +137,17 @@ class SettingsFragment:Fragment(){
         val scroll=ScrollView(a)
         val c=LinearLayout(a).apply{orientation=LinearLayout.VERTICAL;val p=(16*resources.displayMetrics.density).toInt();setPadding(p,p,p,p)}
         scroll.addView(c)
-        val card=PrebootCards.section(c,"OneOS • SM-X520")
+        val card=PrebootCards.section(c,"OneLinux-FE • SM-X520")
         PrebootCards.row(card,"This tablet",DeviceGate.reason(a)?:"Galaxy Tab S10 FE • X520XXUBDZJA")
         PrebootCards.row(card,"Desktop pictures","Explore the ARM64 host screenshots",true){a.gallery()}
         PrebootCards.row(card,"Clean up","Clear temporary files or remove the installed image",true){a.cleanup()}
         PrebootCards.row(card,"Preview boot screens","No switch or root request",true){SwitchConfirm.preview(a)}
         PrebootCards.row(card,"Refresh rate","Choose 60 or 90 Hz",true){a.chooseRate{}}
-        PrebootCards.row(card,"Check setup","Check or install the bundled desktop",true){
+        PrebootCards.row(card,"Check setup","Check or install the desktop image",true){
             DeviceGate.reason(a)?.let{a.notice("Device",it)}?:startActivity(Intent(a,SetupProgressActivity::class.java))
         }
         Presets.more(c,a)
-        PrebootCards.row(PrebootCards.section(c),"About","One Elementary 0.18 • Independent engineering build",true){
+        PrebootCards.row(PrebootCards.section(c),"About","OneLinux-FE 0.18 • Mayo • Independent engineering build",true){
             a.notice("OneOS • elementary OS","SM-X520 compatibility fork of crisazas/OneOS, based on OneLineage by WeWaffles. Experimental. Host tests only. OneOS Authors, Apache 2.0. The elementary icon and license are in assets/credits.")
         }
         return scroll

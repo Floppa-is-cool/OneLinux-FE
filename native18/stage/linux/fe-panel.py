@@ -1,8 +1,8 @@
 """User-level controls. A return request ends only this desktop."""
-import gi,subprocess
+import gi,subprocess,json,time
 from pathlib import Path
 gi.require_version('Gtk','3.0')
-from gi.repository import Gtk,Gdk,GLib,GdkPixbuf
+from gi.repository import Gtk,Gdk,GLib,GdkPixbuf,Gio
 run=Path('/run/user/12000')
 window=Gtk.Window(title='Pantheon session')
 window.set_position(Gtk.WindowPosition.CENTER)
@@ -25,12 +25,53 @@ power=Gtk.Label(xalign=0)
 box.add(power)
 def refresh_power():
     try:
-        power.set_text(Path('/run/one-elementary/battery').read_text().strip())
-    except OSError:
+        path=Path('/run/one-elementary/battery.json')
+        if not -5 <= time.time()-path.stat().st_mtime <= 100: raise ValueError()
+        data=json.loads(path.read_text())
+        pct=data['percentage']
+        level=f"{pct}% · {data['status'].replace('_',' ').lower()}" if type(pct)==int and 0<=pct<=100 else 'unknown'
+        power.set_text(f"Battery {level}   ·   Wi-Fi link {data['wlan']}   ·   Bluetooth radio {data['bluetooth']}")
+    except (OSError,ValueError,TypeError,KeyError):
         power.set_text('Battery status unavailable')
     return True
 refresh_power()
 GLib.timeout_add_seconds(10,refresh_power)
+def saving(button):
+    flag=run/'save-power'
+    if button.get_active():flag.touch(exist_ok=True)
+    else:flag.unlink(missing_ok=True)
+toggle=Gtk.CheckButton(label='Save power · limit desktop copies to 30 FPS')
+toggle.connect('toggled',saving)
+box.add(toggle)
+def applications(*_):
+    chooser=Gtk.Window(title='Applications',transient_for=window)
+    chooser.set_default_size(520,510)
+    content=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=8,margin=14)
+    chooser.add(content)
+    search=Gtk.SearchEntry()
+    content.add(search)
+    scroll=Gtk.ScrolledWindow()
+    content.pack_start(scroll,True,True,0)
+    items=Gtk.ListBox()
+    scroll.add(items)
+    def launch(_,row):
+        try:
+            if row.app.launch([],None):chooser.destroy()
+        except GLib.Error as err:search.set_placeholder_text(err.message)
+    for app in sorted(Gio.AppInfo.get_all(),key=lambda a:a.get_display_name().casefold()):
+        if not app.should_show() or app.get_executable().split('/')[-1] in ('io.elementary.dock','io.elementary.wingpanel','gala'):continue
+        row=Gtk.ListBoxRow()
+        row.app=app
+        row.add(Gtk.Label(label=app.get_display_name(),xalign=0,margin=10))
+        items.add(row)
+    items.set_filter_func(lambda row:search.get_text().casefold() in row.app.get_display_name().casefold())
+    search.connect('search-changed',lambda _:items.invalidate_filter())
+    items.connect('row-activated',launch)
+    chooser.show_all()
+    search.grab_focus()
+all_apps=Gtk.Button(label='Applications')
+all_apps.connect('clicked',applications)
+box.add(all_apps)
 row=Gtk.Box(spacing=10,homogeneous=True)
 box.add(row)
 def open_app(button,name):
@@ -57,7 +98,7 @@ for color in colors:
     item.add(Gtk.Image.new_from_pixbuf(image))
     strip.pack_start(item,True,True,0)
     markers.append(item)
-label('<small>Private session  ·  OneOS Linux · Hold both volume keys for 3 seconds to return.</small>')
+label('<small>Private session  ·  OneLinux-FE · Hold both volume keys for 3 seconds to return.</small>')
 def leave(*_):
     subprocess.Popen(['/usr/bin/python3','-I','-B','/run/one-elementary/switch-oneui.py'])
 b=Gtk.Button(label='Switch to One UI…')

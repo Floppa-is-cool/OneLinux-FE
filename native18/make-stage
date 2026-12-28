@@ -19,7 +19,7 @@ SH
  echo 'trap return_if_needed EXIT'
  echo "trap 'exit 3' INT TERM HUP"
  sed -n '19,41p' "$s"
- cat start-body
+ cat start-body guest/status.sh
  sed -n '337,343p;363,381p' "$s" | sed '/sf_pids=/d; /for sp in /d; /\/system\/bin\/surfaceflinger >/i\    pidof surfaceflinger >/dev/null \&\& exit 3'
  cat gpu/before-desk
  cat start-tail

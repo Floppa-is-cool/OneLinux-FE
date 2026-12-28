@@ -13,7 +13,7 @@ def landscape(x,y,rx,ry):
 class Pointer:
     def __init__(self,pen,rx,ry):
         self.pen=pen;self.rx=rx;self.ry=ry
-        self.slot=0;self.down=False;self.barrel=False;self.pos=[None,None]
+        self.slot=0;self.primary=None;self.slots={};self.coords={};self.down=False;self.barrel=False;self.pos=[None,None]
     def event(self,t,k,v):
         if (t,k)==(0,3):raise IOError('lost input sync')
         if self.pen:
@@ -22,9 +22,21 @@ class Pointer:
             if t==3 and k in (0,1):self.pos[k]=v
         elif t==3:
             if k==47:self.slot=v
-            if self.slot==0:
-                if k==57:self.down=v>=0
-                if k in (53,54):self.pos[k-53]=v
+            if k==57 and v>=0:
+                if not 0<=self.slot<64:raise IOError('invalid slot')
+                if self.primary is None and not self.slots:
+                    self.primary=self.slot
+                    self.pos=self.coords.setdefault(self.slot,[None,None])
+                    self.down=True
+                self.slots[self.slot]=True
+            if k in (53,54) and 0<=self.slot<64:
+                self.coords.setdefault(self.slot,[None,None])[k-53]=v
+            if self.slot==self.primary:
+                if k==57 and v<0:
+                    self.down=False
+                    self.primary=None
+
+            if k==57 and v<0:self.slots.pop(self.slot,None)
         if t==0 and k==0 and None not in self.pos:
             return (*landscape(*self.pos,self.rx,self.ry),(3 if self.barrel else 1) if self.down else 0)
 def main():

@@ -109,8 +109,4 @@ print(v,rawsha)
 target=assets/'pantheon.raw'
 bundle=(Path('app-linux/app/src/main/java/com/oneos/linux/root/BundleFiles.kt')).read_text()
 assert f'SIZE={raw.stat().st_size}L' in bundle and f'HASH="{rawsha}"' in bundle, 'Update BundleFiles when changing images'
-if not target.exists():
- try:target.hardlink_to(raw)
- except OSError:shutil.copyfile(raw,target)
-else:
- with target.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==rawsha
+assert not target.exists() and not target.is_symlink(), "Do not bundle a distro image"

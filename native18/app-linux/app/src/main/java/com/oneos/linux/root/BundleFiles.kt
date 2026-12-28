@@ -5,8 +5,8 @@ import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
 
 internal object BundleFiles {
-    const val SIZE=577605632L
-    const val HASH="aa02ba8f3443b0a4c9b89dd06bbe85781bea2252b10af4db80f141eb297e5715"
+    const val SIZE=577974272L
+    const val HASH="6e105ddaf4fb2330395ee62102c7be23bd71a28ee7c0798dd7c4f3b67d7a2d1e"
     private val stage=Regex("stage-[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}")
     fun copy(input:InputStream,out:OutputStream,progress:(Int)->Unit){
         val hash=MessageDigest.getInstance("SHA-256")
@@ -23,7 +23,7 @@ internal object BundleFiles {
             val pct=(count*99/SIZE).toInt()
             if(last!=pct){last=pct; progress(pct)}
         }
-        check(count==SIZE && hash.digest().joinToString(""){"%02x".format(it)}==HASH){"The bundled desktop failed verification. Check the APK checksum."}
+        check(count==SIZE && hash.digest().joinToString(""){"%02x".format(it)}==HASH){"The selected desktop failed verification. Check the image checksum."}
         progress(100)
     }
     private fun image(cache:File):File {

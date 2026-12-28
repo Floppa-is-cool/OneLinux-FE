@@ -76,7 +76,7 @@ class HardwareActivity:EdgeToEdgeActivity(),SensorEventListener{
             val p=dp(18);setPadding(p,p,p,p)
         }
         scroll.addView(body)
-        body.addView(TextView(this).apply{text="One Elementary  ·  Hardware";textSize=23f})
+        body.addView(TextView(this).apply{text="OneLinux-FE  ·  Hardware";textSize=23f})
         body.addView(TextView(this).apply{text="Android checks only. Rotate the tablet, draw below, and connect or disconnect the charger. No root needed.";textSize=16f})
         pad=TextView(this).apply{
             gravity=Gravity.CENTER;textSize=16f;setTextColor(-1);setBackgroundColor(0xff174374.toInt())
@@ -112,7 +112,7 @@ class HardwareActivity:EdgeToEdgeActivity(),SensorEventListener{
             }
         }
         action("Copy report"){
-            getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("One Elementary",report.text))
+            getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("OneLinux-FE",report.text))
         }
         action("Back to switcher"){finish()}
         report=TextView(this).apply{textSize=16f;setTextIsSelectable(true)}

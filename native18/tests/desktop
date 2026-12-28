@@ -20,7 +20,7 @@ PY
 # and group entries in this disposable extraction for D-Bus EXTERNAL.
 sed "s/:12000:12000:/:$(id -u):$(id -g):/" "$root/etc/passwd" > "$w/passwd"
 sed "s/:12000:/:$(id -g):/" "$root/etc/group" > "$w/group"
-proot -b "$w/passwd:/etc/passwd" -b "$w/group:/etc/group" -q "$(command -v qemu-aarch64)" --kill-on-exit -r "$root" -w /home/pantheon  -b /dev/null -b /dev/zero -b /dev/urandom -b /dev/random -b /dev/pts -b /dev/ptmx -b /proc/self -b /proc/cpuinfo -b /proc/meminfo -b /proc/stat -b /proc/uptime -b /proc/version  -b "$w/mock-input:/opt/fe/input.py" -b "$w/runtime:/run/user/12000" -b "$w/tmp:/tmp"  /usr/bin/env -i HOME=/home/pantheon PATH=/usr/local/bin:/usr/bin:/bin USER=pantheon LANG=C.UTF-8 /usr/bin/python3 -B /opt/fe/session.py 3</dev/null 4</dev/null &
+proot -b "$w/passwd:/etc/passwd" -b "$w/group:/etc/group" -q "$(command -v qemu-aarch64)" --kill-on-exit -r "$root" -w /home/pantheon  -b /dev/null -b /dev/zero -b /dev/urandom -b /dev/random -b /dev/pts -b /dev/ptmx -b /proc/self -b /proc/cpuinfo -b /proc/meminfo -b /proc/stat -b /proc/vmstat -b /proc/loadavg -b /proc/uptime -b /proc/version  -b "$w/mock-input:/opt/fe/input.py" -b "$w/runtime:/run/user/12000" -b "$w/tmp:/tmp"  /usr/bin/env -i HOME=/home/pantheon PATH=/usr/local/bin:/usr/bin:/bin USER=pantheon LANG=C.UTF-8 /usr/bin/python3 -B /opt/fe/session.py 3</dev/null 4</dev/null &
 child=$!
 trap 'touch "$w/runtime/stop"' EXIT
 for i in {1..300}; do
