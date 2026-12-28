@@ -1,0 +1,17 @@
+#!/bin/sh
+# Use exclusively in a disposable non-root guest with a validated local X server.
+set -eu
+[ "$#" = 1 ] && [ "$(id -u)" != 0 ] || exit 2
+: "${DISPLAY:?Local X server required}" "${XAUTHORITY:?X11 cookie required}" "${XDG_RUNTIME_DIR:?Private session required}"
+[ -r "$XAUTHORITY" ] && [ -d "$XDG_RUNTIME_DIR" ] || exit 2
+export FE_NATIVE_X540="$1"
+export XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=Pantheon DESKTOP_SESSION=pantheon
+export DBUS_SYSTEM_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/system-bus"
+exec /usr/bin/python3 -B -c '
+import sys, os
+from pathlib import Path
+sys.path.insert(0,"/tmp")
+import selector
+selector.activate(Path(os.environ["XDG_RUNTIME_DIR"]))
+os.execv("/bin/sh", ["sh","/tmp/fe-pantheon.sh"])
+'

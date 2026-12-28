@@ -90,7 +90,7 @@ chmod 644 "$R/tmp/session-inner.sh"
 [ "$(cat /sys/class/input/event8/device/name)" = sec_e-pen ]
 # Use the common OneOS SurfaceFlinger handoff below.
 
-for fe in selector.py render_check.py fe-session.py fe-power.py fe-panel.py fe-desktop.py fe-pantheon.sh; do
+for fe in native_x540.py selector.py render_check.py fe-session.py fe-power.py fe-panel.py fe-desktop.py fe-pantheon.sh; do
     cp "$LSTAGE/$fe" "$R/tmp/$fe"
     chmod 644 "$R/tmp/$fe"
 done

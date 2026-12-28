@@ -10,7 +10,7 @@ echo "$w" >"out/${FIXTURE:-latest17}"
 root=$(realpath out/fs)
 export w root
 mkdir -p "$w/tmp" "$w/runtime" "$w/oe/applications"
-cp stage/linux/{selector.py,render_check.py,fe-*.py,fe-pantheon.sh} "$w/tmp/"
+cp stage/linux/{native_x540.py,selector.py,render_check.py,fe-*.py,fe-pantheon.sh} "$w/tmp/"
 cp stage/linux/{one-ui-home.png,switch-oneui.py,install-flatpak-apps,appcenter.flatpakrepo,dome.jpg,*.frag} "$w/oe/"
 cp stage/linux/*.desktop "$w/oe/applications/"
 printf '%s\n' '{"percentage":63,"status":"DISCHARGING","wlan":"unknown","bluetooth":"unknown"}' > "$w/oe/battery.json"

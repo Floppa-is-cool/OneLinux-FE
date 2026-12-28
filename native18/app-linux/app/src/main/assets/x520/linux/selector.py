@@ -11,7 +11,17 @@ def trial(env):
                          text=True,timeout=30,stderr=sp.STDOUT)
     (label,)= [x[10:] for x in data.splitlines() if x.startswith('OE_RENDER ')]
     return label
-def choose(run,requested,probe=trial):
+def choose(run,requested,probe=trial,*,native=None):
+    if native is not None:
+        from native_x540 import candidate, RENDERER
+        try:
+            env=candidate(native)
+            name=probe(env)
+            if name.startswith(RENDERER):
+                return env,name
+            print('Rejected native renderer:',name[:180],flush=True)
+        except (ValueError,OSError,sp.SubprocessError) as err:
+            print('Native RadeonSI unavailable:',str(err)[:180],flush=True)
     base=dict(LIBGL_ALWAYS_SOFTWARE='1')
     if requested and (run/'virgl').is_socket():
         try:
@@ -32,7 +42,8 @@ def activate(run):
         for n in ('box-blur.frag','rounded-corners.frag'))
     requested=os.getenv('FE_GPU')=='1'
     print('OE_GPU VirGL endpoint available' if requested else 'OE_GPU testing software',flush=True)
-    env,renderer=choose(run,requested)
+    kit=os.getenv('FE_NATIVE_X540')
+    env,renderer=choose(run,requested,native=Path(kit) if kit else None)
     os.environ.pop('VTEST_SOCKET_NAME',None)
     os.environ.update(env)
     print('OE_GPU GLX Gala resources compiled and linked, pixels passed, selected '+renderer,flush=True)

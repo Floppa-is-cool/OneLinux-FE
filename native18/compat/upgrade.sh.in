@@ -32,6 +32,7 @@ validate_layout(){
         @OLD16@) series=16 ;;
         @OLD17@) series=17 ;;
         @OLD171@) series=171 ;;
+        @OLD180@) series=180 ;;
         "$INDEX") series=current ;;
         *) die "Unrecognized installation (manifest $(echo "$old" | cut -c1-12)). Preserved." ;;
     esac
@@ -55,8 +56,8 @@ validate_layout(){
 # The table below is generated from the three known manifests at build time.
 # Fields are path, old 09-11, old 12 and current SHA-256. No untrusted input.
 entries(){
-    while read -r item h11 h12 h13 h15 h16 h17 h171 target; do
-        case "$series" in 11) original=$h11;; 12) original=$h12;; 13) original=$h13;; 15) original=$h15;; 16) original=$h16;; 17) original=$h17;; 171) original=$h171;; current) original=$target;; esac
+    while read -r item h11 h12 h13 h15 h16 h17 h171 h180 target; do
+        case "$series" in 11) original=$h11;; 12) original=$h12;; 13) original=$h13;; 15) original=$h15;; 16) original=$h16;; 17) original=$h17;; 171) original=$h171;; 180) original=$h180;; current) original=$target;; esac
         path=$STAGE/$item
         "$1"
     done <<'TABLE'
