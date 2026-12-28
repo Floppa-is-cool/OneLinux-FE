@@ -19,6 +19,28 @@ def main():
         raise PermissionError('non-root private runtime required')
     if any((run/k).exists() for k in ['stop','oneos_return','ready','auth','Xvfb_screen0','returned']): raise RuntimeError('stale runtime')
     os.umask(0o077)
+    home=Path.home()
+    if home != Path('/home/pantheon') or home.is_symlink() or home.stat().st_uid != os.getuid():
+        raise PermissionError('Pantheon needs its own writable home under /home/pantheon')
+    # No Android folders. Keep existing directories, links and XDG choices.
+    for name in ('Desktop','Documents','Downloads','Music','Pictures','Public','Templates','Videos'):
+        try:
+            (home/name).mkdir(mode=0o700)
+        except FileExistsError:
+            pass
+        except OSError as exc:
+            print(f'Could not create optional home folder {name}: {exc}', file=sys.stderr)
+    config=home/'.config'
+    try:
+        config.mkdir(mode=0o700,exist_ok=True)
+        if not config.is_symlink():
+            with (config/'user-dirs.dirs').open('x') as f:
+                for key,name in [('DESKTOP','Desktop'),('DOCUMENTS','Documents'),('DOWNLOAD','Downloads'),('MUSIC','Music'),('PICTURES','Pictures'),('PUBLICSHARE','Public'),('TEMPLATES','Templates'),('VIDEOS','Videos')]:
+                    f.write(f'XDG_{key}_DIR="$HOME/{name}"\n')
+    except FileExistsError:
+        pass
+    except OSError as exc:
+        print(f'Could not initialize optional XDG folders: {exc}', file=sys.stderr)
     x=desk=panel=frames=control=None
     def request(*_):
         # Android can already own this flag. Never truncate or change its timestamps.

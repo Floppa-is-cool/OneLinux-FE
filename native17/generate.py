@@ -75,7 +75,7 @@ def hashes(data):
 current=hashes(manifest)
 update=Path('compat/upgrade.sh.in').read_text()
 legacy=[]
-for version in ('11','12','13','15','16'):
+for version in ('11','12','13','15','16','17'):
  b=Path('compat/v'+version+'.sha256').read_bytes()
  update=update.replace('@OLD'+version+'@',hashlib.sha256(b).hexdigest())
  prev=hashes(b.decode())
@@ -85,7 +85,7 @@ rows=[]
 for name,h in current.items():
  assert all(c.isalnum() or c in '._/-' for c in name) and '..' not in name
  before=[m.get(name,'-') for m in legacy]
- if before!=[h,h,h,h,h]:assert name in ('guest_start.sh',) or (name.startswith('linux/') and name.count('/')==1)
+ if before!=[h]*len(legacy):assert name in ('guest_start.sh',) or (name.startswith('linux/') and name.count('/')==1)
  rows.append(' '.join([name,*before,h]))
 update=update.replace('@TABLE@','\n'.join(rows))
 r=r.replace('cmd=${1:-}',Path('guards.sh.in').read_text()+update+'\ncmd=${1:-}').replace('case "$cmd" in','''case "$cmd" in

@@ -28,15 +28,19 @@ def main():
             (home/name).mkdir(mode=0o700)
         except FileExistsError:
             pass
+        except OSError as exc:
+            print(f'Could not create optional home folder {name}: {exc}', file=sys.stderr)
     config=home/'.config'
-    config.mkdir(mode=0o700,exist_ok=True)
-    if not config.is_symlink():
-        try:
+    try:
+        config.mkdir(mode=0o700,exist_ok=True)
+        if not config.is_symlink():
             with (config/'user-dirs.dirs').open('x') as f:
                 for key,name in [('DESKTOP','Desktop'),('DOCUMENTS','Documents'),('DOWNLOAD','Downloads'),('MUSIC','Music'),('PICTURES','Pictures'),('PUBLICSHARE','Public'),('TEMPLATES','Templates'),('VIDEOS','Videos')]:
                     f.write(f'XDG_{key}_DIR="$HOME/{name}"\n')
-        except FileExistsError:
-            pass
+    except FileExistsError:
+        pass
+    except OSError as exc:
+        print(f'Could not initialize optional XDG folders: {exc}', file=sys.stderr)
     x=desk=panel=frames=control=None
     def request(*_):
         # Android can already own this flag. Never truncate or change its timestamps.

@@ -30,7 +30,8 @@ validate_layout(){
         @OLD13@) series=13 ;;
         @OLD15@) series=15 ;;
         @OLD16@) series=16 ;;
-        "$INDEX") series=17 ;;
+        @OLD17@) series=17 ;;
+        "$INDEX") series=current ;;
         *) die "Unrecognized installation (manifest $(echo "$old" | cut -c1-12)). Preserved." ;;
     esac
     plain_dir "$LSTAGE" && plain_dir "$LSTAGE/session" || die "Missing or linked Linux directory. Preserved."
@@ -53,8 +54,8 @@ validate_layout(){
 # The table below is generated from the three known manifests at build time.
 # Fields are path, old 09-11, old 12 and current SHA-256. No untrusted input.
 entries(){
-    while read -r item h11 h12 h13 h15 h16 target; do
-        case "$series" in 11) original=$h11;; 12) original=$h12;; 13) original=$h13;; 15) original=$h15;; 16) original=$h16;; 17) original=$target;; esac
+    while read -r item h11 h12 h13 h15 h16 h17 target; do
+        case "$series" in 11) original=$h11;; 12) original=$h12;; 13) original=$h13;; 15) original=$h15;; 16) original=$h16;; 17) original=$h17;; current) original=$target;; esac
         path=$STAGE/$item
         "$1"
     done <<'TABLE'
@@ -79,7 +80,8 @@ check_layout(){
     validate_layout
     resuming=0
     backup="$STAGE/.oe-before-17"
-    if [ "$series" != 17 ] && present "$backup"; then
+    if [ "$series" = 17 ]; then backup="$STAGE/.oe-before-17.1"; fi
+    if [ "$series" != current ] && present "$backup"; then
         check_private "$backup"
         plain_dir "$backup/linux" && regular "$backup/x520.sha256" &&
         [ "$(digest "$backup/x520.sha256")" = "$old" ] || die "Existing backup conflicts. Preserved."
@@ -109,7 +111,7 @@ inspect_stage(){
     if ! present "$STAGE"; then echo EMPTY; return; fi
     stage_idle
     check_layout
-    if [ "$series" != 17 ]; then echo "LEGACY-$series"
+    if [ "$series" != current ]; then echo "LEGACY-$series"
     elif [ "${installed_image:-}" = "$BASE16" ]; then echo IMAGE-16
     else echo CURRENT
     fi
@@ -129,7 +131,7 @@ upgrade_stage(){
     exec 8<"$STAGE/x520.sha256"
     "$BB" flock -n 9 9<&8 || die "Update lock busy or unavailable."
     check_layout
-    [ "$series" != 17 ] && [ "$3" = "LEGACY-$series" ] || die "Installation changed. Check again."
+    [ "$series" != current ] && [ "$3" = "LEGACY-$series" ] || die "Installation changed. Check again."
     umask 077
     delta=$(mktemp -d "$STAGE/.oe-update.XXXXXXXX") || die "No private work directory."
     mkdir "$delta/linux"

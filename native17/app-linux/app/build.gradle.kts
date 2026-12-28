@@ -12,8 +12,8 @@ android {
         applicationId = "com.oneos.linux.x520.nativeport"
         minSdk = 35
         targetSdk = 35
-        versionCode = 18
-        versionName = "0.17.0"
+        versionCode = 19
+        versionName = "0.17.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
