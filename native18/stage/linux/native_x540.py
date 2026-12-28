@@ -1,13 +1,84 @@
 """Opt-in RadeonSI selection for a separately prepared local DRI3 lab session."""
+import ctypes as C
 import hashlib
 import os
 from pathlib import Path
 import stat
 import subprocess
+import sys
 
 MANIFEST = 'dd1167e10f30af058f0eaca8c39d53eca51f739974a3c2653c6ab2d08cc58c21'
 RENDERER = 'Samsung Xclipse 540 (experimental) (radeonsi, rembrandt, ACO, DRM 3.49'
 FIRMWARE = 'CP2A.260605.016.X520XXUBDZJA'
+
+class ScreenIterator(C.Structure):
+    _fields_ = [('data', C.POINTER(C.c_uint32)), ('remaining', C.c_int),
+                ('index', C.c_int)]
+
+class OpenCookie(C.Structure):
+    _fields_ = [('sequence', C.c_uint)]
+
+def bind(library, name, result, *arguments):
+    function = getattr(library, name)
+    function.restype = result
+    function.argtypes = arguments
+    return function
+
+def verify_provider(display, node):
+    """Query the default X screen for its DRM fd without submitting GPU work."""
+    xcb = C.CDLL('libxcb.so.1')
+    dri3 = C.CDLL('libxcb-dri3.so.0')
+    libc = C.CDLL('libc.so.6')
+    ptr, uint = C.c_void_p, C.c_uint32
+    connect = bind(xcb, 'xcb_connect', ptr, C.c_char_p, C.POINTER(C.c_int))
+    failed = bind(xcb, 'xcb_connection_has_error', C.c_int, ptr)
+    disconnect = bind(xcb, 'xcb_disconnect', None, ptr)
+    setup = bind(xcb, 'xcb_get_setup', ptr, ptr)
+    roots = bind(xcb, 'xcb_setup_roots_iterator', ScreenIterator, ptr)
+    advance = bind(xcb, 'xcb_screen_next', None, C.POINTER(ScreenIterator))
+    open_device = bind(dri3, 'xcb_dri3_open', OpenCookie, ptr, uint, uint)
+    reply = bind(dri3, 'xcb_dri3_open_reply', ptr, ptr, OpenCookie, C.POINTER(ptr))
+    descriptors = bind(dri3, 'xcb_dri3_open_reply_fds', C.POINTER(C.c_int), ptr, ptr)
+    free = bind(libc, 'free', None, ptr)
+    screen = C.c_int()
+    connection = connect(display.encode(), C.byref(screen))
+    if not connection:
+        raise ValueError('X11 connection allocation failed')
+    response = None
+    error = ptr()
+    opened = []
+    try:
+        if failed(connection):
+            raise ValueError('Could not authenticate to the local X server')
+        iterator = roots(setup(connection))
+        if not 0 <= screen.value < iterator.remaining:
+            raise ValueError('Invalid X11 screen')
+        for _ in range(screen.value):
+            advance(C.byref(iterator))
+        cookie = open_device(connection, iterator.data[0], 0)
+        response = reply(connection, cookie, C.byref(error))
+        if not response or error:
+            raise ValueError('X server rejected DRI3 Open')
+        count = C.c_uint8.from_address(response + 1).value
+        if count:
+            fds = descriptors(connection, response)
+            if not fds:
+                raise ValueError('DRI3 reply did not supply its descriptors')
+            opened = list(fds[:count])
+        if len(opened) != 1:
+            raise ValueError('Expected exactly one DRI3 device descriptor')
+        actual = os.fstat(opened[0])
+        expected = node.stat()
+        if not stat.S_ISCHR(actual.st_mode) or not stat.S_ISCHR(expected.st_mode):
+            raise ValueError('DRI3 did not return a DRM character device')
+        if actual.st_rdev != expected.st_rdev:
+            raise ValueError('Default X screen uses a different DRM device')
+    finally:
+        for fd in opened:
+            os.close(fd)
+        free(response)
+        free(error)
+        disconnect(connection)
 
 def candidate(kit):
     if os.uname().machine != 'aarch64':
@@ -41,6 +112,8 @@ def candidate(kit):
             raise ValueError('Validation failed at ' + stage)
     if (kit / 'logs' / 'display').read_text().strip() != display:
         raise ValueError('X11 validation must use this display')
+    subprocess.run([sys.executable, '-I', '-B', __file__, display, str(node)],
+                   check=True, timeout=12)
     # A persistent marker prevents automatic retry after a test, fault or interruption.
     with (kit / 'logs' / 'pantheon.start').open('x') as marker:
         marker.write(display + '\n')
@@ -56,3 +129,12 @@ def candidate(kit):
         'LIBGL_ALWAYS_SOFTWARE': '0',
         'GALLIUM_DRIVER': 'radeonsi',
     }
+
+if __name__ == '__main__':
+    if len(sys.argv) != 3:
+        raise SystemExit('Usage: native_x540.py DISPLAY RENDER_NODE')
+    try:
+        verify_provider(sys.argv[1], Path(sys.argv[2]))
+    except (OSError, ValueError) as err:
+        raise SystemExit(str(err))
+    print('DRI3 returned the expected render device')
