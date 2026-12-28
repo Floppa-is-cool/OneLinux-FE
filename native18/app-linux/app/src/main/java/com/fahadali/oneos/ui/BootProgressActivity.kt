@@ -80,13 +80,13 @@ class BootProgressActivity:EdgeToEdgeActivity(){
     private fun commit(m:LinuxStageManager){
         if(cancelled || isDestroyed || isFinishing)return
         if(!hasWindowFocus() || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)){
-            fail("Keep OneOS in the foreground to switch.");return
+            fail("Keep OneLinux-FE in the foreground to switch.");return
         }
         localCheck()?.let{fail(it);return}
         if(!handoff.send()){fail("Switch authorization expired.");return}
         committed=true
         cancel.isEnabled=false;cancel.setText(R.string.boot_cannot_cancel)
-        status.text="Requesting the OneOS switch…"
+        status.text="Requesting the switch to elementary OS…"
         val opts=options
         io.execute{
             val result=runCatching{m.launchLinux(opts).checked()}
@@ -95,7 +95,7 @@ class BootProgressActivity:EdgeToEdgeActivity(){
                     if(result.isFailure){
                         fail("The controller could not confirm dispatch. Check Last session before retrying.\n"+result.exceptionOrNull().toString())
                     }else{
-                        status.text="Switch requested. Waiting for OneOS…"
+                        status.text="Launching elementary OS…"
                         handler.postDelayed({checkLog(m)},5000)
                     }
                 }

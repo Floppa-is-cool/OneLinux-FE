@@ -1,6 +1,6 @@
 {
-  "name": "One Elementary",
-  "short_name": "One Elementary",
+  "name": "OneLinux-FE",
+  "short_name": "OneLinux-FE",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#080d18",

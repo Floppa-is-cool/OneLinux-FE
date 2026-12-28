@@ -3,9 +3,9 @@ package com.fahadali.oneos.ui
 internal data class Conditions(val secure:Boolean?,val battery:Int?,val charging:Boolean,val tenths:Int?) {
     fun refusal():String?=when{
         secure==null -> "Could not read the screen lock."
-        secure -> "OneOS blocks switching on a device with a secure screen lock. Keep your protection in place. You can still preview the handoff."
+        secure -> "OneLinux-FE blocks switching on a device with a secure screen lock. Keep your protection in place. You can still preview the handoff."
         battery==null || battery !in 0..100 || tenths==null -> "Battery or temperature unavailable."
-        battery<30 && !charging -> "OneOS requires at least 30% battery or charging."
+        battery<30 && !charging -> "OneLinux-FE requires at least 30% battery or charging."
         tenths>=420 -> "Let the tablet cool below 42 °C."
         else -> null
     }

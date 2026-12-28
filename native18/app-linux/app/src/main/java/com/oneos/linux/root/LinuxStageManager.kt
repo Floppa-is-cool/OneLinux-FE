@@ -84,10 +84,25 @@ class LinuxStageManager(private val context: Context) {
     fun saveOptions(options: LinuxOptions): ShellResult =
         shell.run("write-user-env", stdin = options.toUserEnv(), timeoutSeconds = 15L)
 
+    // Snapshot one validated WLAN resolver before Android services stop.
+    // Avoid overriding private DNS or VPN policy with a public resolver.
+    private fun wifiResolver():String {
+        val cm=context.getSystemService(android.net.ConnectivityManager::class.java) ?: return "none"
+        val network=cm.activeNetwork ?: return "none"
+        val info=cm.getNetworkCapabilities(network) ?: return "none"
+        if (!info.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
+            !info.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) ||
+            !info.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) return "none"
+        val link=cm.getLinkProperties(network) ?: return "none"
+        if (link.isPrivateDnsActive || link.interfaceName!="wlan0") return "none"
+        return link.dnsServers.firstOrNull { it is java.net.Inet4Address && !it.isLoopbackAddress &&
+            !it.isAnyLocalAddress && !it.isMulticastAddress }?.hostAddress ?: "none"
+    }
+
     fun launchLinux(options: LinuxOptions): ShellResult {
         val saved = saveOptions(options)
         if (!saved.ok) return saved
-        return shell.run("launch", context.applicationInfo.nativeLibraryDir, timeoutSeconds = 90L)
+        return shell.run("launch", context.applicationInfo.nativeLibraryDir, wifiResolver(), timeoutSeconds = 90L)
     }
 
     fun readLog(logKey: String): ShellResult =

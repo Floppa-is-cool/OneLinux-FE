@@ -71,7 +71,7 @@ picture-options='zoom'
 primary-color='#263950'
 """)
         sp.run(['glib-compile-schemas','--strict',str(schemas)],check=True,timeout=12)
-        wm=spawn('env','GSETTINGS_SCHEMA_DIR='+str(schemas),'NO_AT_BRIDGE=1' ,'gala','--x11','--sm-disable')
+        wm=spawn('env','-u','DBUS_SYSTEM_BUS_ADDRESS','GSETTINGS_SCHEMA_DIR='+str(schemas),'NO_AT_BRIDGE=1' ,'gala','--x11','--sm-disable')
         deadline=time.monotonic()+170
         while not (run/'stop').exists():
             if bus.poll() is not None or wm.poll() is not None:

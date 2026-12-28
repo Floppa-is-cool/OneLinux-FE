@@ -103,6 +103,20 @@ for entry in io.oneelementary.SwitchToOneUI.desktop io.oneelementary.Home.deskto
     cp "$LSTAGE/$entry" "$OE/applications/$entry"
     chmod 644 "$OE/applications/$entry"
 done
+
+# No persistent resolver writes. The guest may use the existing Wi-Fi route only
+# where Android permits it. Do not mount Android network or control sockets.
+if [ "${FE_DNS:-none}" != none ]; then
+    case "$FE_DNS" in *[!0-9.]*|'') exit 3;; esac
+    printf '%s\n' "$FE_DNS" | "$BB" awk -F '[.]' 'NF!=4 {exit 1} {for(i=1;i<=4;i++)if($i==""||length($i)>3||$i>255)exit 1}' || exit 3
+    [ -f "$R/etc/resolv.conf" ] && [ ! -L "$R/etc/resolv.conf" ] || exit 3
+    printf 'nameserver %s\noptions timeout:2 attempts:2\n' "$FE_DNS" > "$OE/resolver"
+    chmod 644 "$OE/resolver"
+    "$BB" mount --bind "$OE/resolver" "$R/etc/resolv.conf"
+    say "Guest DNS configured from validated Wi-Fi"
+else
+    say "No eligible Wi-Fi resolver, guest DNS unavailable"
+fi
 # Source from the Android side only. No SSID, address, or paired device data.
 snapshot() {
     base=${1:-/sys/class}

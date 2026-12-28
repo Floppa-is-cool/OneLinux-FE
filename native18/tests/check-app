@@ -19,4 +19,4 @@ java -cp "out/controller:$cp" RunKt
 java -cp "$KLIB/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -jvm-target 21 -classpath "$std" -d out/checkh app-linux/app/src/main/java/com/fahadali/oneos/ui/Handoff.kt tests/HandoffTest.kt
 java -cp "out/checkh:$std" com.fahadali.oneos.ui.HandoffTestKt
 java -cp "$KLIB/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -jvm-target 21 -classpath "$std" -d out/checkBundle app-linux/app/src/main/java/com/oneos/linux/root/BundleFiles.kt tests/BundleTest.kt
-java -Xmx96m -cp "out/checkBundle:$std" BundleTestKt app-linux/app/build/outputs/apk/debug/app-debug.apk
+java -Xmx96m -cp "out/checkBundle:$std" BundleTestKt app-linux/app/build/outputs/apk/debug/app-debug.apk "${1:?supply system.raw}"

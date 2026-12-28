@@ -39,8 +39,8 @@ internal fun Activity.cleanup(){
     }
     fun prompt(remove:Boolean){
         val dialog=AlertDialog.Builder(this).setTitle(if(remove)"Remove installed image?" else "Clear temporary files?")
-            .setMessage(if(remove)"Use temporary root to verify and delete only /data/local/tmp/oneos/system.raw (391 MiB). Switch back to One UI first. Your Linux home, OneOS scripts and the desktop inside this APK will stay. Setup can reinstall the image."
-                else "Remove incomplete desktop copies and temporary OneOS setup files from this app’s cache. Your installed desktop and Linux home will stay. No root needed.")
+            .setMessage(if(remove)"Use temporary root to verify and delete only /data/local/tmp/oneos/system.raw. Switch back to One UI first. Your Linux home, OneOS scripts and the desktop inside this APK will stay. Setup can reinstall the image."
+                else "Remove incomplete desktop copies and temporary OneLinux-FE setup files from this app’s cache. Your installed desktop and Linux home will stay. No root needed.")
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(if(remove)"Remove image" else "Clear files"){_,_->perform(remove)}.show()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).filterTouchesWhenObscured=true

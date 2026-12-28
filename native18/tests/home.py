@@ -11,8 +11,11 @@ for z in Path('inputs').glob('*.zip'):
     if 'android/res/' not in name:continue
     dest=base/name.split('android/')[1]
    else:dest=a/'home'/name.split('/',1)[1]
-   assert dest.read_bytes()==f.read(name),name
- print('PASS source identity',z.name)
+   original=f.read(name)
+   if dest.name in ('index.html','manifest.webmanifest'):
+    original=original.decode().replace('One Elementary','OneLinux-FE').replace('OneOS 0.11','OneLinux-FE 0.18 • Mayo').replace('OneOS logs','OneLinux-FE logs').replace('bundled desktop','desktop image').encode()
+   assert dest.read_bytes()==original,name
+ print('PASS supplied layout and icons with label substitutions',z.name)
 origin="https://appassets.androidplatform.net/"
 def intercept(r):
  url=r.request.url
@@ -48,7 +51,7 @@ with sync_playwright() as pw:
   assert p.locator('.systemList h3').inner_text().lower()=='system'
   p.screenshot(path='out/settings%d.png'%w)
   tap('prefAbout')
-  assert '0.16' in p.locator('.paneAbout').inner_text()
+  assert '0.18' in p.locator('.paneAbout').inner_text()
   assert p.evaluate('androidBack()')
   p.wait_for_timeout(350)
   for key in ['prefDevice','prefSetup','prefCleanup','prefSession','prefRate','prefReturn']:tap(key)

@@ -34,11 +34,11 @@
    id(rate===60?'rate60':'rate90').checked=true;
  };
  document.addEventListener('DOMContentLoaded',()=>androidRate(device.hz));
- $('.details .installed.onOne').textContent='Bundled';
+ $('.details .installed.onOne').textContent='Check setup';
  $('label[for="prefPreview"] small').textContent='Boot animation and pictures • No root';
- $('label[for="prefSession"] small').textContent='Hardware report or OneOS logs';
+ $('label[for="prefSession"] small').textContent='Hardware report or OneLinux-FE logs';
  document.querySelectorAll('p,small,span').forEach(function(e){
-   if(!e.children.length)e.textContent=e.textContent.replace('OneOS 0.11','One Elementary 0.17').replace('This switcher previews elementary OS and One UI 9 without restarting your device.','Independent Galaxy Tab S10 FE test build. Switching closes Android applications.');
+   if(!e.children.length)e.textContent=e.textContent.replace('OneOS 0.11','OneLinux-FE 0.18 • Mayo').replace('This switcher previews elementary OS and One UI 9 without restarting your device.','Independent Galaxy Tab S10 FE test build. Switching closes Android applications.');
  });
  const routes={prefSetup:'setup',prefDevice:'hardware',prefCleanup:'cleanup',prefSession:'logs',prefRate:'rate',prefReturn:'return'};
  document.addEventListener('click',function(e){
