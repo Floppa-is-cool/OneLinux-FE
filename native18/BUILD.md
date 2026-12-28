@@ -1,3 +1,24 @@
+# Rebuilding the 0.18 Wingpanel test
+
+Work in native18. Use the toolchain versions below and the pinned OneOS revision b7d466449c9e3e6f40124d1541b2a5a5888d6b57. A verified 0.16.1 APK or its original raw base is required. The base SHA-256 is checked by build-app-image. Do not use the 0.17 image as the base.
+
+    mkdir -p out
+    unzip -p /path/to/One-Elementary-0.16.1.apk assets/pantheon.raw > out/elementary.raw
+    bash build-native
+    bash fetch-apps
+    python3 gpu/stage.py
+    bash make-stage /path/to/upstream
+    bash build-app-image out/elementary.raw out/OneLinux-FE-0.18-arm64.raw
+    python3 generate.py /path/to/upstream out/OneLinux-FE-0.18-arm64.raw
+    (cd app-linux && gradle -Pkotlin.incremental=false :app:assembleDebug)
+    bash tests/check-app out/OneLinux-FE-0.18-arm64.raw
+
+The frozen inputs/base18 files preserve the original lower layer. New session files in stage/linux override them through /tmp and /run. The signed controller pins the exact generated image hash. Never relax the check to accept another build. Building with a different signing key does not permit an in-place update.
+
+## Historical implementation notes for earlier versions
+
+The remaining sections describe the base and older revisions. Follow the steps above for this build.
+
 # Rebuilding the compatibility fork
 
 Work inside native16 on x86-64 Linux. Dependencies include Bash, Python 3.11+, Git, JDK 21, Gradle 9.9.4, Android SDK 35, Android build tools 36, NDK r27d with clang 18, erofs-utils 1.8.6 with LZ4HC, and the SESL dependencies pinned in app-linux/gradle/libs.versions.toml. The upstream wrapper references a different Gradle release. Use the specified system Gradle. Export ANDROID_HOME, ANDROID_NDK_HOME, JAVA_HOME and BUILD_TOOLS pointing to the SDK build-tools/36.0.0 directory for the latter.

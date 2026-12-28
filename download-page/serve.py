@@ -35,6 +35,12 @@ v17=root/'v17'
 files.update({'/fe17':v17/'One-Elementary-0.17.apk','/source17':v17/'One-Elementary-source.tar.gz','/checksums17':v17/'SHA256SUMS'})
 v17fix=root/'v17.1'
 files.update({'/fe17fix':v17fix/'One-Elementary-0.17.1.apk','/checksums17fix':v17fix/'SHA256SUMS'})
+v18=root/'v18'
+files.update({'/fe18':v18/'OneLinux-FE-0.18-wingpanel.apk',
+              '/image18':v18/'OneLinux-FE-0.18-arm64.raw',
+              '/checksums18':v18/'SHA256SUMS',
+              '/menu18':v18/'wingpanel.png',
+              '/report18':v18/'TESTS.md'})
 class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self):self.do_GET(True)
     def do_GET(self,head=False):
@@ -56,8 +62,8 @@ class Handler(BaseHTTPRequestHandler):
         if start>end:return self.send_error(416)
         self.send_response(206 if partial else 200)
         if partial:self.send_header('Content-Range',f'bytes {start}-{end}/{size}')
-        self.send_header('Content-Type','text/html; charset=utf-8' if self.path in ('/','/v6','/v7','/v8','/v9','/v10','/v11','/v12','/v13','/v14','/v15','/v16') else 'image/jpeg' if self.path=='/desktop16' else 'application/octet-stream')
-        if self.path not in ('/','/v6','/v7','/v8','/v9','/v10','/v11','/v12','/v13','/v14','/v15','/v16') and not chunk and self.path!='/desktop16':
+        self.send_header('Content-Type','text/html; charset=utf-8' if self.path in ('/','/v6','/v7','/v8','/v9','/v10','/v11','/v12','/v13','/v14','/v15','/v16') else 'image/png' if self.path=='/menu18' else 'image/jpeg' if self.path=='/desktop16' else 'application/octet-stream')
+        if self.path not in ('/','/v6','/v7','/v8','/v9','/v10','/v11','/v12','/v13','/v14','/v15','/v16') and not chunk and self.path not in ('/desktop16','/menu18'):
             self.send_header('Content-Disposition',f'attachment; filename="{p.name}"')
             self.send_header('Accept-Ranges','bytes')
         self.send_header('Cache-Control','private, no-store')

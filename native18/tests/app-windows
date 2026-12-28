@@ -1,0 +1,17 @@
+#!/bin/bash
+# Host validation only. Run arm64 binaries on an x86 workstation using qemu.
+set -euo pipefail
+umask 077
+export PROOT_NO_SECCOMP=1
+test "$(id -u)" != 0
+w=$(mktemp -d "${TMP_GUEST:-/dev/shm}/test9-XXXXXXXX")
+echo "$w"
+root=$(realpath out/fs)
+mkdir -p "$w/tmp/.X11-unix" "$w/runtime"
+touch "$w/tmp/test-only" "$w/mock-input"
+cp guest/install-flatpak-apps tests/app-windows.py "$w/tmp/"
+# Kernel SCM_CREDENTIALS reports the real host UID. Map only the passwd
+# and group entries in this disposable extraction for D-Bus EXTERNAL.
+sed "s/:12000:12000:/:$(id -u):$(id -g):/" "$root/etc/passwd" > "$w/passwd"
+sed "s/:12000:/:$(id -g):/" "$root/etc/group" > "$w/group"
+proot -b "$w/passwd:/etc/passwd" -b "$w/group:/etc/group" -q "$(command -v qemu-aarch64)" --kill-on-exit -r "$root" -w /home/pantheon  -b /dev/null -b /dev/zero -b /dev/urandom -b /dev/random -b /dev/pts -b /dev/ptmx -b /proc/self -b /proc/cpuinfo -b /proc/meminfo -b /proc/stat -b /proc/vmstat -b /proc/loadavg -b /proc/uptime -b /proc/version  -b "$w/mock-input:/opt/fe/input.py" -b "$w/runtime:/run/user/12000" -b "$w/tmp:/tmp"  /usr/bin/env -i HOME=/home/pantheon PATH=/usr/local/bin:/usr/bin:/bin USER=pantheon LANG=C.UTF-8 /usr/bin/python3 -B /tmp/app-windows.py 3</dev/null 4</dev/null
