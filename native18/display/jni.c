@@ -26,6 +26,20 @@
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_android.h>
 
+enum { FE_TIMING_SAMPLES = 120 };
+
+static uint64_t monotonic_ns(void) {
+  struct timespec time;
+  if (clock_gettime(CLOCK_MONOTONIC, &time) != 0) return 0;
+  return (uint64_t)time.tv_sec * 1000000000 + time.tv_nsec;
+}
+
+static int compare_intervals(const void *a, const void *b) {
+  uint64_t left = *(const uint64_t *)a;
+  uint64_t right = *(const uint64_t *)b;
+  return (left > right) - (left < right);
+}
+
 static volatile int stopping;
 static void on_signal(int n) { (void)n; stopping = 1; }
 
@@ -324,6 +338,9 @@ JNIEXPORT jint JNICALL Java_X400Display_nRun(JNIEnv *env, jclass type, jobject s
   // The CPU path sets it when it first draws.
   time_t next_post=0;
   uint64_t shown = 0, frames = 0, last_frames = 0;
+  uint64_t samples[FE_TIMING_SAMPLES], previous_content_ns = 0;
+  uint64_t copy_total_ns = 0;
+  size_t sample_count = 0;
   struct timespec t0; clock_gettime(CLOCK_MONOTONIC, &t0);
   int sock = -1, tries = 0; int by_fd = !env_on("X400_NOFD");
   while (!stopping) {
@@ -353,8 +370,36 @@ JNIEXPORT jint JNICALL Java_X400Display_nRun(JNIEnv *env, jclass type, jobject s
       return -1;
     }
     const uint8_t *src=map+FB_PIXELS;
-    for(int y=0;y<height;y++)memcpy((uint8_t*)b.bits+(size_t)y*b.stride*4,src+(size_t)y*9216,9216);
+    const size_t row_bytes = (size_t)width * 4;
+    const uint64_t copy_start = monotonic_ns();
+    if (b.stride == width) {
+      memcpy(b.bits, src, row_bytes * (size_t)height);
+    } else {
+      for (int y = 0; y < height; ++y)
+        memcpy((uint8_t *)b.bits + (size_t)y * b.stride * 4,
+               src + (size_t)y * row_bytes, row_bytes);
+    }
+    const uint64_t copy_end = monotonic_ns();
     if(ANativeWindow_unlockAndPost(win)<0)return -1;
+    if (seq != shown) {
+      const uint64_t submitted = monotonic_ns();
+      if (previous_content_ns && submitted > previous_content_ns && copy_end >= copy_start) {
+        samples[sample_count++] = submitted - previous_content_ns;
+        copy_total_ns += copy_end - copy_start;
+        if (sample_count == FE_TIMING_SAMPLES) {
+          double elapsed = 0;
+          for (size_t i = 0; i < sample_count; ++i) elapsed += samples[i];
+          qsort(samples, sample_count, sizeof samples[0], compare_intervals);
+          fprintf(stderr, "X520_TIMING content_frames=%zu submit_fps=%.2f median_ms=%.2f p95_ms=%.2f cpu_copy_mean_ms=%.2f\n",
+                  sample_count, sample_count * 1e9 / elapsed,
+                  (samples[59] + samples[60]) / 2e6, samples[113] / 1e6,
+                  copy_total_ns / (sample_count * 1e6));
+          sample_count = 0;
+          copy_total_ns = 0;
+        }
+      }
+      previous_content_ns = submitted;
+    }
     shown=seq;frames++;
     if(now.tv_sec>=next_post){
       fprintf(stderr,"X520_POST %llu %d\n",(unsigned long long)frames,fe_ink((const uint32_t*)src));
