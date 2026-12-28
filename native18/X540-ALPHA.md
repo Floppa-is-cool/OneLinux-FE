@@ -61,3 +61,7 @@ Tests from native18 with Python 3 and a static ARM64 build of guest/frames.c in 
     python3 -B tests/frames.py
 
 Cloud passed selector mocks, missing worker evidence and timeout refusal, XWD validation, frame copy and injected final pixel mismatch, touch and stylus fixtures. No Android takeover or physical presentation was attempted.
+
+## Optional known-color control
+
+See [the static grid runbook](gpu/GRID.md) for a bounded, unprivileged X11 pattern and independent Android PNG comparison. A matched transport can still carry black content. This test remains separate from the native backend and changes no launcher pins.
