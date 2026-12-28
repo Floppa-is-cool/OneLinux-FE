@@ -4,6 +4,7 @@ set -eu
 [ "$#" = 1 ] && [ "$(id -u)" != 0 ] || exit 2
 : "${DISPLAY:?Local X server required}" "${XAUTHORITY:?X11 cookie required}" "${XDG_RUNTIME_DIR:?Private session required}"
 [ -r "$XAUTHORITY" ] && [ -d "$XDG_RUNTIME_DIR" ] || exit 2
+unset LD_LIBRARY_PATH LD_PRELOAD
 export FE_NATIVE_X540="$1"
 export XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=Pantheon DESKTOP_SESSION=pantheon
 export DBUS_SYSTEM_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/system-bus"

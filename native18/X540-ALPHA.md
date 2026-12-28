@@ -36,3 +36,28 @@ Alpha4 preserves the exp1.1 validation requirements and the existing desktop fal
 In the fixed-workload test, collect the `X520_TIMING` lines from the display log. Each summarizes 120 intervals between successful submissions of changed framebuffer sequences. Idle heartbeat posts do not count as frames. The intervals include idle gaps if the workload stops producing updates. The median and p95 describe submit cadence, while cpu_copy_mean_ms measures time spent in the copy itself. These timestamps cannot measure GPU rendering time, physical scanout or temperature. Record the renderer line and the same temperature sensor before and after each run. Use the same refresh rate, resolution and workload for llvmpipe, VirGL and an eventually validated native path.
 
 The driver sources from the uploaded Noble kit already gate the exp1.1 profile on DRM 3.49, the raw 0x0230xxxx chip and external revision match, and GB_ADDR_CONFIG 0x142. The linked OneiOS material documents a virtio transport and an A56 failure report. JimVulkan's unified and RADV repos describe Android userspace and presentation code. The native Linux build avoids importing Android gralloc assumptions or optimization flags from the 530 and 920 ports. Use the standalone kit's info stage to establish the actual SM-X520 ABI before editing the profile. A successful info report still needs separate buffer, synchronization, offscreen and DRI3 results.
+
+## Alpha 3 standalone lab companion • native18 source branch
+
+Base dcc94652951cfa4994c215e00ecbaf8b73baaa44 (OneLinux alpha4). Standalone X540 Lab and OneLinux version numbers are independent. This branch changes lab source only. The existing packaged assets, release manifests, touch, rotation, power and Android recovery are unchanged. Stage the source using the normal BUILD.md pipeline after physical validation. Do not copy root test directories into the user session. Keep the existing takeover on VirGL or llvmpipe. No Vulkan backend has passed validation.
+
+The isolated non-root launcher gpu/run-lab-pantheon accepts the directory of a separately validated guest kit. The selector pins the exp1.2 manifest from RadeonSI-x540-Linux branch x540-lab-alpha3. It requires same boot, node, firmware, a matching DRI3 provider, both zero exit files, markers for info, buffers, offscreen, threads and X11 and a new trial marker. Keep GL threading disabled for that trial. A timeout or crash during the native probe propagates to the supervisor. No automatic alternate hardware attempt. Rebuilding the driver can change the manifest digest. Review new results before changing the pin.
+
+## Investigate the partial black surface
+
+The regular guest/session.py starts Xvfb :47. guest/frames.c reads its fixed 2304 by 1440 24-bit TrueColor XWD at byte 3232, 32 bits per pixel, 9216 bytes per row. It compares all pixels, sets opaque alpha and publishes seq after changes. display/jni.c acquires seq and posts the full BGRA image with Android stride in pixels. No XDamage clipping or DMA-BUF import is used on this route. One shared mutable image can still change while copied. The old fe_ink threshold accepts 24 sampled colored pixels, so a partially black screen can pass. A visible pointer alone cannot locate a fault.
+
+As the session user, leave a bright static full-screen test image with colored edges and corners visible. Run:
+
+    python3 gpu/frame-audit.py /run/user/12000/Xvfb_screen0 /tmp/fb/fb.bin
+
+It compares two stable reads and prints an 8 by 6 tile map and counts only. Avoid animations and cursor movement. Different samples can also indicate normal producer lag. Compare a static scene after a heartbeat and repeat with the same scene under llvmpipe. A matching black region upstream suggests checking xrandr --current, xdpyinfo, Gala damage, client size, root contents and shader logs. Mismatches suggest XWD masks/stride, publication or stale shared data. Matching complete frames with a partial panel suggest checking ANativeWindow geometry, BGRA format, padded stride, layer crop, transform, rotation, and SurfaceFlinger latency. On a descriptor-based path check offset, pitch, modifier, acquire/release and buffer reuse separately. Do not infer the cause or change geometry before collecting evidence.
+
+Measure application frame intervals separately from X520_TIMING submit_fps and SurfaceFlinger presentation timestamps. Use gpu/compare.py only with actual presentation samples in present_ns. Record CPU utilization, available SGPU busy counters and a named thermal sensor on the same workload, resolution, refresh and power state. No tablet data has been collected here.
+
+Tests from native18 with Python 3 and a static ARM64 build of guest/frames.c in out/frames-arm64 and qemu-aarch64 on PATH:
+
+    python3 -B tests/native-selector.py
+    python3 -B tests/frames.py
+
+Cloud passed selector mocks, missing worker evidence and timeout refusal, XWD validation, frame copy and injected final pixel mismatch, touch and stylus fixtures. No Android takeover or physical presentation was attempted.

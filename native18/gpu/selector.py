@@ -16,12 +16,15 @@ def choose(run,requested,probe=trial,*,native=None):
         from native_x540 import candidate, RENDERER
         try:
             env=candidate(native)
+        except (ValueError,OSError,sp.SubprocessError) as err:
+            print('Native RadeonSI unavailable:',str(err)[:180],flush=True)
+        else:
+            # Never follow a hung GPU trial with another hardware probe.
             name=probe(env)
             if name.startswith(RENDERER):
                 return env,name
             print('Rejected native renderer:',name[:180],flush=True)
-        except (ValueError,OSError,sp.SubprocessError) as err:
-            print('Native RadeonSI unavailable:',str(err)[:180],flush=True)
+            requested=False
     base=dict(LIBGL_ALWAYS_SOFTWARE='1')
     if requested and (run/'virgl').is_socket():
         try:
@@ -40,6 +43,11 @@ def activate(run):
     os.environ['G_RESOURCE_OVERLAYS']=':'.join(
         '/io/elementary/desktop/gala/shaders/'+n+'=/run/one-elementary/'+n
         for n in ('box-blur.frag','rounded-corners.frag'))
+    # Prevent a previous lab environment from leaking into fallback probes.
+    for key in ('MESA_LOADER_DRIVER_OVERRIDE','LIBGL_DRIVERS_PATH','GBM_BACKENDS_PATH',
+                'GBM_BACKEND','X540_EXPERIMENTAL','GALLIUM_DRIVER','VTEST_SOCKET_NAME',
+                'LIBGL_ALWAYS_INDIRECT','MESA_GL_VERSION_OVERRIDE','MESA_GLSL_VERSION_OVERRIDE'):
+        os.environ.pop(key,None)
     requested=os.getenv('FE_GPU')=='1'
     print('OE_GPU VirGL endpoint available' if requested else 'OE_GPU testing software',flush=True)
     kit=os.getenv('FE_NATIVE_X540')

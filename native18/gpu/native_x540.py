@@ -7,7 +7,7 @@ import stat
 import subprocess
 import sys
 
-MANIFEST = 'dd1167e10f30af058f0eaca8c39d53eca51f739974a3c2653c6ab2d08cc58c21'
+MANIFEST = 'c01a8e2ab74ce6f90126579209472aee9a19b10054f94284b9768966251fb711'
 RENDERER = 'Samsung Xclipse 540 (experimental) (radeonsi, rembrandt, ACO, DRM 3.49'
 FIRMWARE = 'CP2A.260605.016.X520XXUBDZJA'
 
@@ -80,6 +80,26 @@ def verify_provider(display, node):
         free(error)
         disconnect(connection)
 
+def verify_stages(logs):
+    required = {
+        'info': ('INFO queries complete', 'ELIGIBILITY failures=0'),
+        'buffers': ('PASS GFX COPY_DATA fence and guarded readback',),
+        'offscreen': ('4096 pixels correct',),
+        'threads': ('4096 pixels correct', 'PASS worker UBO and two-axis readback'),
+        'x11': ('4096 pixels correct', 'GLX swap and XGetImage verified'),
+    }
+    for stage, markers in required.items():
+        for suffix in ('.process-exit', '.exit'):
+            if (logs / (stage + suffix)).read_text().strip() != '0':
+                raise ValueError('Validation failed at ' + stage)
+        lines = (logs / (stage + '.log')).read_text().splitlines()
+        if not set(markers).issubset(lines):
+            raise ValueError('Missing evidence at ' + stage)
+        if stage in ('offscreen', 'threads', 'x11'):
+            if not any(x.startswith('GL_RENDERER=' + RENDERER) for x in lines) or not (
+                    {'GL fence result=0x911a', 'GL fence result=0x911c'} & set(lines)):
+                raise ValueError('Renderer or fence mismatch at ' + stage)
+
 def candidate(kit):
     if os.uname().machine != 'aarch64':
         raise ValueError('ARM64 required')
@@ -95,7 +115,7 @@ def candidate(kit):
     prefix = kit / 'x540'
     sums = prefix / 'SHA256SUMS'
     if hashlib.sha256(sums.read_bytes()).hexdigest() != MANIFEST:
-        raise ValueError('Wrong exp1.1 binary manifest')
+        raise ValueError('Wrong exp1.2 binary manifest')
     subprocess.run(['sha256sum', '--strict', '--quiet', '-c', sums.name],
                    cwd=prefix, check=True, timeout=30)
     node = Path('/dev/dri/renderD128')
@@ -107,9 +127,7 @@ def candidate(kit):
     expected = hashlib.sha256(identity.encode()).hexdigest() + '  -'
     if (kit / '.session').read_text().strip() != expected:
         raise ValueError('Validation must match this boot and render node')
-    for stage in ('info', 'buffers', 'offscreen', 'x11'):
-        if (kit / 'logs' / (stage + '.exit')).read_text().strip() != '0':
-            raise ValueError('Validation failed at ' + stage)
+    verify_stages(kit / 'logs')
     if (kit / 'logs' / 'display').read_text().strip() != display:
         raise ValueError('X11 validation must use this display')
     subprocess.run([sys.executable, '-I', '-B', __file__, display, str(node)],
@@ -126,6 +144,9 @@ def candidate(kit):
         'GBM_BACKEND': 'dri',
         'MESA_LOADER_DRIVER_OVERRIDE': 'radeonsi',
         'X540_EXPERIMENTAL': '1',
+        'mesa_glthread': 'false',
+        'GALLIUM_THREAD': '0',
+        'MESA_SHADER_CACHE_DISABLE': 'true',
         'LIBGL_ALWAYS_SOFTWARE': '0',
         'GALLIUM_DRIVER': 'radeonsi',
     }

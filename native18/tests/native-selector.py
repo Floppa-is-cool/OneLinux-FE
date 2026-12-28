@@ -26,3 +26,31 @@ with patch.object(native_x540, 'candidate', return_value={'GALLIUM_DRIVER':'rade
     assert selector.choose(Path('/missing'), False, lambda env:'llvmpipe (test)', native=Path('/private'))[0]['GALLIUM_DRIVER']=='llvmpipe'
     gate.assert_called_once()
 print('PASS default, explicit native, validation rejection and renderer mismatch fallback')
+
+import tempfile, subprocess
+with patch.object(native_x540, 'candidate', return_value={'GALLIUM_DRIVER':'radeonsi'}):
+    calls=[]
+    def hang(env):
+        calls.append(env['GALLIUM_DRIVER'])
+        raise subprocess.TimeoutExpired('trial',30)
+    try: selector.choose(VirglSocket(), True, hang, native=Path('/private'))
+    except subprocess.TimeoutExpired: pass
+    else: raise AssertionError('timeout ignored')
+    assert calls == ['radeonsi']
+
+with tempfile.TemporaryDirectory() as d:
+    logs=Path(d)
+    for stage in ['info','buffers','offscreen','threads','x11']:
+        for ext in ['.exit','.process-exit']:
+            (logs/(stage+ext)).write_text('0')
+        (logs/(stage+'.log')).write_text('\n'.join([
+            'INFO queries complete','ELIGIBILITY failures=0',
+            'PASS GFX COPY_DATA fence and guarded readback','4096 pixels correct',
+            'PASS worker UBO and two-axis readback','GLX swap and XGetImage verified',
+            'GL_RENDERER='+native_x540.RENDERER+')','GL fence result=0x911c']))
+    native_x540.verify_stages(logs)
+    (logs/'threads.log').write_text('4096 pixels correct')
+    try: native_x540.verify_stages(logs)
+    except ValueError: pass
+    else: raise AssertionError('missing worker evidence accepted')
+print('PASS Alpha 3 evidence gates and no fallback probe on a GPU timeout')

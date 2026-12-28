@@ -37,6 +37,13 @@ with tempfile.TemporaryDirectory() as w:
  assert len(b)==4096+4*2304*1440
  assert struct.unpack_from('<5I12xQ',b)==(0x42463458,2304,1440,9216,5,1)
  assert b[4096:4100]==b'\x11\x22\x33\xff'
+ audit=[sys.executable,"gpu/frame-audit.py",x,y]
+ sp.run(audit,check=True)
+ with y.open("r+b") as f:
+  f.seek(-4,2); f.write(b"\x01\x00\x00\xff")
+ result=sp.run(audit,capture_output=True,text=True)
+ assert result.returncode==1 and ".......!" in result.stdout
+ print("PASS static frame audit includes bottom right pixel")
  test(67)
  x.chmod(0o644);test(65)
  x.chmod(0o600)
