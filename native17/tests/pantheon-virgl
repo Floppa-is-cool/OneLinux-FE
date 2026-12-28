@@ -1,0 +1,23 @@
+#!/bin/bash
+# Host-only integration fixture. Force the Mesa transport against local software GLES.
+# No selector or hardware identification results are derived from this fixture.
+set -euo pipefail
+test "$(id -u)" != 0
+test -e out/fs/usr/bin/gala
+test -x out/host/usr/bin/virgl_test_server
+export PROOT_NO_SECCOMP=1
+ulimit -c 0
+umask 077
+w=$(mktemp -d "$PWD/out/vtest-XXXXXXXX")
+echo "$w"
+root=$PWD/out/fs
+mkdir "$w/tmp" "$w/runtime"
+cp stage/linux/{selector.py,render_check.py,fe-*.py,fe-pantheon.sh} "$w/tmp/"
+sed -i 's|^        activate(run)$|        os.environ.update(GALLIUM_DRIVER="virpipe", VTEST_SOCKET_NAME=str(run/"virgl"))\n        sp.run(["/usr/bin/python3","-B","/tmp/render_check.py"],check=True,timeout=60)|' "$w/tmp/fe-session.py"
+test "$(grep -c 'VTEST_SOCKET_NAME' "$w/tmp/fe-session.py")" = 1
+XDG_RUNTIME_DIR="$w/runtime" LD_LIBRARY_PATH="$PWD/out/host/usr/lib/x86_64-linux-gnu" EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe out/host/usr/bin/virgl_test_server --use-egl-surfaceless --use-gles --socket-path "$w/runtime/virgl" > "$w/server.log" 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+export w root
+sed -n '/^mkdir -p "\$w\/runtime"/,$p' tests/desktop |sed 's@/opt/fe/session.py@/tmp/fe-session.py@' > "$w/desktop"
+bash -eu "$w/desktop"

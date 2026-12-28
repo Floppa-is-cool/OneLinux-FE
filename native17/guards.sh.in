@@ -1,0 +1,28 @@
+# X520 compatibility. No other model or pre-existing ROM stage may be modified.
+[ "$(id -u)" = 0 ] || die "Owner-approved root required"
+[ "$(getenforce)" = Enforcing ] || die "SELinux must be Enforcing"
+[ "$(getprop ro.product.model)" = SM-X520 ] &&
+[ "$(getprop ro.build.fingerprint)" = 'samsung/gts10fewifieea/gts10fewifi:17/CP2A.260605.016/X520XXUBDZJA_OXMBDZJA:user/release-keys' ] &&
+[ "$(getprop ro.build.version.security_patch)" = 2026-09-05 ] &&
+[ "$(getprop ro.build.version.oneui)" = 90000 ] &&
+[ "$(getprop ro.product.cpu.abi)" = arm64-v8a ] || die "Requires SM-X520 X520XXUBDZJA"
+CACHE=/data/user/0/com.oneos.linux.x520.nativeport/cache
+INDEX=@INDEX@
+IMAGE=@IMAGE@
+BASE16=790e24cb40c49b87b67c05e54b8519362b6f18c9a2dedf316c7f13c7f0313dd1
+digest(){ sha256sum "$1" | awk '{print $1}'; }
+own_stage(){
+    [ -d "$STAGE" ] && [ ! -L "$STAGE" ] &&
+    [ "$(stat -c %u:%a "$STAGE")" = 0:700 ] &&
+    [ -f "$STAGE/x520.sha256" ] && [ ! -L "$STAGE/x520.sha256" ] &&
+    [ "$(digest "$STAGE/x520.sha256")" = "$INDEX" ] || die "Another or incomplete OneOS installation exists. Preserved."
+}
+verify_files(){
+    [ "$(digest "$1/x520.sha256")" = "$INDEX" ] || die "Invalid stage manifest"
+    (cd "$1" && "$BB" sha256sum -c x520.sha256 >/dev/null) || die "Damaged stage"
+}
+verify_install(){
+    verify_files "$STAGE"
+    [ ! -L "$STAGE/system.raw" ] && [ "$(digest "$STAGE/system.raw")" = "$IMAGE" ] || die "Image verification failed"
+    [ "$(cat "$STAGE/rootfs.distro")" = elementary ] || die "Other guest"
+}

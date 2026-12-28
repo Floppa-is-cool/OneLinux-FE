@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+mkdir -p out/gpu
+deb=${1:-out/gpu/virgl.deb}
+if [ ! -f "$deb" ]; then
+ curl -fLSs 'https://packages.termux.dev/apt/termux-main/pool/main/v/virglrenderer-bin/virglrenderer-bin_1.3.0-3_aarch64.deb' -o "$deb"
+fi
+echo "d181b1f318fa23fa7826b476a6a11ca7892f345643f4de1df9b66f1f55face5b  $deb"|sha256sum -c -
+dpkg-deb -x "$deb" out/gpu
+src=out/gpu/data/data/com.termux/files/usr
+main=app-linux/app/src/main
+abi=$main/jniLibs/arm64-v8a
+mkdir -p "$abi" "$main/assets/credits/virglrenderer"
+cp "$src/share/doc/virglrenderer"/COPYING* "$main/assets/credits/virglrenderer/"
+cp "$src/libexec/virglrenderer/libvirglrenderer.so" "$abi/"
+cp "$src/libexec/virglrenderer/virgl_test_server" "$abi/liboevtest.so"
+cc="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android30-clang"
+"$cc" -std=c17 -Wall -Werror -fPIE -pie -O2 -Wl,-z,max-page-size=16384 gpu/start.c -o "$abi/liboestart.so"
+cp "$abi/liboestart.so" stage/linux/oe-start
+python3 gpu/stage.py

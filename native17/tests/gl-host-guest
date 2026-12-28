@@ -1,0 +1,13 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+export PROOT_NO_SECCOMP=1
+ulimit -c 0
+w=$PWD/out
+mkdir -p "$w/gltmp/.X11-unix" "$w/glrun"
+chmod 700 "$w/glrun" "$w/gltmp"
+# The X server has no host network and requires a fresh X cookie.
+cp gpu/render_check.py "$w/gltmp/"
+cp gpu/selector.py "$w/gltmp/" 2>/dev/null || true
+cp tests/guestgl.py "$w/gltmp/"
+proot --kill-on-exit -r "$w/fs" -q "$(command -v qemu-aarch64)" -w /tmp -b "$PWD/gpu/shaders:/run/one-elementary" -b "$w/gltmp:/tmp" -b "$w/glrun:/run/user/12000" -b /dev/null -b /dev/zero -b /dev/random -b /dev/urandom -b /proc/self -b /proc/stat -b /proc/meminfo -b /proc/cpuinfo -b /proc/version -b /proc/uptime /usr/bin/env -i HOME=/tmp LANG=C.UTF-8 PATH=/usr/local/bin:/usr/bin:/bin XDG_RUNTIME_DIR=/run/user/12000 /usr/bin/python3 -B /tmp/guestgl.py

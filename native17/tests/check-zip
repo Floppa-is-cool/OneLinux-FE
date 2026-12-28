@@ -1,0 +1,6 @@
+#!/bin/bash
+set -eu
+KLIB=$(dirname "$(command -v gradle)")/../lib
+std=$(echo $KLIB/kotlin-stdlib-[0-9]*.jar)
+java -cp "$KLIB/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -jvm-target 1.8 -classpath "$std" -d out/test app-linux/app/src/main/java/com/oneos/linux/root/StageZip.kt tests/Zip.kt
+java -cp "out/test:$std" ZipKt "$1"

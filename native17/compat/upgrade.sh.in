@@ -1,0 +1,161 @@
+# Pinned, in-place script update for this family's shared ARM64 base.
+# Never source the installed manifests or scripts. Keep all mutable user data in place.
+present(){ [ -e "$1" ] || [ -L "$1" ]; }
+regular(){ [ -f "$1" ] && [ ! -L "$1" ]; }
+plain_dir(){ [ -d "$1" ] && [ ! -L "$1" ]; }
+stage_idle(){
+    [ -x "$BB" ] || die "Root manager BusyBox unavailable."
+    [ "$(getprop init.svc.zygote)" = running ] && [ "$(getprop init.svc.surfaceflinger)" = running ] &&
+    [ "$(getenforce)" = Enforcing ] || die "One UI must be running with SELinux Enforcing."
+    for table in /proc/1/mountinfo /proc/self/mountinfo; do
+        info=$(cat "$table") || die "Cannot check mounts."
+        case "$info" in ''|*"$STAGE"*) die "OneOS mount active or uncertain. Preserved.";; esac
+    done
+    loops=$("$BB" losetup -a) || die "Cannot check active loops."
+    case "$loops" in *"$STAGE"*|*system.raw*|*persist.img*) die "Possible active image. Preserved.";; esac
+}
+check_private(){
+    plain_dir "$1" || die "Unexpected folder or symbolic link. Preserved."
+    meta=$(stat -c %u:%a "$1") || die "Cannot check owner and permissions."
+    [ "$meta" = 0:700 ] || die "Unexpected folder owner or mode ($meta). Preserved."
+}
+validate_layout(){
+    check_private "$STAGE"
+    regular "$STAGE/x520.sha256" || die "Existing folder has no regular X520 manifest. It may belong to another project. Preserved."
+    [ "$(stat -c %s "$STAGE/x520.sha256")" -le 16384 ] || die "Invalid manifest length. Preserved."
+    old=$(digest "$STAGE/x520.sha256")
+    case "$old" in
+        @OLD11@) series=11 ;;
+        @OLD12@) series=12 ;;
+        @OLD13@) series=13 ;;
+        @OLD15@) series=15 ;;
+        @OLD16@) series=16 ;;
+        "$INDEX") series=17 ;;
+        *) die "Unrecognized installation (manifest $(echo "$old" | cut -c1-12)). Preserved." ;;
+    esac
+    plain_dir "$LSTAGE" && plain_dir "$LSTAGE/session" || die "Missing or linked Linux directory. Preserved."
+    for n in system.raw rootfs.id rootfs.distro persist.img linux/user.env; do
+        if present "$STAGE/$n"; then regular "$STAGE/$n" || die "Unsafe $n. Preserved."; fi
+    done
+    if present "$STAGE/rootfs.distro"; then
+        [ "$(stat -c %s "$STAGE/rootfs.distro")" -le 32 ] &&
+        [ "$(cat "$STAGE/rootfs.distro")" = elementary ] || die "Different Linux system. Preserved."
+    fi
+    if present "$STAGE/system.raw"; then
+        [ -f "$STAGE/rootfs.distro" ] || die "Missing image metadata. Preserved."
+        installed_image=$(digest "$STAGE/system.raw")
+        case "$installed_image:$(stat -c %s "$STAGE/system.raw")" in
+            "$IMAGE":@BYTES@|"$BASE16":410271744) ;;
+            *) die "Linux image changed. Preserved." ;;
+        esac
+    fi
+}
+# The table below is generated from the three known manifests at build time.
+# Fields are path, old 09-11, old 12 and current SHA-256. No untrusted input.
+entries(){
+    while read -r item h11 h12 h13 h15 h16 target; do
+        case "$series" in 11) original=$h11;; 12) original=$h12;; 13) original=$h13;; 15) original=$h15;; 16) original=$h16;; 17) original=$target;; esac
+        path=$STAGE/$item
+        "$1"
+    done <<'TABLE'
+@TABLE@
+TABLE
+}
+check_entry(){
+    if present "$path"; then
+        regular "$path" || die "Unexpected $item link or file type. Preserved."
+        actual=$(digest "$path")
+        if [ "$actual" = "$original" ]; then return 0; fi
+        [ "$actual" = "$target" ] && [ "$resuming" = 1 ] || die "Unexpected $item content. Preserved."
+    else
+        [ "$original" = - ] || die "Missing $item. Preserved."
+    fi
+}
+check_backup(){
+    [ "$original" != "$target" ] && [ "$original" != - ] || return 0
+    regular "$backup/$item" && [ "$(digest "$backup/$item")" = "$original" ] || die "Invalid backup of $item. Preserved."
+}
+check_layout(){
+    validate_layout
+    resuming=0
+    backup="$STAGE/.oe-before-17"
+    if [ "$series" != 17 ] && present "$backup"; then
+        check_private "$backup"
+        plain_dir "$backup/linux" && regular "$backup/x520.sha256" &&
+        [ "$(digest "$backup/x520.sha256")" = "$old" ] || die "Existing backup conflicts. Preserved."
+        entries check_backup
+        resuming=1
+    fi
+    entries check_entry
+}
+save_original(){
+    [ "$original" != "$target" ] && [ "$original" != - ] || return 0
+    cp -p "$path" "$saved/$item" || die "Cannot back up $item."
+    [ "$(digest "$saved/$item")" = "$original" ] || die "Backup mismatch."
+}
+prepare_delta(){
+    [ "$original" != "$target" ] || return 0
+    regular "$src/$item" && cp "$src/$item" "$delta/$item" &&
+    [ "$(digest "$delta/$item")" = "$target" ] || die "Update payload failed verification for $item."
+    case "$item" in *.sh|linux/oe-start) chmod 755 "$delta/$item";; *) chmod 644 "$delta/$item";; esac
+}
+swap_entry(){
+    [ "$original" != "$target" ] || return 0
+    check_entry
+    "$BB" mv -fT "$delta/$item" "$path" || die "Interrupted at $item. Check again to resume."
+}
+inspect_stage(){
+    if present /data/local/tmp/lineage_stage; then die "Other OneOS stage present. Preserved."; fi
+    if ! present "$STAGE"; then echo EMPTY; return; fi
+    stage_idle
+    check_layout
+    if [ "$series" != 17 ]; then echo "LEGACY-$series"
+    elif [ "${installed_image:-}" = "$BASE16" ]; then echo IMAGE-16
+    else echo CURRENT
+    fi
+}
+upgrade_stage(){
+    [ "$#" = 3 ] || die "Missing upgrade arguments."
+    src=$2
+    case "$src" in "$CACHE"/stage-*) ;; *) die "Invalid cache location.";; esac
+    case "${src#"$CACHE"/stage-}" in *[!0-9a-f-]*|'') die "Invalid cache name.";; esac
+    plain_dir "$src" && plain_dir "$src/linux" || die "Invalid update source."
+    if present /data/local/tmp/lineage_stage; then die "Other stage present."; fi
+    stage_idle
+    check_private "$STAGE"
+    regular "$STAGE/x520.sha256" || die "No manifest."
+    # Keep the open description in the shell. Pass a separate descriptor
+    # explicitly so the child inherits it under Android mksh for the external flock command.
+    exec 8<"$STAGE/x520.sha256"
+    "$BB" flock -n 9 9<&8 || die "Update lock busy or unavailable."
+    check_layout
+    [ "$series" != 17 ] && [ "$3" = "LEGACY-$series" ] || die "Installation changed. Check again."
+    umask 077
+    delta=$(mktemp -d "$STAGE/.oe-update.XXXXXXXX") || die "No private work directory."
+    mkdir "$delta/linux"
+    regular "$src/x520.sha256" && cp "$src/x520.sha256" "$delta/x520.sha256" &&
+    [ "$(digest "$delta/x520.sha256")" = "$INDEX" ] || die "Wrong target manifest."
+    entries prepare_delta
+    if [ "$resuming" = 0 ]; then
+        saved="$delta/backup"
+        mkdir -p "$saved/linux"
+        cp "$STAGE/x520.sha256" "$saved/x520.sha256"
+        [ "$(digest "$saved/x520.sha256")" = "$old" ] || die "Manifest changed."
+        entries save_original
+        ! present "$backup" || die "Backup collision."
+        "$BB" mv -T "$saved" "$backup" || die "Backup failed."
+    fi
+    entries check_backup
+    stage_idle
+    [ "$(digest "$STAGE/x520.sha256")" = "$old" ] || die "Installation changed."
+    entries swap_entry
+    (cd "$STAGE" && "$BB" sha256sum -c "$delta/x520.sha256" >/dev/null) || die "Verification failed. Check again to resume."
+    "$BB" mv -fT "$delta/x520.sha256" "$STAGE/x520.sha256" || die "Commit interrupted. Check again."
+    rmdir "$delta/linux" "$delta" || true
+    verify_files "$STAGE"
+    echo "OK:updated"
+}
+case "${1:-}" in
+    inspect-stage) [ "$#" = 1 ] || die "No path arguments."; inspect_stage; exit 0 ;;
+    update-stage) upgrade_stage "$@"; exit 0 ;;
+esac

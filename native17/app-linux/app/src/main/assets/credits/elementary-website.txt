@@ -1,0 +1,3 @@
+https://elementary.io/images/screenshots/desktop.jpg
+https://elementary.io/images/screenshots/files.png
+https://elementary.io/images/screenshots/terminal.png

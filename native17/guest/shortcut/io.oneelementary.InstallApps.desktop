@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install elementary Apps
+Comment=Install additional first-party apps from elementary AppCenter
+Exec=io.elementary.terminal -e /run/one-elementary/install-flatpak-apps
+Icon=system-software-install
+Terminal=false
+Categories=System;

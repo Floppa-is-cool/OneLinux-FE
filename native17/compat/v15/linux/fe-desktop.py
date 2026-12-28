@@ -1,0 +1,82 @@
+"""Small Pantheon user-session manager. No root or Android service changes."""
+import re, os, signal, subprocess as sp, sys, time
+from pathlib import Path
+
+run = Path(os.environ.get('XDG_RUNTIME_DIR','/run/user/12000'))
+
+def report():
+    for tool,args in [('xinput',['list','--long']),('xrandr',['--current'])]:
+        with (run/tool).open('w') as f:
+            sp.run([tool,*args],stdout=f,timeout=10)
+
+def session():
+    children=[]
+    wm=None
+    def spawn(*args):
+        p=sp.Popen(args,stdin=sp.DEVNULL)
+        children.append(p)
+        return p
+    def halt(*_):
+        raise SystemExit(0)
+    for sig in (signal.SIGINT,signal.SIGTERM,signal.SIGHUP):
+        signal.signal(sig,halt)
+    try:
+        # A separate bus scoped to this guest, with no privileged activation.
+        bus=spawn('dbus-daemon','--config-file=/usr/local/lib/bus.conf','--nofork','--nopidfile')
+        for _ in range(100):
+            if (run/'system-bus').is_socket(): break
+            if bus.poll() is not None: raise RuntimeError('private bus failed')
+            time.sleep(.1)
+        else: raise RuntimeError('private bus timeout')
+        account=spawn('/usr/bin/python3','/usr/local/lib/accounts.py')
+        registration=spawn('/usr/bin/python3','/usr/local/lib/registration.py')
+        for _ in range(250):
+            if (run/'accounts-ready').is_file() and (run/'registration-ready').is_file(): break
+            if account.poll() is not None: raise RuntimeError('accounts init failed')
+            time.sleep(.1)
+        else: raise RuntimeError('accounts timeout')
+        if os.getenv('FE_BATTERY')=='1': spawn('/usr/bin/python3','/usr/local/lib/power.py')
+        for service in ('keyboard','sound'):
+            spawn('/usr/libexec/gsd-'+service)
+        # Delay ancillary services until the shell has mapped both surfaces.
+        # Portal activates on demand over D-Bus.
+        wm=spawn('env','-u','DBUS_SYSTEM_BUS_ADDRESS','NO_AT_BRIDGE=1','gala','--x11','--sm-disable')
+        deadline=time.monotonic()+100
+        while not (run/'stop').exists():
+            if bus.poll() is not None or wm.poll() is not None:
+                raise RuntimeError('WM or guest bus exited')
+            if not (run/'ready').exists():
+                result=sp.check_output(['xprop','-root','_NET_SUPPORTING_WM_CHECK'],text=True,timeout=6)
+                tree=sp.check_output(['xwininfo','-root','-tree'],text=True,timeout=8)
+                panels=all(any('io.elementary.'+app in line and
+                      re.search(r'\b[1-9]\d+x[1-9]\d+[-+]',line) and '10x10+' not in line
+                      for line in tree.splitlines()) for app in ('wingpanel','dock'))
+                if 'window id' in result and panels:
+                    spawn('io.elementary.settings-daemon')
+                    spawn('/usr/libexec/gsd-xsettings')
+                    print('X11 window manager ready',flush=True)
+                    (run/'ready').touch()
+                elif time.monotonic()>deadline: raise RuntimeError('WM timeout')
+            for p in children:
+                if p.poll() is not None and not hasattr(p,'reported'):
+                    print('Service exited',p.args,p.returncode,flush=True)
+                    p.reported=True
+            time.sleep(.5)
+    finally:
+        for p in reversed(children):
+            if p.poll() is None:
+                # Gala 8.6.2's SIGTERM cleanup crashed in the emulated X11 session.
+                # Interrupt only the compositor we launched after the user requests exit.
+                p.send_signal(signal.SIGINT if p is wm else signal.SIGTERM)
+            try: p.wait(timeout=2)
+            except sp.TimeoutExpired:
+                p.kill()
+                p.wait()
+            print('Stopped',p.args[-1],p.returncode,flush=True)
+
+if __name__=='__main__':
+    if len(sys.argv)>1: session()
+    else:
+        sp.run(['xdpyinfo'],check=True,stdout=sp.DEVNULL,timeout=10)
+        report()
+        os.execvp('dbus-run-session',['dbus-run-session','--','/usr/bin/python3',__file__,'inner'])

@@ -1,0 +1,27 @@
+#!/bin/bash
+set -euo pipefail
+s="$1/linux/common/guest_start.sh"
+test "$(git -C "$1" rev-parse HEAD)" = b7d466449c9e3e6f40124d1541b2a5a5888d6b57
+git -C "$1" diff --quiet HEAD -- linux/common/guest_start.sh switcher/assets
+# Preserve the original wlhost composer and SF branch. No DRM master/Adreno path.
+{
+ sed -n '1,18p' "$s"
+ cat <<'SH'
+return_if_needed(){
+    rc=$?
+    trap - EXIT INT TERM HUP
+    set +e
+    if [ -d "$R/run/user/12000" ]; then (set -C; : > "$R/run/user/12000/stop") 2>/dev/null || true; fi
+SH
+ sed -n '554,$p' "$s"
+ echo '    exit "$rc"'
+ echo '}'
+ echo 'trap return_if_needed EXIT'
+ echo "trap 'exit 3' INT TERM HUP"
+ sed -n '19,41p' "$s"
+ cat start-body
+ sed -n '337,343p;363,381p' "$s" | sed '/sf_pids=/d; /for sp in /d; /\/system\/bin\/surfaceflinger >/i\    pidof surfaceflinger >/dev/null \&\& exit 3'
+ cat gpu/before-desk
+ cat start-tail
+} >stage/guest_start.sh
+for s in stage/*.sh stage/linux/*.sh;do sh -n "$s";done

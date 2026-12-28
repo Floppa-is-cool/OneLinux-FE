@@ -1,0 +1,35 @@
+"""X520 render selection after Xvfb starts, before starting Gala. Only unprivileged execution."""
+import os,re,sys,subprocess as sp
+from pathlib import Path
+def verified(value):
+    name=value.lower()
+    return (name.startswith('virgl (') and name.endswith(')') and
+            bool(re.search(r'\bxclipse\s+540\b',name)) and
+            not any(x in name for x in ('llvm','swiftshader','softpipe','swrast','software','lavapipe','mali','adreno')))
+def trial(env):
+    data=sp.check_output([sys.executable,'-B','/tmp/render_check.py'],env={**os.environ,**env},
+                         text=True,timeout=18,stderr=sp.STDOUT)
+    (label,)= [x[10:] for x in data.splitlines() if x.startswith('OE_RENDER ')]
+    return label
+def choose(run,requested,probe=trial):
+    base=dict(LIBGL_ALWAYS_SOFTWARE='1')
+    if requested and (run/'virgl').is_socket():
+        try:
+            env=dict(base,GALLIUM_DRIVER='virpipe',VTEST_SOCKET_NAME=str(run/'virgl'))
+            name=probe(env)
+            if verified(name):return env,name
+            print('Rejected VirGL renderer:',name[:180],flush=True)
+        except (ValueError,OSError,sp.SubprocessError) as err:
+            print('VirGL draw or presentation failed:',type(err).__name__,flush=True)
+    env=dict(base,GALLIUM_DRIVER='llvmpipe')
+    name=probe(env)
+    if not name.startswith('llvmpipe ('):raise RuntimeError('No verified software renderer')
+    return env,name
+def activate(run):
+    requested=os.getenv('FE_GPU')=='1'
+    env,renderer=choose(run,requested)
+    os.environ.pop('VTEST_SOCKET_NAME',None)
+    os.environ.update(env)
+    line='OpenGL renderer string: '+renderer
+    (run/'renderer').write_text(line+'\n')
+    print('X520 GLX triangle and X11 pixels verified • '+line,flush=True)

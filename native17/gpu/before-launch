@@ -1,0 +1,14 @@
+        # Record the signed APK's verified library location while package services are running.
+        # Neither the argument nor this record is sourced or evaluated as shell code.
+        if grep -qx ONEOS_GPU=virgl "$LSTAGE/user.env"; then
+            libdir=${2:-}
+            case "$libdir" in /data/app/*/lib/arm64) ;; *) die "Missing installed bridge";; esac
+            case "$libdir" in *[!A-Za-z0-9_=/~.+-]*|*..*) die "Unsafe library path";; esac
+            pkg=$(cmd package path --user 0 com.oneos.linux.x520.nativeport) || die "Cannot locate application"
+            [ "$pkg" = "package:${libdir%/lib/arm64}/base.apk" ] || die "Installation path mismatch"
+            [ "$(digest "$libdir/liboevtest.so")" = @SERVER@ ] &&
+            [ "$(digest "$libdir/libvirglrenderer.so")" = @RENDERER@ ] || die "VirGL library mismatch"
+            record=$(mktemp "$LSTAGE/.gpu.XXXXXXXX") || die "No private GPU record"
+            echo "$libdir" > "$record"
+            "$BB" mv -T "$record" "$LSTAGE/fe-libs" || die "GPU record unavailable"
+        fi

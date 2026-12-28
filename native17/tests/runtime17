@@ -1,0 +1,45 @@
+#!/bin/bash
+# Supply only the mock input driver and private X session. Never dispatch a host switch.
+set -euo pipefail
+test "$(id -u)" != 0
+test -e out/fs/usr/bin/gala
+umask 077
+w=$(mktemp -d "/dev/shm/pantheon17-XXXXXXXX")
+echo "$w"
+echo "$w" >"out/${FIXTURE:-latest17}"
+root=$(realpath out/fs)
+export w root
+mkdir -p "$w/tmp" "$w/runtime" "$w/oe/applications"
+cp stage/linux/{selector.py,render_check.py,fe-*.py,fe-pantheon.sh} "$w/tmp/"
+cp stage/linux/{one-ui-home.png,switch-oneui.py,install-flatpak-apps,dome.jpg,*.frag} "$w/oe/"
+cp stage/linux/*.desktop "$w/oe/applications/"
+cp tests/launcher-guest.py "$w/mock-input"
+export PROOT_NO_SECCOMP=1
+ulimit -c 0
+if [ "${FIXTURE:-}" = virgl16 ]; then
+    # In the disposable fixture ONLY, request Mesa virpipe and accept the host software renderer.
+    # No Android GPU claim. The installed classifier must reject this host.
+    sed -i "s/47/48/g" "$w/tmp/fe-session.py"
+    sed -i -e "s/    requested=os.getenv.*$/    requested=True/" -e "s/if verified(name):return/if name.lower().startswith('virgl (llvmpipe'):return/" -e "s/timeout=30/timeout=65/" "$w/tmp/selector.py"
+    sed -i 's/Xclipse 540 via VirGL/Host VirGL · software GLES/' "$w/tmp/fe-panel.py"
+XDG_RUNTIME_DIR="$w/runtime" LD_LIBRARY_PATH="$PWD/out/host/usr/lib/x86_64-linux-gnu" EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe out/host/usr/bin/virgl_test_server --use-egl-surfaceless --use-gles --socket-path "$w/runtime/virgl" > "$w/server.log" 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+fi
+python3 - <<'PY'
+from pathlib import Path
+import os
+s=Path('tests/desktop').read_text()
+s=s[s.index('mkdir -p "$w/runtime"'):s.index('# Emulate')]+s[s.index('# Kernel SCM'):]
+s=s.replace(' -b "$w/mock-input:', ' -b "$w/oe:/run/one-elementary" -b "$w/mock-input:').replace('/opt/fe/session.py','/tmp/fe-session.py')
+s=s.replace('touch "$w/runtime/stop"\nwait "$child"', '''touch "$w/runtime/test-launch"
+for i in {1..250}; do
+ test -e "$w/runtime/oneos_return" && break
+ kill -0 "$child" || { wait "$child"; exit 1; }
+ sleep 1
+done
+test "$(cat "$w/runtime/oneos_return")" = app
+wait "$child"''')
+Path(os.environ['w'],'test').write_text(s)
+PY
+CAPTURE="$w/cap" bash -eu "$w/test"

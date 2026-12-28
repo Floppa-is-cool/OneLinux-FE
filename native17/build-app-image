@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+out=$(realpath -m "$2")
+test ! -e "$out"
+test ! -L "$out"
+printf '790e24cb40c49b87b67c05e54b8519362b6f18c9a2dedf316c7f13c7f0313dd1  %s\n' "$1" | sha256sum -c
+work=$(mktemp -d "${TMP_GUEST:-/dev/shm}/oe17-XXXXXXXX")
+echo "$work" >out/image-work
+fsck.erofs --extract="$work/fs" --no-preserve-owner --preserve-perms "$1"
+while read -r sha url name; do
+    path="inputs/apps/$name"
+    printf '%s  %s\n' "$sha" "$path" | sha256sum -c --status
+    # Merge files from exact packages without running installer scripts on the host.
+    dpkg-deb -x "$path" "$work/fs"
+done < inputs/desktop-apps.lock
+install -m 755 out/frames-arm64 "$work/fs/opt/fe/frames-arm64"
+glib-compile-schemas --strict "$work/fs/usr/share/glib-2.0/schemas"
+tar --sort=name --mtime=@1740000000 --owner=0 --group=0 --numeric-owner \
+    --mode='a-s' --format=gnu -cf - -C "$work/fs" . | python3 guest/image-owners.py | \
+    mkfs.erofs --quiet --tar=f -zlz4hc,9 -T 1740000000 -U 0ae30b67-30aa-4ac8-9268-af1dca477d23 "$out"
+fsck.erofs "$out"
+sha256sum "$out"

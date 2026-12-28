@@ -1,0 +1,64 @@
+"""Non-root guest display and Pantheon supervisor. Does not manage Android."""
+import os,signal,subprocess as sp,sys,time,struct,secrets,shutil
+from pathlib import Path
+run=Path('/run/user/12000')
+def wait_for(predicate,children,seconds):
+    deadline=time.monotonic()+seconds
+    while not predicate():
+        if (run/'stop').exists(): raise InterruptedError()
+        if any(c.poll()!=None for c in children): raise RuntimeError('child exited early')
+        if time.monotonic()>=deadline: raise TimeoutError('readiness')
+        time.sleep(.25)
+def end(p):
+    if p and p.poll() is None:
+        p.terminate()
+        try:p.wait(6)
+        except sp.TimeoutExpired:p.kill();p.wait()
+def main():
+    if os.getuid()==0 or run.stat().st_uid!=os.getuid() or run.stat().st_mode&0o077:
+        raise PermissionError('non-root private runtime required')
+    if any((run/k).exists() for k in ['stop','ready','auth','Xvfb_screen0','returned']): raise RuntimeError('stale runtime')
+    os.umask(0o077)
+    x=desk=panel=frames=control=None
+    def request(*_): (run/'stop').touch()
+    for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGHUP):signal.signal(sig,request)
+    os.environ.update(DISPLAY=':47',XAUTHORITY=str(run/'auth'),XDG_RUNTIME_DIR=str(run),
+                      LIBGL_ALWAYS_SOFTWARE='1',GALLIUM_DRIVER='llvmpipe')
+    fields=(b'',b'47',b'MIT-MAGIC-COOKIE-1',secrets.token_bytes(16))
+    with (run/'auth').open('xb') as f:f.write(b'\xff\xff'+b''.join(struct.pack('>H',len(b))+b for b in fields))
+    try:
+        x=sp.Popen(['/opt/fe/bin/Xvfb',':47','-screen','0','2304x1440x24','-nolisten','tcp','-noreset','-auth',str(run/'auth'),'-fbdir',str(run),'-extension','MIT-SHM'])
+        wait_for(lambda: Path('/tmp/.X11-unix/X47').is_socket() and (run/'Xvfb_screen0').exists(),[x],40)
+        sp.run(['xdpyinfo'],check=True,timeout=12,stdout=sp.DEVNULL)
+        reject=sp.run(['xdpyinfo'],env={**os.environ,'XAUTHORITY':'/dev/null'},timeout=12,stdout=sp.DEVNULL)
+        if not reject.returncode:raise RuntimeError('unauthorized display connection')
+        print('Private ARM64 X server ready, cookie enforced',flush=True)
+        frames=sp.Popen(['/opt/fe/frames-arm64',str(run/'Xvfb_screen0'),'/tmp/fb/fb.bin','stream'])
+        control=sp.Popen(['/usr/bin/python3','-B','/opt/fe/input.py'],pass_fds=(3,4))
+        wait_for(lambda:(run/'input-ready').is_file(),[x,control],15)
+        from selector import activate
+        activate(run)
+        desk=sp.Popen(['/bin/sh','/tmp/fe-pantheon.sh'])
+        wait_for(lambda:(run/'ready').is_file(),[x,desk,frames,control],240)
+        print('Pantheon ready',flush=True)
+        panel=sp.Popen(['/usr/bin/python3','-B','/tmp/fe-panel.py'])
+        wait_for(lambda:(run/'panel-visible').is_file(),[x,desk,panel,frames,control],120)
+        (run/'desktop-online').touch()
+        sp.run(['xwininfo','-root','-tree'],stdout=(run/'windows').open('w'),timeout=8,check=True)
+        wait_for(lambda:(run/'stop').exists(),[x,desk,frames,control],24*3600)
+    except InterruptedError:pass
+    finally:
+        request()
+        end(panel)
+        end(control)
+        end(frames)
+        if desk:
+            try:desk.wait(30)
+            except sp.TimeoutExpired:end(desk)
+        end(x)
+        (run/'auth').unlink(missing_ok=True)
+        (run/'desktop-online').unlink(missing_ok=True)
+    if desk and desk.returncode!=0: raise RuntimeError('unclean guest exit')
+    (run/'returned').touch()
+    print('Display and desktop stopped',flush=True)
+if __name__=='__main__':main()

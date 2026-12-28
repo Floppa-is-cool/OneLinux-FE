@@ -1,0 +1,80 @@
+    install-stage)
+        [ -x "$BB" ] || die "Missing root manager BusyBox"
+        [ ! -e "$STAGE" ] && [ ! -L "$STAGE" ] && [ ! -e /data/local/tmp/lineage_stage ] || die "Existing OneOS installation preserved"
+        src=${2:-}
+        case "$src" in "$CACHE"/stage-*) ;; *) die "Invalid stage source";; esac
+        case "${src#"$CACHE"/stage-}" in *[!0-9a-f-]*|'') die "Invalid staging ID";; esac
+        [ -d "$src" ] && [ ! -L "$src" ] || die "Missing stage"
+        temp=$(mktemp -d /data/local/tmp/oneos-x520.XXXXXXXX) || die "Cannot create private stage"
+        mkdir -p "$temp/linux/session"
+        cp "$src/x520.sha256" "$temp/x520.sha256"
+        [ "$(digest "$temp/x520.sha256")" = "$INDEX" ] || die "Changed stage manifest"
+        while read -r sha name; do
+            [ -f "$src/$name" ] && [ ! -L "$src/$name" ] || die "Bad stage entry"
+            cp "$src/$name" "$temp/$name"
+            case "$name" in *.sh|linux/oe-start|zygote_exec|oneos_btaudio) chmod 755 "$temp/$name";; *) chmod 644 "$temp/$name";; esac
+        done < "$temp/x520.sha256"
+        verify_files "$temp"
+        chmod 755 "$temp/linux" "$temp/linux/session"
+        chmod 700 "$temp"
+        "$BB" mv -T "$temp" "$STAGE" || die "Cannot commit stage"
+        echo "OK:x520"
+        ;;
+    install-image|upgrade-image)
+        src=${2:-}
+        [ "$src" = "$CACHE/images/import_staging.raw" ] && [ ! -L "$src" ] && [ -f "$src" ] || die "Invalid image path"
+        [ "${3:-}" = elementary ] && [ "${4:-}" = "$IMAGE" ] || die "Select the pinned SM-X520 elementary system.raw"
+        stage_idle
+        check_private "$STAGE"
+        regular "$STAGE/x520.sha256" || die "No manifest."
+        exec 8<"$STAGE/x520.sha256"
+        "$BB" flock -n 9 9<&8 || die "Update lock busy or unavailable."
+        action=$1
+        check_layout
+        if [ "$action" = upgrade-image ]; then
+            [ "${installed_image:-}" = "$BASE16" ] || die "The old image changed. Preserved."
+            regular "$STAGE/rootfs.id" && [ "$(cat "$STAGE/rootfs.id")" = "$BASE16" ] ||
+                die "The persistence identity is unexpected. Preserved."
+        else
+            ! present "$STAGE/system.raw" || die "Installed image preserved"
+        fi
+        verify_files "$STAGE"
+        tmp=$(mktemp "$STAGE/.raw.XXXXXXXX") || die "Staging failed"
+        trap 'rm -f "$tmp"' EXIT
+        cp "$src" "$tmp"
+        [ "$(stat -c %s "$tmp")" = @BYTES@ ] && [ "$(digest "$tmp")" = "$IMAGE" ] &&
+        [ "$(detect_fstype "$tmp")" = erofs ] || die "Image integrity failure"
+        chmod 600 "$tmp"
+        stage_idle
+        if [ "$action" = upgrade-image ]; then
+            backup_image="$STAGE/system.pre-0.17.raw"
+            if ! present "$backup_image"; then
+                ln "$STAGE/system.raw" "$backup_image" || die "Cannot preserve old image"
+            fi
+            regular "$backup_image" && [ "$(digest "$backup_image")" = "$BASE16" ] ||
+                die "Unexpected backup image. Preserved."
+        else
+            # This constant identifies the compatible writable-layer format.
+            printf '%s\n' "$BASE16" > "$STAGE/rootfs.id"
+            printf '%s\n' elementary > "$STAGE/rootfs.distro"
+        fi
+        "$BB" mv -fT "$tmp" "$STAGE/system.raw" || die "Cannot commit image"
+        trap - EXIT
+        echo "OK:erofs:$IMAGE"
+        ;;
+    remove-image)
+        [ "$#" = 1 ] || die "No path arguments accepted"
+        [ "$(getenforce)" = Enforcing ] && [ "$(getprop init.svc.zygote)" = running ] &&
+            [ "$(getprop init.svc.surfaceflinger)" = running ] || die "Return to One UI first"
+        [ ! -e /data/local/tmp/lineage_stage ] || die "Another stage present"
+        [ -f "$STAGE/system.raw" ] && [ ! -L "$STAGE/rootfs.distro" ] || die "No installed image"
+        verify_install
+        for ns in /proc/1/mountinfo /proc/self/mountinfo; do
+            info=$(cat "$ns") || die "Cannot check mounts"
+            case "$info" in ''|*"$STAGE"*) die "Mount state uncertain or active";; esac
+        done
+        loops=$("$BB" losetup -a) || die "Cannot check loop devices"
+        case "$loops" in *"$STAGE"*|*system.raw*) die "Image may still be attached";; esac
+        rm "$STAGE/system.raw" || die "Could not remove base image"
+        echo "OK:removed-image"
+        ;;

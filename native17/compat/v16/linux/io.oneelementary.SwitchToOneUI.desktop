@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Switch to One UI
+Comment=Close the elementary OS session and return to Samsung One UI
+Keywords=Samsung;Android;Return;Exit;OneOS;Log Out;
+Categories=System;Utility;
+Icon=/run/one-elementary/one-ui-home.png
+Exec=/usr/bin/python3 -I -B /run/one-elementary/switch-oneui.py
+TryExec=/usr/bin/python3
+Terminal=false
+StartupNotify=false
