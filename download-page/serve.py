@@ -33,6 +33,8 @@ apk16fix=v16fix/'One-Elementary-0.16.1.apk'
 files.update({'/v16':Path(__file__).with_name('v16.html'),'/fe16fix':apk16fix,'/source16fix':v16fix/'One-Elementary-source.tar.gz','/guide16fix':v16fix/'README.md','/checksums16fix':v16fix/'SHA256SUMS'})
 v17=root/'v17'
 files.update({'/fe17':v17/'One-Elementary-0.17.apk','/source17':v17/'One-Elementary-source.tar.gz','/checksums17':v17/'SHA256SUMS'})
+v17fix=root/'v17.1'
+files.update({'/fe17fix':v17fix/'One-Elementary-0.17.1.apk','/checksums17fix':v17fix/'SHA256SUMS'})
 class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self):self.do_GET(True)
     def do_GET(self,head=False):
