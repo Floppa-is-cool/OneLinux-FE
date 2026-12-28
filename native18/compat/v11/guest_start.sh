@@ -1,0 +1,143 @@
+#!/system/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# linux-x400 (unified multi-distro): guest_start.sh for Ubuntu, Debian, and Arch Linux ARM on OneOS.
+STAGE=/data/local/tmp/oneos
+LSTAGE="$STAGE/linux"
+[ -d "$LSTAGE" ] || LSTAGE="$STAGE/x400"
+R=$STAGE/rootfs
+D=$STAGE/data/x400
+BB=""
+for c in /data/adb/ksu/bin/busybox /data/adb/ap/bin/busybox /data/adb/magisk/busybox; do
+    [ -x "$c" ] && { BB=$c; break; }
+done
+[ -n "$BB" ] || { echo "[oneos-linux] FATAL: no busybox. Not starting the guest."; exit 1; }
+say() { echo "[${DEVICE_ID:-linux}] $(date +%T) $*"; }
+_CALLER_SHARE=${ONEOS_SHARE:-${X400_SHARE:-}}
+_CALLER_DE=${ONEOS_DE:-${X400_DE:-}}
+_CALLER_PM=${ONEOS_PLASMA_MOBILE:-${X400_PLASMA_MOBILE:-}}
+_CALLER_HZ=${ONEOS_HZ:-${X400_HZ:-}}
+return_if_needed(){
+    rc=$?
+    trap - EXIT INT TERM
+    if [ -d "$R/run/user/12000" ]; then : > "$R/run/user/12000/stop" 2>/dev/null || true; fi
+if [ ! -e "$STAGE/data/oneos_rec_stop" ] && [ -x "$STAGE/return_to_oneui.sh" ]; then
+    say "desktop session exited unexpectedly — triggering automatic in-place return to One UI"
+    mkdir -p "$STAGE/logs" 2>/dev/null || true
+    "$BB" nsenter -t 1 -m -- "$BB" setsid /system/bin/sh -c \
+        "cd '$STAGE' && ONEOS_RETURN_MODE=inplace exec /system/bin/sh '$STAGE/return_to_oneui.sh' > '$STAGE/logs/auto_crash_return.log' 2>&1" \
+        </dev/null >/dev/null 2>&1 &
+fi
+    exit "$rc"
+}
+trap return_if_needed EXIT
+trap 'exit 3' INT TERM
+_CALLER_GPU=${ONEOS_GPU:-${X400_GPU:-}}
+_CALLER_TCAP=${ONEOS_THERMAL_CAP:-${X400_THERMAL_CAP:-}}
+_CALLER_LOCK=${ONEOS_LOCKSCREEN:-}
+[ -f "$LSTAGE/device.env" ] && . "$LSTAGE/device.env"
+[ -f "$LSTAGE/distro.env" ] && . "$LSTAGE/distro.env"
+[ -f "$LSTAGE/user.env" ]   && . "$LSTAGE/user.env"
+# Canonical ONEOS_* variables with backward-compatible fallback to legacy X400_* keys
+ONEOS_DISTRO=${ONEOS_DISTRO:-${X400_DISTRO:-unknown}}
+ONEOS_SHARE=${ONEOS_SHARE:-${X400_SHARE:-}}
+ONEOS_DE=${ONEOS_DE:-${X400_DE:-}}
+ONEOS_PLASMA_MOBILE=${ONEOS_PLASMA_MOBILE:-${X400_PLASMA_MOBILE:-}}
+ONEOS_HZ=${ONEOS_HZ:-${X400_HZ:-}}
+ONEOS_GPU=${ONEOS_GPU:-${X400_GPU:-}}
+ONEOS_THERMAL_CAP=${ONEOS_THERMAL_CAP:-${X400_THERMAL_CAP:-}}
+ONEOS_LIBDIR=${ONEOS_LIBDIR:-${X400_LIBDIR:-}}
+[ -n "$_CALLER_SHARE" ] && ONEOS_SHARE=$_CALLER_SHARE
+[ -n "$_CALLER_DE" ]    && ONEOS_DE=$_CALLER_DE
+[ -n "$_CALLER_PM" ]    && ONEOS_PLASMA_MOBILE=$_CALLER_PM
+[ -n "$_CALLER_HZ" ]    && ONEOS_HZ=$_CALLER_HZ
+[ -n "$_CALLER_GPU" ]   && ONEOS_GPU=$_CALLER_GPU
+[ -n "$_CALLER_TCAP" ]  && ONEOS_THERMAL_CAP=$_CALLER_TCAP
+[ -n "$_CALLER_LOCK" ]  && ONEOS_LOCKSCREEN=$_CALLER_LOCK
+say "Linux guest ($ONEOS_DISTRO on ${DEVICE_ID:-x400}) starting in mount namespace $(readlink /proc/$$/ns/mnt)"
+# S10 FE compatibility path. Original switcher owns the Android lifecycle.
+set -eu
+[ "$DEVICE_ID" = x520 ] && [ "$ONEOS_DISTRO" = elementary ] && [ "$ONEOS_DE" = pantheon ] || exit 3
+[ "$ONEOS_GPU" = sw ] && [ "$ONEOS_SHARE" = 0 ] || exit 3
+case "$ONEOS_HZ" in 60|90) ;; *) exit 3;; esac
+[ -x "$R/usr/bin/gala" ] && [ -x "$R/opt/fe/bin/Xvfb" ] || exit 3
+[ "$(readlink /proc/self/ns/mnt)" != "$(readlink /proc/1/ns/mnt)" ] || exit 3
+$BB mount --make-rprivate /
+mkdir -p "$D/fb" "$D/logs"
+$BB mount -t tmpfs -o mode=1777,size=256m,nosuid,nodev tmpfs "$R/tmp"
+$BB mount -t tmpfs -o mode=755,size=128m,nosuid,nodev tmpfs "$R/run"
+$BB mount -t tmpfs -o mode=755,size=32m,nosuid tmpfs "$R/dev"
+mkdir -p "$R/dev/shm" "$R/dev/pts" "$R/tmp/fb" "$R/tmp/.X11-unix" "$R/run/user/12000"
+chmod 1777 "$R/tmp/.X11-unix" "$R/dev/shm"
+for node in null zero random urandom; do
+    : > "$R/dev/$node"
+    $BB mount --bind "/dev/$node" "$R/dev/$node"
+done
+$BB mount -t devpts -o newinstance,ptmxmode=0666,mode=620 devpts "$R/dev/pts"
+ln -s pts/ptmx "$R/dev/ptmx"
+ln -s /proc/self/fd "$R/dev/fd"
+$BB mount -t proc -o nosuid,nodev,noexec,hidepid=2 proc "$R/proc"
+$BB mount -t tmpfs -o size=32m,mode=700,uid=12000,gid=12000,nosuid,nodev,noexec tmpfs "$D/fb"
+$BB mount --bind "$D/fb" "$R/tmp/fb"
+chown 12000:12000 "$R/run/user/12000"
+chmod 700 "$R/run/user/12000"
+cp "$LSTAGE/session-inner.sh" "$R/tmp/session-inner.sh"
+[ "$(cat /sys/class/input/event10/device/name)" = sec_touchscreen ]
+[ "$(cat /sys/class/input/event8/device/name)" = sec_e-pen ]
+# Use the common OneOS SurfaceFlinger handoff below.
+# Display handoff: direct DRM/KMS (/dev/dri/card0) vs private SurfaceFlinger + wlhost
+COMPOSER_SVC=""
+for c in vendor.hwcomposer-3 vendor.qti.hardware.display.composer; do
+    [ -n "$(getprop init.svc.$c)" ] && { COMPOSER_SVC=$c; break; }
+done
+[ -n "$COMPOSER_SVC" ] || COMPOSER_SVC=$(getprop | $BB sed -n 's/^\[init\.svc\.\([^]]*\)\]: \[running\]$/\1/p' | $BB grep -m1 -E 'hwcomposer|display\.composer|graphics\.composer')
+
+    if [ -n "$COMPOSER_SVC" ]; then
+        setprop ctl.stop "$COMPOSER_SVC"
+        n=0; while [ $n -lt 30 ] && [ "$(getprop init.svc.$COMPOSER_SVC)" != stopped ]; do n=$((n + 1)); sleep 0.1; done
+        setprop ctl.start "$COMPOSER_SVC"
+        n=0; while [ $n -lt 30 ] && ! service check android.hardware.graphics.composer3.IComposer/default 2>/dev/null | grep -q ': found'; do n=$((n + 1)); sleep 0.1; done
+        say "composer $COMPOSER_SVC restarted ($(getprop init.svc.$COMPOSER_SVC))"
+    fi
+    setprop ctl.stop surfaceflinger
+    n=0
+    while [ $n -lt 20 ] && pidof surfaceflinger >/dev/null; do
+        n=$((n + 1)); sleep 0.1
+    done
+    pidof surfaceflinger >/dev/null && exit 3
+    /system/bin/surfaceflinger > "$D/logs/surfaceflinger.log" 2>&1 &
+    SF_PID=$!
+    echo "[Pivoted Root] SurfaceFlinger PID: $SF_PID"
+    n=0; while [ $n -lt 50 ] && ! service check SurfaceFlinger 2>/dev/null | grep -q ': found'; do n=$((n + 1)); sleep 0.1; done
+    say "surfaceflinger $SF_PID up after $((n * 100)) ms"
+[ "$n" -lt 50 ] || exit 3
+X400_HZ=$ONEOS_HZ
+export X400_HZ X400_NOFD=1
+$BB chroot "$R" /bin/sh /tmp/session-inner.sh 3<"$INPUT_TOUCH" 4<"$INPUT_PEN" >"$D/logs/session-inner.log" 2>&1 &
+DESK=$!
+n=0
+while [ "$n" -lt 120 ]; do
+    kill -0 "$DESK" 2>/dev/null || exit 3
+    if [ -f "$D/fb/fb.bin" ] && [ ! -L "$D/fb/fb.bin" ]; then
+        gen=$($BB od -A n -t u8 -j 32 -N 8 "$D/fb/fb.bin" | tr -d ' \r\n')
+        case "$gen" in ''|*[!0-9]*) ;; *) [ "$gen" -gt 0 ] && break;; esac
+    fi
+    sleep 1
+    n=$((n+1))
+done
+[ "$n" -lt 120 ] || exit 3
+"$LSTAGE/display.sh" "$LSTAGE" "$D/fb/fb.bin" "$DISPLAY_WIDTH" "$DISPLAY_HEIGHT" --power > "$D/logs/display.log" 2>&1 &
+PRESENTER=$!
+shown=0
+while kill -0 "$DESK" 2>/dev/null; do
+    if [ -e "$STAGE/data/oneos_rec_stop" ]; then
+        : > "$R/run/user/12000/stop"
+        break
+    fi
+    kill -0 "$PRESENTER" 2>/dev/null || exit 3
+    if [ "$shown" = 0 ] && [ -e "$R/run/user/12000/desktop-online" ]; then
+        echo "[UI Activator] Home activated! (oneos-linux x520 desktop)" >> /data/local/tmp/ui_activator.log
+        shown=1
+    fi
+    sleep 1
+done
+wait "$DESK" || exit 3

@@ -1,0 +1,22 @@
+#!/bin/bash
+set -eu
+KLIB=$(dirname "$(command -v gradle)")/../lib
+std=$(echo $KLIB/kotlin-stdlib-[0-9]*.jar)
+t=app-linux/app/src/test/java/com/oneos/linux
+cp=app-linux/app/build/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes:app-linux/app/build/intermediates/compile_and_runtime_r_class_jar/debug/processDebugResources/R.jar:$std
+mkdir -p out/controller
+for f in LinuxOptionsTest StageStatusTest; do sed -e '/^import org.junit.Test/d' -e 's/@Test //' "$t/$f.kt" > out/controller/$f.kt; done
+cat > out/controller/Run.kt <<'KT'
+import com.oneos.linux.*
+fun main(){
+ LinuxOptionsTest().defaultsAndRoundTrip()
+ StageStatusTest().eligibility()
+ println("PASS compiled APK model defaults, options round-trip, 60/90 Hz and eligibility tests")
+}
+KT
+java -cp "$KLIB/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -jvm-target 21 -classpath "$cp" -d out/controller out/controller/*.kt
+java -cp "out/controller:$cp" RunKt
+java -cp "$KLIB/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -jvm-target 21 -classpath "$std" -d out/checkh app-linux/app/src/main/java/com/fahadali/oneos/ui/Handoff.kt tests/HandoffTest.kt
+java -cp "out/checkh:$std" com.fahadali.oneos.ui.HandoffTestKt
+java -cp "$KLIB/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -jvm-target 21 -classpath "$std" -d out/checkBundle app-linux/app/src/main/java/com/oneos/linux/root/BundleFiles.kt tests/BundleTest.kt
+java -Xmx96m -cp "out/checkBundle:$std" BundleTestKt app-linux/app/build/outputs/apk/debug/app-debug.apk

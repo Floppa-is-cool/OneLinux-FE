@@ -1,0 +1,34 @@
+#!/bin/bash
+set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1
+mkdir -p out/client
+javac -d out/client app-linux/app/src/main/java/com/fahadali/oneos/ui/Vtest.java tests/VtestTest.java
+PYTHONPATH=tests python3 - <<'PY'
+from bridge import server,sp,sock
+server(lambda:sp.run(['java','-cp','out/client','VtestTest',str(sock)],check=True,timeout=12),True)
+PY
+python3 - <<'PY'
+from pathlib import Path
+import tempfile,sys,subprocess
+sys.path.insert(0,'stage/linux')
+import selector
+class MockSocket:
+ def is_socket(self):return True
+ def __truediv__(self,key):return self
+ def __str__(self):return '/test'
+sw='llvmpipe (LLVM 20.1.2)'
+def choose(mock):
+ def probe(env):
+    if env['GALLIUM_DRIVER']=='llvmpipe':return sw
+    if isinstance(mock,Exception):raise mock
+    return mock
+ return selector.choose(MockSocket(),True,probe)
+label='virgl (ANGLE ((Samsung Xclipse 540) on Vulkan 1.3.304))'
+assert choose(label)[0]['GALLIUM_DRIVER']=='virpipe'
+for bad in ('virgl (Xclipse 540 llvmpipe)','Xclipse 540','virgl (Mali)','virgl (Xclipse 5400)','virgl (Xclipse 540 SwiftShader)','virgl (LLVMPIPE)',ValueError(),subprocess.TimeoutExpired('draw',18)):
+ assert choose(bad)[1]==sw
+try:selector.choose(MockSocket(),True,lambda env:'unknown')
+except RuntimeError:pass
+else:raise AssertionError('unverified fallback')
+print('PASS simulated Xclipse selection, rejection of software, wrong model and timeout, failed fallback refused')
+PY

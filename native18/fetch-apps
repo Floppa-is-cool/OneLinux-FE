@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+mkdir -p inputs/apps
+while read -r sha url name; do
+    path="inputs/apps/$name"
+    if test -f "$path" && printf '%s  %s\n' "$sha" "$path" | sha256sum -c --status; then continue; fi
+    curl -fLsS --retry 2 --max-time 60 "$url" -o "$path.part"
+    printf '%s  %s\n' "$sha" "$path.part" | sha256sum -c --status
+    mv "$path.part" "$path"
+done < inputs/desktop-apps.lock

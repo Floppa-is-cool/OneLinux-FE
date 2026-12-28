@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+w=$PWD/out
+mkdir -p "$w/glrun"
+XDG_RUNTIME_DIR="$w/glrun" LD_LIBRARY_PATH="$w/host/usr/lib/x86_64-linux-gnu" EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe "$w/host/usr/bin/virgl_test_server" --use-egl-surfaceless --use-gles --socket-path "$w/glrun/virgl" > "$w/vtest16.log" 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+bash tests/gl-host-guest

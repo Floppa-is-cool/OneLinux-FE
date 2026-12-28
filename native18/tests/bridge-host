@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+base=$PWD/out/host
+mkdir -p out/glrun
+chmod 700 out/glrun
+export XDG_RUNTIME_DIR="$PWD/out/glrun" EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+export LD_LIBRARY_PATH="$base/usr/lib/x86_64-linux-gnu"
+exec "$base/usr/bin/virgl_test_server" --use-egl-surfaceless --socket-path "$XDG_RUNTIME_DIR/virgl" "$@"

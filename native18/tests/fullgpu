@@ -1,0 +1,2 @@
+from bridge import server,sp
+server(lambda:sp.run(['bash','tests/gl-host-guest'],check=True,timeout=210),True)

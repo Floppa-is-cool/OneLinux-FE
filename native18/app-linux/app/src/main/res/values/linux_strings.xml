@@ -1,0 +1,25 @@
+<resources>
+    <string name="share_ro">Read-only (ro) — Recommended</string>
+    <string name="share_rw">Read &amp; write (rw) — Dangerous</string>
+    <string name="share_off">Disabled (0) — No One UI access</string>
+    <string name="de_plasma_mobile">KDE Plasma Mobile + DeX</string>
+    <string name="de_plasma_desktop">KDE Plasma Desktop</string>
+    <string name="de_omarchy">Omarchy A (labwc + Quickshell)</string>
+    <string name="de_cosmic">System76 COSMIC</string>
+    <string name="gpu_auto">Automatic (device profile default)</string>
+    <string name="gpu_turnip">Turnip KGSL (Qualcomm Adreno)</string>
+    <string name="gpu_hybris">libhybris (Mali / Adreno)</string>
+    <string name="gpu_zink">Venus / Zink</string>
+    <string name="gpu_sw">Software (llvmpipe)</string>
+    <string name="status_root_error">Could not obtain root access (su exit=%1$d)</string>
+    <string name="phase_decompressing">Decompressing image…</string>
+    <string name="phase_copying">Copying image…</string>
+    <string name="phase_installing_raw">Installing into /data/local/tmp/oneos/system.raw…</string>
+    <string name="error_open_uri">Could not open selected file</string>
+    <string name="logs_copy">Copy</string>
+    <string name="logs_copied">Log copied to clipboard</string>
+    <string name="logs_loading">Loading %1$s…</string>
+    <string name="logs_empty">(Empty log)</string>
+    <string name="logs_error">Error reading %1$s:\n%2$s</string>
+    <string name="de_pantheon">Pantheon</string>
+</resources>

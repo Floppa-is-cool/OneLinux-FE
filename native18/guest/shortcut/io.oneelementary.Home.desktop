@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Home Folder
+Comment=Open your private Linux home folder
+Exec=io.elementary.files /home/pantheon
+Icon=user-home
+Terminal=false
+Categories=System;FileManager;

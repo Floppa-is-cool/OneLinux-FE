@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+cc=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android30-clang
+mkdir -p out/cls stage/linux
+"$cc" -static -O3 -Wl,-z,max-page-size=16384 -Idisplay guest/frames.c -o out/frames-arm64
+"$cc" -shared -fPIC -O2 -Wall -Wl,-z,max-page-size=16384 display/jni.c -o stage/linux/libx400display.so -landroid -lnativewindow -llog -lvulkan
+javac --release 8 -d out/cls display/X400Display.java
+"$BUILD_TOOLS/d8" --output out out/cls/*.class
+mv out/classes.dex stage/linux/x400-display.dex
+cp display/display.sh stage/linux/

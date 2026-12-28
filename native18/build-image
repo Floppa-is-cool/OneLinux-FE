@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+out=${2:-out/system.raw}
+[[ ! -e "$out" && ! -L "$out" ]] || exit 1
+python3 rootfs.py "$1" | mkfs.erofs --quiet --tar=f -zlz4hc,9 -T 1740000000 -U f83527c6-11e7-48aa-971e-f9518f3873cc "$out"
+fsck.erofs --extract "$out"
+sha256sum "$out"
