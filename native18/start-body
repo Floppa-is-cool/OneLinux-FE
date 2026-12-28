@@ -10,6 +10,9 @@ mkdir -p "$D/fb" "$D/logs"
 $BB mount -t tmpfs -o mode=1777,size=256m,nosuid,nodev tmpfs "$R/tmp"
 $BB mount -t tmpfs -o mode=755,size=128m,nosuid,nodev tmpfs "$R/run"
 $BB mount -t tmpfs -o mode=755,size=32m,nosuid tmpfs "$R/dev"
+# Empty PCI enumeration for libpci on this non-PCI guest. Never expose host sysfs.
+$BB mount -t tmpfs -o mode=755,size=64k,nosuid,nodev,noexec tmpfs "$R/sys"
+mkdir -p "$R/sys/bus/pci/devices"
 mkdir -p "$R/dev/shm" "$R/dev/pts" "$R/tmp/fb" "$R/tmp/.X11-unix" "$R/run/user/12000"
 chmod 1777 "$R/tmp/.X11-unix" "$R/dev/shm"
 for node in null zero random urandom; do
@@ -30,7 +33,7 @@ chmod 644 "$R/tmp/session-inner.sh"
 [ "$(cat /sys/class/input/event8/device/name)" = sec_e-pen ]
 # Use the common OneOS SurfaceFlinger handoff below.
 
-for fe in selector.py render_check.py fe-session.py fe-panel.py fe-desktop.py fe-pantheon.sh; do
+for fe in selector.py render_check.py fe-session.py fe-power.py fe-panel.py fe-desktop.py fe-pantheon.sh; do
     cp "$LSTAGE/$fe" "$R/tmp/$fe"
     chmod 644 "$R/tmp/$fe"
 done
@@ -38,7 +41,7 @@ done
 OE="$R/run/one-elementary"
 mkdir -p "$OE/applications"
 chmod 755 "$OE" "$OE/applications" "$R/run/user"
-for fe in switch-oneui.py one-ui-home.png dome.jpg box-blur.frag rounded-corners.frag install-flatpak-apps; do
+for fe in switch-oneui.py one-ui-home.png dome.jpg box-blur.frag rounded-corners.frag install-flatpak-apps appcenter.flatpakrepo; do
     cp "$LSTAGE/$fe" "$OE/$fe"
     chmod 644 "$OE/$fe"
 done

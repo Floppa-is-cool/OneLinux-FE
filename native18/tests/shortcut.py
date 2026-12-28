@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as d:
  assert request(r,yes) and file.read_bytes()==b'app\n'
  refuses()
  print('PASS inactive, canceled, duplicate, unsafe permissions, symlink, stop and confirmed request')
-desktop=next(source.glob('*.desktop'))
+desktop=source/'io.oneelementary.SwitchToOneUI.desktop'
 config=configparser.ConfigParser(interpolation=None)
 config.read(desktop)
 item=config['Desktop Entry']

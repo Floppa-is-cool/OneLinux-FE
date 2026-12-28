@@ -2,6 +2,7 @@ from pathlib import Path
 import shutil
 g=Path('gpu')
 l=Path('stage/linux')
+shutil.copyfile('guest/power.py',l/'fe-power.py')
 base=(g/'desktop.base').read_text()
 s=base[:base.index('def choose(')]+base[base.index('def report()'):]
 s=s[:s.index('        env,output=choose(')]+s[s.index('        os.execvp('):]

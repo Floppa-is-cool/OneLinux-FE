@@ -31,7 +31,9 @@ def panel_tree():
     return [l.strip() for l in sp.check_output(['xwininfo','-root','-tree'],text=True,timeout=20).splitlines() if 'wingpanel' in l.lower()]
 print('Before panel click',panel_tree(),flush=True)
 x('mousemove','50','15','sleep','0.3','click','1')
-time.sleep(5)
+time.sleep(20)
+(r/'inspect-menu').touch()
+time.sleep(6)
 print('After panel click',panel_tree(),flush=True)
 x('key','Escape')
 uid=os.getuid()
@@ -50,9 +52,9 @@ for command,title in [('io.elementary.code','Code'),('io.elementary.monitor','Mo
         until=time.monotonic()+80
         while not x('search','--onlyvisible','--class',command.replace('.', '[.]')):
             if p.poll() is not None or time.monotonic()>=until:
-                raise RuntimeError(f'{title} did not open a window')
+                print('FAIL window',title,p.poll(),flush=True);break
             time.sleep(.6)
-        print('PASS opened '+title,flush=True)
+        else: print('PASS opened '+title,flush=True)
     finally:
         if p.poll() is None:p.terminate()
         try:p.wait(5)

@@ -2,7 +2,7 @@
 Type=Application
 Name=Install elementary Apps
 Comment=Install additional first-party apps from elementary AppCenter
-Exec=io.elementary.terminal -e /usr/local/bin/install-elementary-apps
+Exec=/usr/bin/python3 -I -B /run/one-elementary/install-flatpak-apps
 Icon=system-software-install
 Terminal=false
 Categories=System;

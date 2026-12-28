@@ -1,17 +1,79 @@
-#!/bin/sh
-# Install only elementary's first-party ARM64 apps into this Linux home.
-set -eu
-[ "$(id -u)" = 12000 ] && [ "$HOME" = /home/pantheon ] || exit 1
-if ! bwrap --unshare-user --ro-bind / / -- /usr/bin/true; then
-    printf '%s\n' 'The Flatpak sandbox could not start on this kernel.'
-    exit 1
-fi
-printf '%s\n' 'Install Calculator, Camera, Maps, Music, Videos, Screenshot from elementary, plus Web and Document Viewer from elementary AppCenter?'
-printf '%s' 'This downloads the ARM64 apps and their runtimes into your Linux home. Type yes to continue: '
-read -r answer
-[ "$answer" = yes ] || exit 0
-flatpak remote-add --user --if-not-exists appcenter https://flatpak.elementary.io/repo.flatpakrepo
-flatpak install --user --app --noninteractive appcenter \
-    io.elementary.calculator//stable io.elementary.camera//stable io.elementary.maps//stable \
-    io.elementary.music//stable io.elementary.screenshot//stable io.elementary.videos//stable \
-    org.gnome.Epiphany//stable org.gnome.Evince//stable
+#!/usr/bin/python3
+"""Install signed elementary Flatpaks in the guest user account only."""
+import os,subprocess as sp,threading,gi,hashlib
+from pathlib import Path
+gi.require_version('Gtk','3.0')
+from gi.repository import Gtk,GLib
+APPS={'Calculator':'io.elementary.calculator','Camera':'io.elementary.camera',
+      'Maps':'io.elementary.maps','Music':'io.elementary.music',
+      'Screenshot':'io.elementary.screenshot','Videos':'io.elementary.videos',
+      'Icon Browser':'io.elementary.iconbrowser','Web':'org.gnome.Epiphany',
+      'Document Viewer':'org.gnome.Evince','Fonts':'org.gnome.font-viewer'}
+repo=Path('/run/one-elementary/appcenter.flatpakrepo')
+remote='onelinux-elementary'
+def call(*args,timeout=60):
+    r=sp.run(args,stdin=sp.DEVNULL,stdout=sp.PIPE,stderr=sp.STDOUT,text=True,errors='replace',timeout=timeout)
+    if r.returncode:raise RuntimeError(r.stdout.strip()[-360:] or f'{args[0]} failed ({r.returncode})')
+    return r.stdout
+def setup():
+    if os.getuid()!=12000 or Path.home()!=Path('/home/pantheon'):raise PermissionError('Pantheon guest only')
+    if hashlib.sha256(repo.read_bytes()).hexdigest()!='b2506bbdcc69ee92a1b9fd59b57e01117866d276344b9386f768d6031f96e609':raise ValueError('AppCenter repository file mismatch')
+    try:call('bwrap','--unshare-user','--ro-bind','/','/','--','/usr/bin/true')
+    except Exception as e:raise RuntimeError('Flatpak sandbox unavailable on this kernel. '+str(e))
+    call('flatpak','remote-add','--user','--if-not-exists','--from',remote,str(repo))
+    # Refuse a pre-existing remote with the wrong URL or verification disabled.
+    import configparser
+    cfg=configparser.ConfigParser(interpolation=None)
+    cfg.read(Path.home()/'.local/share/flatpak/repo/config')
+    entry=cfg[f'remote "{remote}"']
+    if entry['url'].rstrip('/')!='https://flatpak.elementaryos.org/repo' or not entry.getboolean('gpg-verify',fallback=False):
+        raise ValueError('Unverified AppCenter configuration')
+def installed():
+    return set(call('flatpak','list','--user','--app','--columns=application').splitlines())
+def worker(selected):
+    try:
+        if selected:setup()
+        current=installed()
+        for title,appid in APPS.items():
+            if appid in current:GLib.idle_add(rows[title].set_text,'Installed')
+        for title in selected:
+            appid=APPS[title]
+            if appid in current:continue
+            GLib.idle_add(rows[title].set_text,'Installing…')
+            try:
+                call('flatpak','install','--user','--noninteractive','--app','--arch=aarch64',remote,appid+'//stable',timeout=1200)
+                if appid not in installed():raise RuntimeError('Installation could not be verified')
+                GLib.idle_add(rows[title].set_text,'Installed')
+            except Exception as err:
+                GLib.idle_add(rows[title].set_text,'Failed')
+                GLib.idle_add(note.set_text,title+' • '+str(err))
+    except Exception as err:GLib.idle_add(note.set_text,str(err))
+    finally:GLib.idle_add(button.set_sensitive,True)
+def start(*_):
+    selected=[k for k,v in checks.items() if v.get_active()]
+    button.set_sensitive(False)
+    note.set_text('Downloads use your connection and Linux home. Runtimes may require several GiB.')
+    threading.Thread(target=worker,args=(selected,),daemon=True).start()
+if __name__=='__main__':
+    window=Gtk.Window(title='Install elementary Apps')
+    window.set_default_size(540,480)
+    box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,margin=18,spacing=8)
+    window.add(box)
+    note=Gtk.Label(xalign=0,wrap=True,max_width_chars=62)
+    box.add(note)
+    checks={};rows={}
+    for title in APPS:
+        row=Gtk.Box()
+        checks[title]=Gtk.CheckButton(label=title)
+        rows[title]=Gtk.Label(label='—')
+        row.add(checks[title])
+        row.pack_end(rows[title],False,False,0)
+        box.add(row)
+    button=Gtk.Button(label='Download and install selected apps')
+    box.add(button)
+    button.connect('clicked',start)
+    window.connect('delete-event',lambda *_:not button.get_sensitive())
+    window.connect('destroy',Gtk.main_quit)
+    window.show_all()
+    start()
+    Gtk.main()

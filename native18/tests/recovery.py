@@ -38,6 +38,7 @@ R=$STAGE/rootfs
 D=$STAGE/data
 BB=$STAGE/record
 DESK=desk;PRESENTER=presenter;SF_PID=sf
+snapshot(){ :; }
 say(){ echo "$*"; }
 kill(){
  [ "$case" != "$2-died" ] || return 1

@@ -37,7 +37,7 @@ def shell_hints(tree):
     # Limit changes to the exact shell classes and skip hidden helper windows.
     for line in tree.splitlines():
         match=re.search(r'^\s*(0x[0-9a-f]+) "io[.]elementary[.](dock|wingpanel)": \("io[.]elementary[.]\2" "[Ii]o[.]elementary[.]\2"\)\s+(\d+)x(\d+)[+-]',line)
-        if not match or int(match[3])<100 or int(match[4])<10:continue
+        if not match or int(match[3])<40 or int(match[4])<10:continue
         common=['xprop','-id',match[1]]
         prop='_NET_WM_WINDOW_TYPE'
         old=sp.check_output(common+[prop],text=True,timeout=20)
@@ -71,7 +71,7 @@ def session():
             if account.poll() is not None: raise RuntimeError('accounts init failed')
             time.sleep(.1)
         else: raise RuntimeError('accounts timeout')
-        power=spawn('/usr/bin/python3','/usr/local/lib/power.py')
+        power=spawn('/usr/bin/python3','/tmp/fe-power.py')
         for _ in range(50):
             if power.poll() is not None: raise RuntimeError('guest UPower exited')
             if sp.run(['dbus-send','--system','--print-reply','--dest=org.freedesktop.UPower','/org/freedesktop/UPower','org.freedesktop.UPower.GetDisplayDevice'],stdout=sp.DEVNULL,stderr=sp.DEVNULL,timeout=10).returncode==0: break
@@ -85,13 +85,16 @@ def session():
         import shutil
         schemas=run/'background'
         schemas.mkdir(mode=0o700)
-        for xml in ('org.gnome.desktop.background.gschema.xml','org.gnome.desktop.enums.xml'):
+        for xml in ('org.gnome.desktop.background.gschema.xml','org.gnome.desktop.enums.xml','io.elementary.desktop.wingpanel.power.gschema.xml'):
             shutil.copyfile('/usr/share/glib-2.0/schemas/'+xml,schemas/xml)
         (schemas/'99-oe.gschema.override').write_text("""[org.gnome.desktop.background]
 picture-uri='file:///run/one-elementary/dome.jpg'
 picture-uri-dark='file:///run/one-elementary/dome.jpg'
 picture-options='zoom'
 primary-color='#263950'
+
+[io.elementary.desktop.wingpanel.power]
+show-percentage=true
 """)
         sp.run(['glib-compile-schemas','--strict',str(schemas)],check=True,timeout=12)
         wm=spawn('env','-u','DBUS_SYSTEM_BUS_ADDRESS','GSETTINGS_SCHEMA_DIR='+str(schemas),'NO_AT_BRIDGE=1' ,'gala','--x11','--sm-disable')
@@ -103,7 +106,7 @@ primary-color='#263950'
                 result=sp.check_output(['xprop','-root','_NET_SUPPORTING_WM_CHECK'],text=True,timeout=20)
                 tree=sp.check_output(['xwininfo','-root','-tree'],text=True,timeout=20)
                 panels=all(any('io.elementary.'+app in line and
-                      re.search(r'\b[1-9]\d+x[1-9]\d+[-+]',line) and '10x10+' not in line
+                      re.search(r'\b[1-9]\d+x[1-9]\d+[-+]',line) and '10x10+' not in line and ' 1x1+' not in line
                       for line in tree.splitlines()) for app in ('wingpanel','dock'))
                 if 'window id' in result and panels:
                     shell_hints(tree)

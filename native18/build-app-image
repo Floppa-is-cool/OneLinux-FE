@@ -17,12 +17,15 @@ sed -i "s|/run/user/1000/system-bus|/run/user/12000/system-bus|g" "$work/fs/etc/
 grep -q "/run/user/12000/system-bus;io.elementary.wingpanel" "$work/fs/etc/xdg/io.elementary.desktop.wm.shell"
 sed -i 's|/run/user/12000/battery.json|/run/one-elementary/battery.json|' "$work/fs/usr/local/lib/power.py"
 install -m 755 out/frames-arm64 "$work/fs/opt/fe/frames-arm64"
-install -m 755 guest/install-flatpak-apps "$work/fs/usr/local/bin/install-elementary-apps"
+install -m 755 inputs/base18/install-flatpak-apps "$work/fs/usr/local/bin/install-elementary-apps"
 install -m 644 guest/input.py "$work/fs/opt/fe/input.py"
 install -m 644 stage/linux/fe-session.py "$work/fs/opt/fe/session.py"
 install -m 644 stage/linux/fe-panel.py "$work/fs/opt/fe/panel.py"
 install -m 644 stage/linux/{selector.py,render_check.py,fe-desktop.py,fe-pantheon.sh,*.frag} "$work/fs/opt/fe/"
 install -m 644 guest/shortcut/*.desktop "$work/fs/usr/share/applications/"
+# Keep the original frozen lower layer. New session files take precedence in /tmp and /run.
+install -m 644 inputs/base18/io.oneelementary.InstallApps.desktop "$work/fs/usr/share/applications/"
+install -m 644 inputs/base18/fe-desktop.py "$work/fs/opt/fe/"
 for folder in Desktop Documents Downloads Music Pictures Public Templates Videos .config .cache .local/share/zeitgeist; do
     install -d -m 700 "$work/fs/home/pantheon/$folder"
 done
