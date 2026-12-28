@@ -5,8 +5,8 @@ import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
 
 internal object BundleFiles {
-    const val SIZE=539049984L
-    const val HASH="cee24c2debc70139425c9344df59ff80a5ec60071fe2611328b1fb690fd0e36a"
+    const val SIZE=577605632L
+    const val HASH="aa02ba8f3443b0a4c9b89dd06bbe85781bea2252b10af4db80f141eb297e5715"
     private val stage=Regex("stage-[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}")
     fun copy(input:InputStream,out:OutputStream,progress:(Int)->Unit){
         val hash=MessageDigest.getInstance("SHA-256")

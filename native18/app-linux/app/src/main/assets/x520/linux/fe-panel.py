@@ -19,14 +19,32 @@ def label(markup):
 label('<span weight="bold" size="xx-large">Galaxy Tab S10 FE</span>')
 import os
 label('Pantheon   ·   ARM64   ·   '+('Xclipse 540 via VirGL' if os.getenv('GALLIUM_DRIVER')=='virpipe' else 'llvmpipe software rendering'))
+if (run/'home-error').exists():
+    label('Home write failed. Settings and cache are temporary.')
+power=Gtk.Label(xalign=0)
+box.add(power)
+def refresh_power():
+    try:
+        power.set_text(Path('/run/one-elementary/battery').read_text().strip())
+    except OSError:
+        power.set_text('Battery status unavailable')
+    return True
+refresh_power()
+GLib.timeout_add_seconds(10,refresh_power)
 row=Gtk.Box(spacing=10,homogeneous=True)
 box.add(row)
 def open_app(button,name):
-    subprocess.Popen([name])
-for name,cmd in [('Files','io.elementary.files'),('Terminal','io.elementary.terminal'),('Settings','io.elementary.settings')]:
+    subprocess.Popen(name)
+for name,cmd in [('Home',['io.elementary.files','/home/pantheon']),('Terminal',['io.elementary.terminal']),('Settings',['io.elementary.settings'])]:
     b=Gtk.Button(label=name)
     b.connect('clicked',open_app,cmd)
     row.add(b)
+tools=Gtk.Box(spacing=10,homogeneous=True)
+box.add(tools)
+for title,command in [('Code','io.elementary.code'),('Calculator','gnome-calculator'),('Monitor','io.elementary.monitor')]:
+    button=Gtk.Button(label=title)
+    button.connect('clicked',open_app,[command])
+    tools.add(button)
 # Use the two halves of this narrow divider as a known composite signature.
 strip=Gtk.Box(homogeneous=True)
 box.add(strip)

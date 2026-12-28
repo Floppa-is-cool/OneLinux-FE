@@ -22,7 +22,21 @@ def main():
     home=Path.home()
     if home != Path('/home/pantheon') or home.is_symlink() or home.stat().st_uid != os.getuid():
         raise PermissionError('Pantheon needs its own writable home under /home/pantheon')
-    # No Android folders. Keep existing directories, links and XDG choices.
+    import tempfile
+    try:
+        with tempfile.NamedTemporaryFile(dir=home, prefix='.oe-check-') as probe:
+            probe.write(b'home')
+            probe.flush()
+            os.fsync(probe.fileno())
+        print('OE_HOME write and sync passed', flush=True)
+    except OSError as exc:
+        print(f'OE_HOME write failed uid={os.getuid()} mode={home.stat().st_mode:o}: {exc}', flush=True)
+        (run/'home-error').touch()
+        for key in ('XDG_CACHE_HOME','XDG_CONFIG_HOME','XDG_STATE_HOME'):
+            directory=run/key
+            directory.mkdir(mode=0o700)
+            os.environ[key]=str(directory)
+    # Keep existing directories, links and XDG choices.
     for name in ('Desktop','Documents','Downloads','Music','Pictures','Public','Templates','Videos'):
         try:
             (home/name).mkdir(mode=0o700)

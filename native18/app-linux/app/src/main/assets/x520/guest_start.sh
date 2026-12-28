@@ -95,13 +95,14 @@ done
 OE="$R/run/one-elementary"
 mkdir -p "$OE/applications"
 chmod 755 "$OE" "$OE/applications" "$R/run/user"
-for fe in switch-oneui.py one-ui-home.png dome.jpg box-blur.frag rounded-corners.frag; do
+for fe in switch-oneui.py one-ui-home.png dome.jpg box-blur.frag rounded-corners.frag install-flatpak-apps; do
     cp "$LSTAGE/$fe" "$OE/$fe"
     chmod 644 "$OE/$fe"
 done
-entry=io.oneelementary.SwitchToOneUI.desktop
-cp "$LSTAGE/$entry" "$OE/applications/$entry"
-chmod 644 "$OE/applications/$entry"
+for entry in io.oneelementary.SwitchToOneUI.desktop io.oneelementary.Home.desktop io.oneelementary.InstallApps.desktop; do
+    cp "$LSTAGE/$entry" "$OE/applications/$entry"
+    chmod 644 "$OE/applications/$entry"
+done
 # Display handoff: direct DRM/KMS (/dev/dri/card0) vs private SurfaceFlinger + wlhost
 COMPOSER_SVC=""
 for c in vendor.hwcomposer-3 vendor.qti.hardware.display.composer; do
@@ -164,8 +165,20 @@ done
 PRESENTER=$!
 # S10 FE. Read a fresh post counter from our private presenter log.
 # Surface submission alone is insufficient to establish physical visibility.
-shown=0; last=0; stale=0; boot=0; blank=0
+power_tick=0; shown=0; last=0; stale=0; boot=0; blank=0
 while kill -0 "$DESK" 2>/dev/null; do
+    power_tick=$(((power_tick + 1) % 10))
+    if [ "$power_tick" = 1 ]; then
+        battery=/sys/class/power_supply/battery
+        capacity=$(cat "$battery/capacity" 2>/dev/null || true)
+        status=$(cat "$battery/status" 2>/dev/null || true)
+        case "$capacity" in
+            ''|*[!0-9]*) ;;
+            *) printf 'Battery %s%% · %s\n' "$capacity" "$status" > "$OE/battery.new"
+               chmod 644 "$OE/battery.new"
+               mv -f "$OE/battery.new" "$OE/battery" ;;
+        esac
+    fi
     if [ -e "$STAGE/data/oneos_rec_stop" ]; then
         (set -C; : > "$R/run/user/12000/stop") 2>/dev/null || true
         exit 0
