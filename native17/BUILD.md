@@ -74,3 +74,23 @@ For the return-app tests install the same host PRoot and qemu-aarch64 as the oth
 The corrected fragments are included. To recreate them, install gresource from libglib2.0-bin and extract the base into out/fs. Run python3 gpu/fix-shaders.py followed by python3 gpu/stage.py, bash make-stage ../upstream and python3 generate.py ../upstream out/elementary.raw before building. Run python3 tests/gala16.py on a Mesa EGL host to compare both original shaders against the shipped ones with GLSL 1.10. This also checks the log reader and protected stop file.
 
 Use a writable /dev/shm with sufficient free space for tests/runtime16. For the two VirGL host fixtures provide Debian virgl-server and libvirglrenderer1 under out/host. The virgl16 fixture uses an isolated server on display 48 and forces the host software transport in a temporary copy. It changes the diagnostic label to identify the host renderer. Production selection still requires the Xclipse name and a passing render test. tests/fallback16 uses display 49. These tests are separate from physical recovery or an Android switch.
+
+## Rebuild the 0.17 image
+
+Use the verified 0.16.1 APK as the base input, and keep the bundled package
+lock. Run these commands from `native17` after configuring the toolchain
+above. Keep the upstream checkout at the pinned revision documented above.
+
+```sh
+mkdir -p out
+unzip -p /path/to/One-Elementary-0.16.1.apk assets/pantheon.raw > out/elementary.raw
+bash build-native
+bash fetch-apps
+bash build-app-image out/elementary.raw out/pantheon-0.17.raw
+python3 generate.py /path/to/upstream out/pantheon-0.17.raw
+(cd app-linux && gradle :app:assembleDebug)
+```
+
+The expected 0.17 image is 539049984 bytes, with SHA-256
+`cee24c2debc70139425c9344df59ff80a5ec60071fe2611328b1fb690fd0e36a`.
+The Git checkout carries the generated 0.17 stage and installer metadata.
