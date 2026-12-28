@@ -225,7 +225,20 @@ check_backup(){
 check_layout(){
     validate_layout
     resuming=0
-    backup="$STAGE/.oe-before-18"
+    # Keep one rollback snapshot for each source and target manifest pair.
+    backup="$STAGE/.oe-before-$old-$INDEX"
+    legacy_backup="$STAGE/.oe-before-18"
+    if [ "$series" != current ] && ! present "$backup" &&
+        plain_dir "$legacy_backup" && plain_dir "$legacy_backup/linux" &&
+        regular "$legacy_backup/x520.sha256" &&
+        [ "$(digest "$legacy_backup/x520.sha256")" = "$old" ]; then
+        # Older updaters used a fixed name. Resume when that backup covers
+        # every file this update replaces. Run the check in a subshell so
+        # an incomplete old backup cannot suppress validation of live files.
+        if (backup=$legacy_backup; check_private "$backup"; entries check_backup) >/dev/null 2>&1; then
+            backup=$legacy_backup
+        fi
+    fi
     if [ "$series" != current ] && present "$backup"; then
         check_private "$backup"
         plain_dir "$backup/linux" && regular "$backup/x520.sha256" &&

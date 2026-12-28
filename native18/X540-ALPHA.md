@@ -26,3 +26,5 @@ Capture the same fixed animation, resolution, refresh rate and temperature senso
 The follow-up source checks the actual descriptor returned by DRI3 Open on the default X screen. It requires the same device number as the validated SGPU render node before the Pantheon trial. The rejection path was exercised against a disposable host Xvfb server. The published alpha1 APK predates this check.
 
 Alpha2 packages the DRI3 descriptor check and recognizes alpha1 installations for a compatibility update. It pairs with the same ARM64 image. The separate validation kit remains the entry point for native GPU testing. Use `python3 tablet.py info` first and `python3 tablet.py logs` to collect x540-logs.txt.
+
+Alpha3 fixes “Existing backup conflicts” on successive updates. It keeps older snapshots and creates a separate rollback directory for each source and target manifest pair. The existing alpha2 runtime and GPU behavior are unchanged. Install the APK over the existing Android app and choose Check setup, then Update files if offered. Do not delete the existing Linux image, writable layer or backups.
