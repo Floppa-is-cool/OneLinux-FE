@@ -1,0 +1,17 @@
+#!/bin/bash
+# Non-GPU fixture. /dev/null (1:3) stands in only for testing libdrm classification.
+set -eo pipefail
+export PROOT_NO_SECCOMP=1
+root=$(realpath "$1")
+w=$(mktemp -d)
+mkdir -p "$w"/{sys,dri}
+for expected in -1 2; do
+ if [ "$expected" = 2 ]; then mkdir -p "$w/sys/dev/char/1:3/device/drm/renderD3"; fi
+ proot -r "$root" -w / -b "$w/sys:/sys" -b "$w/dri:/dev/dri" -b /dev/null:/dev/dri/renderD3 -b /dev/urandom -b /dev/null -q "$(command -v qemu-aarch64)" /usr/bin/env -i PATH=/usr/bin:/bin LD_LIBRARY_PATH=/opt/x540/lib /usr/bin/python3 -B -c '
+import ctypes,os,sys
+fd=os.open("/dev/dri/renderD3",os.O_RDWR)
+lib=ctypes.CDLL("/opt/x540/lib/libdrm.so.2")
+kind=lib.drmGetNodeTypeFromFd(fd)
+print("ARM64 libdrm fixture type",kind,"expected",sys.argv[1])
+assert kind==int(sys.argv[1])' "$expected"
+done

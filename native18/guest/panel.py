@@ -19,7 +19,7 @@ def label(markup):
 label('<span weight="bold" size="xx-large">Galaxy Tab S10 FE</span>')
 label('Pantheon   ·   ARM64   ·   Software rendering')
 if (run/'home-error').exists():
-    label('Home write failed. Settings and cache are temporary.')
+    label('Temporary home. Files and settings disappear on exit.')
 power=Gtk.Label(xalign=0)
 box.add(power)
 def refresh_power():
@@ -75,7 +75,7 @@ row=Gtk.Box(spacing=10,homogeneous=True)
 box.add(row)
 def open_app(button,name):
     subprocess.Popen(name)
-for name,cmd in [('Home',['io.elementary.files','/home/pantheon']),('Terminal',['io.elementary.terminal']),('Settings',['io.elementary.settings'])]:
+for name,cmd in [('Home',['io.elementary.files',str(Path.home())]),('Terminal',['io.elementary.terminal']),('Settings',['io.elementary.settings'])]:
     b=Gtk.Button(label=name)
     b.connect('clicked',open_app,cmd)
     row.add(b)

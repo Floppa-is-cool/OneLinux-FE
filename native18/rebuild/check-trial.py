@@ -20,10 +20,11 @@ for fail in range(6):
     def glx(env):
         calls.append('glx')
         return 'llvmpipe' if fail==4 else native_x540.RENDERER
-    with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,DISPLAY=':47'),patch('os.getuid',return_value=12000),patch('subprocess.run',mock):
+    with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,DISPLAY=':47'),patch('os.getuid',return_value=12000),patch('subprocess.run',mock),patch.object(selector,'check_render_node') as classify:
         try:selector.desktop_trial(Path(d),glx,prefix)
         except RuntimeError:assert fail<5
         else:assert fail==5
+        assert classify.call_count==int(fail>0)
         assert calls==['device','device','render','live','glx'][:fail+1]
         try:selector.desktop_trial(Path(d),glx,prefix)
         except FileExistsError:pass

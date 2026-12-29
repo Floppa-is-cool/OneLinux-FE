@@ -59,6 +59,29 @@ def activate(run):
     (run/'renderer').write_text(line+'\n')
     print('X520 GLX triangle and X11 pixels verified • '+line,flush=True)
 
+def check_render_node(prefix,node):
+    import ctypes as c
+    import stat
+    drm=c.CDLL(str(prefix/'lib/libdrm.so.2'),use_errno=True)
+    classify=drm.drmGetNodeTypeFromFd
+    classify.argtypes=[c.c_int]
+    classify.restype=c.c_int
+    fd=os.open(node,os.O_RDWR|os.O_CLOEXEC|os.O_NOFOLLOW)
+    try:
+        st=os.fstat(fd)
+        ident=f'{os.major(st.st_rdev)}:{os.minor(st.st_rdev)}'
+        if not stat.S_ISCHR(st.st_mode) or ident!='226:128':
+            raise RuntimeError('Unexpected SGPU device '+ident)
+        meta=Path('/sys/dev/char/226:128/device/drm/renderD128/dev')
+        if meta.read_text().strip()!=ident:
+            raise RuntimeError('SGPU metadata mismatch')
+        kind=classify(fd)
+        print(f'OE_GPU libdrm {ident} node_type={kind} expected=2 uid={os.getuid()}',flush=True)
+        if kind!=2:
+            raise RuntimeError('libdrm did not identify a render node')
+    finally:
+        os.close(fd)
+
 def desktop_trial(run, probe=trial, prefix=Path('/opt/x540')):
     """X11 CPU transport, direct SGPU rendering. Stop on the first failure."""
     import hashlib
@@ -92,6 +115,7 @@ def desktop_trial(run, probe=trial, prefix=Path('/opt/x540')):
         print('OE_GPU',marker,flush=True)
     node='/dev/dri/renderD128'
     check([prefix/'bin/device','eligible',node],'ELIGIBILITY failures=0')
+    check_render_node(prefix,node)
     check([prefix/'bin/device','buffers',node],'PASS GFX COPY_DATA fence and guarded readback')
     check([prefix/'bin/render',node],'PASS draw 4096 pixels')
     check([prefix/'bin/live'],'PASS live EGL X11 X4FB 16384 pixels')

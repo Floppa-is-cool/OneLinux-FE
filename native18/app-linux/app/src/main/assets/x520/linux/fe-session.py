@@ -32,10 +32,21 @@ def main():
     except OSError as exc:
         print(f'OE_HOME write failed uid={os.getuid()} mode={home.stat().st_mode:o}: {exc}', flush=True)
         (run/'home-error').touch()
-        for key in ('XDG_CACHE_HOME','XDG_CONFIG_HOME','XDG_STATE_HOME'):
-            directory=run/key
-            directory.mkdir(mode=0o700)
+        # Never change ownership or permissions of the existing persistent home.
+        home=run/'temporary-home'
+        home.mkdir(mode=0o700)
+        os.environ['HOME']=str(home)
+        os.chdir(home)
+        for key,sub in [('XDG_CACHE_HOME','.cache'),('XDG_CONFIG_HOME','.config'),
+                        ('XDG_STATE_HOME','.local/state'),('XDG_DATA_HOME','.local/share')]:
+            directory=home/sub
+            directory.mkdir(mode=0o700,parents=True)
             os.environ[key]=str(directory)
+        with tempfile.TemporaryFile(dir=home) as probe:
+            probe.write(b'home')
+            probe.flush()
+            os.fsync(probe.fileno())
+        print('OE_HOME temporary home verified. Session files disappear on exit.',flush=True)
     # Keep existing directories, links and XDG choices.
     for name in ('Desktop','Documents','Downloads','Music','Pictures','Public','Templates','Videos'):
         try:

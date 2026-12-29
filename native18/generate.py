@@ -75,7 +75,7 @@ def hashes(data):
 current=hashes(manifest)
 update=Path('compat/upgrade.sh.in').read_text()
 legacy=[]
-for version in ('11','12','13','15','16','17','171','180','190','192','194'):
+for version in ('11','12','13','15','16','17','171','180','190','192','194','201'):
  b=Path('compat/v'+version+'.sha256').read_bytes()
  update=update.replace('@OLD'+version+'@',hashlib.sha256(b).hexdigest())
  prev=hashes(b.decode())
@@ -99,7 +99,7 @@ r=r.replace('kwin)          target="$LOGDIR/kwin.log"','kwin)          target="$
 r=r.replace('gpu-choice)    target="$LOGDIR/gpu-choice.txt" ;;','''gpu-choice)
                 target="$LOGDIR/session-inner.log"
                 [ -f "$target" ] && [ ! -L "$target" ] || { echo "No Linux session log yet"; exit 0; }
-                report=$("$BB" grep -aE '^OE_GPU |^X520 GLX |^Rejected VirGL |^VirGL draw |Failed to (compile|link) GLSL|^RuntimeError: ' "$target" | "$BB" cut -c1-240 | "$BB" tail -n 25)
+                report=$("$BB" grep -aE '^OE_HOME |^OE_GPU |^X520 GLX |^Rejected VirGL |^VirGL draw |Failed to (compile|link) GLSL|^RuntimeError: ' "$target" | "$BB" cut -c1-240 | "$BB" tail -n 25)
                 echo "${report:-No renderer recorded in the last session}"
                 exit 0 ;;
 ''')

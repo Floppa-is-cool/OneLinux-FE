@@ -195,7 +195,16 @@ chmod 444 "$R/run/oe-machine-id"
 "$BB" mount --bind "$R/run/oe-machine-id" "$R/etc/machine-id"
 if [ "$ONEOS_GPU" = radeonsi ]; then
     [ -c /dev/dri/renderD128 ] && grep -qx DRIVER=sgpu /sys/class/drm/renderD128/device/uevent || exit 3
-    mkdir "$R/dev/dri"
+    # libdrm identifies render fds through sysfs before amdgpu initialization.
+    # Only export the verified render object's metadata, never the full device tree.
+    sgpu_src=/sys/dev/char/226:128/device/drm/renderD128
+    sgpu_dst="$R/sys/dev/char/226:128/device/drm/renderD128"
+    [ "$(cat "$sgpu_src/dev")" = 226:128 ] || exit 3
+    [ "$(readlink -f "$sgpu_src")" = "$(readlink -f /sys/class/drm/renderD128)" ] || exit 3
+    (umask 022; mkdir -p "$sgpu_dst" "$R/dev/dri")
+    "$BB" mount --bind "$sgpu_src" "$sgpu_dst"
+    "$BB" mount -o remount,bind,ro,nosuid,nodev,noexec "$sgpu_src" "$sgpu_dst"
+    [ "$(cat "$sgpu_dst/dev")" = 226:128 ] || exit 3
     : > "$R/dev/dri/renderD128"
     "$BB" mount --bind /dev/dri/renderD128 "$R/dev/dri/renderD128"
     [ -c "$R/dev/dri/renderD128" ] || exit 3
