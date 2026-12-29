@@ -35,6 +35,7 @@ validate_layout(){
         @OLD180@) series=180 ;;
         @OLD190@) series=190 ;;
         @OLD192@) series=192 ;;
+        @OLD194@) series=194 ;;
         "$INDEX") series=current ;;
         *) die "Unrecognized installation (manifest $(echo "$old" | cut -c1-12)). Preserved." ;;
     esac
@@ -50,7 +51,7 @@ validate_layout(){
         [ -f "$STAGE/rootfs.distro" ] || die "Missing image metadata. Preserved."
         installed_image=$(digest "$STAGE/system.raw")
         case "$installed_image:$(stat -c %s "$STAGE/system.raw")" in
-            "$IMAGE":@BYTES@|"$BASE16":410271744|"$BASE17":539049984) ;;
+            "$IMAGE":@BYTES@|"$BASE16":410271744|"$BASE17":539049984|"$BASE19":577974272) ;;
             *) die "Linux image changed. Preserved." ;;
         esac
     fi
@@ -58,8 +59,8 @@ validate_layout(){
 # The table below is generated from the three known manifests at build time.
 # Fields are path, old 09-11, old 12 and current SHA-256. No untrusted input.
 entries(){
-    while read -r item h11 h12 h13 h15 h16 h17 h171 h180 h190 h192 target; do
-        case "$series" in 11) original=$h11;; 12) original=$h12;; 13) original=$h13;; 15) original=$h15;; 16) original=$h16;; 17) original=$h17;; 171) original=$h171;; 180) original=$h180;; 190) original=$h190;; 192) original=$h192;; current) original=$target;; esac
+    while read -r item h11 h12 h13 h15 h16 h17 h171 h180 h190 h192 h194 target; do
+        case "$series" in 11) original=$h11;; 12) original=$h12;; 13) original=$h13;; 15) original=$h15;; 16) original=$h16;; 17) original=$h17;; 171) original=$h171;; 180) original=$h180;; 190) original=$h190;; 192) original=$h192;; 194) original=$h194;; current) original=$target;; esac
         path=$STAGE/$item
         "$1"
     done <<'TABLE'
@@ -128,7 +129,7 @@ inspect_stage(){
     stage_idle
     check_layout
     if [ "$series" != current ]; then echo "LEGACY-$series"
-    elif [ "${installed_image:-}" = "$BASE16" ] || [ "${installed_image:-}" = "$BASE17" ]; then echo IMAGE-16
+    elif [ "${installed_image:-}" = "$BASE16" ] || [ "${installed_image:-}" = "$BASE17" ] || [ "$installed_image" = "$BASE19" ]; then echo IMAGE-16
     else echo CURRENT
     fi
 }

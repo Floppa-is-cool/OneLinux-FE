@@ -1,0 +1,12 @@
+#!/bin/bash
+set -eo pipefail
+r=$(realpath "$1")
+test "$r" != /
+test -e "$r/usr/bin/gala"
+for dir in bin sbin lib; do
+ if [ ! -L "$r/$dir" ]; then
+  cp -an "$r/$dir/." "$r/usr/$dir/"
+  mv "$r/$dir" "$r/.unmerged-$dir"
+  ln -s usr/$dir "$r/$dir"
+ fi
+done

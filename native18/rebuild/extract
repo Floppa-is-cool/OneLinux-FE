@@ -1,0 +1,11 @@
+#!/bin/bash
+set -eo pipefail
+umask 022
+echo "a91d5a93010193712d346d761372b7c9db6dfcf093893161c64ca107f05914f2  $2" | sha256sum --status -c
+mkdir "$1"
+tar -xzf "$2" -C "$1"
+while read -r sha url name; do
+ file="$3/$name"
+ echo "$sha  $file"|sha256sum --status -c
+ dpkg-deb -x "$file" "$1"
+done < <(cat base-arm64.lock inputs/desktop-apps.lock)

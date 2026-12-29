@@ -32,7 +32,7 @@
         action=$1
         check_layout
         if [ "$action" = upgrade-image ]; then
-            [ "${installed_image:-}" = "$BASE16" ] || [ "${installed_image:-}" = "$BASE17" ] || die "The old image changed. Preserved."
+            [ "${installed_image:-}" = "$BASE16" ] || [ "${installed_image:-}" = "$BASE17" ] || [ "$installed_image" = "$BASE19" ] || die "The old image changed. Preserved."
             regular "$STAGE/rootfs.id" && [ "$(cat "$STAGE/rootfs.id")" = "$BASE16" ] ||
                 die "The persistence identity is unexpected. Preserved."
         else
@@ -47,7 +47,7 @@
         chmod 600 "$tmp"
         stage_idle
         if [ "$action" = upgrade-image ]; then
-            backup_image="$STAGE/system.pre-0.18.raw"
+            backup_image="$STAGE/system.pre-$installed_image.raw"
             if ! present "$backup_image"; then
                 ln "$STAGE/system.raw" "$backup_image" || die "Cannot preserve old image"
             fi

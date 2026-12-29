@@ -1,3 +1,5 @@
+For the 0.20 rebuild without a legacy APK, see [the current handoff](rebuild/HANDOFF.md).
+
 # Rebuilding the 0.18 Wingpanel test
 
 Work in native18. Use the toolchain versions below and the pinned OneOS revision b7d466449c9e3e6f40124d1541b2a5a5888d6b57. A verified 0.16.1 APK or its original raw base is required. The base SHA-256 is checked by build-app-image. Do not use the 0.17 image as the base.

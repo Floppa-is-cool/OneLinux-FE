@@ -11,6 +11,7 @@ INDEX=@INDEX@
 IMAGE=@IMAGE@
 BASE16=790e24cb40c49b87b67c05e54b8519362b6f18c9a2dedf316c7f13c7f0313dd1
 BASE17=cee24c2debc70139425c9344df59ff80a5ec60071fe2611328b1fb690fd0e36a
+BASE19=416d7de54cb42915e3d6ecfe3f41f25e0efe2f36fb5d30bc3edefb45fb5d4f11
 digest(){ sha256sum "$1" | awk '{print $1}'; }
 own_stage(){
     [ -d "$STAGE" ] && [ ! -L "$STAGE" ] &&

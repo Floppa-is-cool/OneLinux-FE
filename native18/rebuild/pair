@@ -1,0 +1,20 @@
+#!/bin/bash
+set -eo pipefail
+raw=$(realpath "$1")
+test -e "$raw"
+fsck.erofs --extract "$raw"
+git -C "$2" diff --exit-code HEAD -- switcher/assets linux/common/guest_start.sh
+python3 gpu/stage.py
+bash make-stage "$2"
+python3 - "$raw" <<'PY'
+from pathlib import Path
+import hashlib,sys,re
+src=Path('app-linux/app/src/main/java/com/oneos/linux/root/BundleFiles.kt')
+raw=Path(sys.argv[1])
+digest=hashlib.file_digest(raw.open('rb'),'sha256').hexdigest()
+text=src.read_text()
+text=re.sub(r'const val SIZE=[0-9]+L',f'const val SIZE={raw.stat().st_size}L',text)
+text=re.sub(r'const val HASH="[a-f0-9]+"',f'const val HASH="{digest}"',text)
+src.write_text(text)
+PY
+python3 generate.py "$2" "$raw"

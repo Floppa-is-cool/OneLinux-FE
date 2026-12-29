@@ -58,7 +58,7 @@ say "Linux guest ($ONEOS_DISTRO on ${DEVICE_ID:-x400}) starting in mount namespa
 # S10 FE compatibility path. Original switcher owns the Android lifecycle.
 set -eu
 [ "$DEVICE_ID" = x520 ] && [ "$ONEOS_DISTRO" = elementary ] && [ "$ONEOS_DE" = pantheon ] || exit 3
-{ [ "$ONEOS_GPU" = sw ] || [ "$ONEOS_GPU" = virgl ]; } && [ "$ONEOS_SHARE" = 0 ] || exit 3
+{ [ "$ONEOS_GPU" = sw ] || [ "$ONEOS_GPU" = virgl ] || [ "$ONEOS_GPU" = radeonsi ]; } && [ "$ONEOS_SHARE" = 0 ] || exit 3
 case "$ONEOS_HZ" in 60|90) ;; *) exit 3;; esac
 [ -x "$R/usr/bin/gala" ] && [ -x "$R/opt/fe/bin/Xvfb" ] || exit 3
 [ "$(readlink /proc/self/ns/mnt)" != "$(readlink /proc/1/ns/mnt)" ] || exit 3
@@ -185,6 +185,21 @@ if [ "$ONEOS_GPU" = virgl ]; then
         done
     fi
     [ "$FE_GPU" = 1 ] || say "GPU endpoint unavailable, testing llvmpipe"
+fi
+# The private guest already has /run and /dev. Supply no host session bus.
+dbid=$(cat /proc/sys/kernel/random/uuid | tr -d '-')
+[ "$(printf %s "$dbid" | wc -c)" -eq 32 ] || exit 3
+printf '%s\n' "$dbid" > "$R/run/oe-machine-id"
+chmod 444 "$R/run/oe-machine-id"
+[ -f "$R/etc/machine-id" ] && [ ! -L "$R/etc/machine-id" ] || exit 3
+"$BB" mount --bind "$R/run/oe-machine-id" "$R/etc/machine-id"
+if [ "$ONEOS_GPU" = radeonsi ]; then
+    [ -c /dev/dri/renderD128 ] && grep -qx DRIVER=sgpu /sys/class/drm/renderD128/device/uevent || exit 3
+    mkdir "$R/dev/dri"
+    : > "$R/dev/dri/renderD128"
+    "$BB" mount --bind /dev/dri/renderD128 "$R/dev/dri/renderD128"
+    [ -c "$R/dev/dri/renderD128" ] || exit 3
+    FE_GPU=2
 fi
 [ "$n" -lt 50 ] || exit 3
 snapshot

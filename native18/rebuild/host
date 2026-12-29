@@ -1,0 +1,17 @@
+#!/bin/bash
+set -eo pipefail
+umask 077
+export PROOT_NO_SECCOMP=1
+root=$(realpath "$1")
+w=$(mktemp -d)
+echo "$w"
+dbus-uuidgen > "$w/machine"
+mkdir -p "$w"/{runtime,tmp/.X11-unix,tmp/fb,oe}
+cp stage/linux/*.py stage/linux/fe-pantheon.sh "$w/tmp/"
+if [ -n "$2" ]; then cp "$2" "$w/tmp/live-control"; python3 rebuild/host-probes.py "$w/tmp/fe-session.py"; fi
+cp stage/linux/{*.frag,dome.jpg} "$w/oe/"
+sed "s/:12000:12000:/:$(id -u):$(id -g):/" "$root/etc/passwd" > "$w/passwd"
+sed "s/:12000:/:$(id -g):/" "$root/etc/group" > "$w/group"
+printf 'import time,pathlib\npathlib.Path("/run/user/12000/input-ready").touch()\ntime.sleep(500)\n' >"$w/mock"
+trap 'touch "$w/runtime/stop"' EXIT
+timeout -k 8 420 proot -b "$w:$w" -b "$w/machine:/etc/machine-id" -b "$w/passwd:/etc/passwd" -b "$w/group:/etc/group" -q "$(command -v qemu-aarch64)" -r "$root" -w /home/pantheon -b /dev/null -b /dev/zero -b /dev/urandom -b /dev/random -b /dev/pts -b /dev/ptmx -b /proc/self -b /proc/cpuinfo -b /proc/meminfo -b /proc/stat -b /proc/vmstat -b /proc/loadavg -b /proc/uptime -b /proc/version -b "$w/mock:/opt/fe/input.py" -b "$w/runtime:/run/user/12000" -b "$w/tmp:/tmp" -b "$w/oe:/run/one-elementary" /usr/bin/env -i HOME=/home/pantheon PATH=/usr/local/bin:/usr/bin:/bin USER=pantheon LANG=C.UTF-8 /usr/bin/python3 -B /tmp/fe-session.py 3</dev/null 4</dev/null

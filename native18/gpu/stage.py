@@ -25,7 +25,7 @@ assert s.count('activate(run)')==1
 (l/'fe-session.py').write_text(s)
 for n in ('selector.py','render_check.py','native_x540.py'):shutil.copyfile(g/n,l/n)
 s=Path('guest/panel.py').read_text().replace("label('Pantheon   ·   ARM64   ·   Software rendering')","""import os
-label('Pantheon   ·   ARM64   ·   '+('Xclipse 540 via VirGL' if os.getenv('GALLIUM_DRIVER')=='virpipe' else 'llvmpipe software rendering'))""")
+label('Pantheon   ·   ARM64   ·   '+('Xclipse 540 via RadeonSI • X11 copy' if os.getenv('GALLIUM_DRIVER')=='radeonsi' else 'Xclipse 540 via VirGL' if os.getenv('GALLIUM_DRIVER')=='virpipe' else 'llvmpipe software rendering'))""")
 (l/'fe-panel.py').write_text(s)
 s=(l/'fe-session.py').read_text().replace('/opt/fe/panel.py','/tmp/fe-panel.py')
 (l/'fe-session.py').write_text(s)

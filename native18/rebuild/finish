@@ -1,0 +1,33 @@
+#!/bin/bash
+set -eo pipefail
+umask 022
+r=$(realpath "$1")
+test "$r" != /
+test -x "$r/usr/bin/gala"
+while read -r sha url name; do
+ echo "$sha  $2/$name"|sha256sum --status -c
+ dpkg-deb -x "$2/$name" "$r"
+done <rebuild/apps.lock
+bash rebuild/merge "$r"
+install -m644 rebuild/95-fe.gschema.override "$r/usr/share/glib-2.0/schemas/"
+bash rebuild/configure "$r" "$r/usr/bin/Xvfb"
+install -Dm644 stage/linux/dome.jpg "$r/usr/share/backgrounds/elementaryos-default"
+install -m755 rebuild/apps.py "$r/opt/fe/apps.py"
+for record in 'Web org.gnome.Epiphany web-browser Network' 'Music io.elementary.music multimedia-audio-player AudioVideo' 'Videos io.elementary.videos multimedia-video-player AudioVideo' 'Maps io.elementary.maps applications-internet Education';do
+ read -r mode id icon category <<<"$record"
+ target="$r/usr/share/applications/$id.desktop"
+ test ! -e "$target"
+ printf '[Desktop Entry]\nType=Application\nName=%s\nIcon=%s\nExec=/opt/fe/apps.py %s\nCategories=%s;\n' "$mode" "$icon" "$mode" "$category" > "$target"
+done
+test -x "$r/usr/bin/io.elementary.code"
+update-mime-database "$r/usr/share/mime"
+update-desktop-database "$r/usr/share/applications"
+p=usr/lib/aarch64-linux-gnu/gdk-pixbuf-2.0
+qemu-aarch64 -L "$r" -E GDK_PIXBUF_MODULEDIR="$r/$p/2.10.0/loaders" "$r/$p/gdk-pixbuf-query-loaders" | sed "s|$r/|/|g" > "$r/$p/2.10.0/loaders.cache"
+grep -q libpixbufloader-svg "$r/$p/2.10.0/loaders.cache"
+cp -a "$3" "$r/opt/x540"
+(cd "$r/opt/x540" && sha256sum --quiet -c SHA256SUMS)
+chmod 755 "$r/opt/x540"
+install -m755 out/static-grid "$r/usr/local/bin/static-grid"
+install -m644 gpu/frame-audit.py "$r/opt/fe/"
+chmod 1777 "$r/tmp" "$r/var/tmp"

@@ -1,6 +1,8 @@
 <div align="center">
 
 # OneLinux FE
+[0.20 alpha 1 · ARM64 rebuild and experimental RadeonSI test](native18/rebuild/HANDOFF.md)
+
 
 **One tablet. Multiple operating systems.**
 

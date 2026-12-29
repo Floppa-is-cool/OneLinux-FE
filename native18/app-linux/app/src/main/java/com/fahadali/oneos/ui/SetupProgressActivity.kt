@@ -39,12 +39,12 @@ class SetupJob:ViewModel(){
                     return status
                 }
                 val detected=manager.inspectStage().also{it.checked()}.stdout.trim()
-                check(detected in setOf("LEGACY-11","LEGACY-12","LEGACY-13","LEGACY-15","LEGACY-16","LEGACY-17","LEGACY-171","LEGACY-180","LEGACY-190","LEGACY-192","IMAGE-16","CURRENT","EMPTY")){"Unrecognized inspection result. No changes made."}
+                check(detected in setOf("LEGACY-11","LEGACY-12","LEGACY-13","LEGACY-15","LEGACY-16","LEGACY-17","LEGACY-171","LEGACY-180","LEGACY-190","LEGACY-194","LEGACY-192","IMAGE-16","CURRENT","EMPTY")){"Unrecognized inspection result. No changes made."}
                 val action=if(uri!=null)"EMPTY" else approved
                 check(action.isEmpty() || detected==action){"The installation changed. Check again."}
                 val legacy=detected.startsWith("LEGACY-")
                 if(legacy && action.isEmpty()){
-                    val version=when(detected){"LEGACY-192"->"0.19 alpha2 or alpha3";"LEGACY-190"->"0.19 alpha1";"LEGACY-180"->"0.18";"LEGACY-171"->"0.17.1";"LEGACY-17"->"0.17.0";"LEGACY-16"->"0.16";"LEGACY-15"->"0.15";"LEGACY-13"->"0.13–0.14";"LEGACY-12"->"0.12";else->"0.09–0.11"}
+                    val version=when(detected){"LEGACY-194"->"0.19 alpha4";"LEGACY-192"->"0.19 alpha2 or alpha3";"LEGACY-190"->"0.19 alpha1";"LEGACY-180"->"0.18";"LEGACY-171"->"0.17.1";"LEGACY-17"->"0.17.0";"LEGACY-16"->"0.16";"LEGACY-15"->"0.15";"LEGACY-13"->"0.13–0.14";"LEGACY-12"->"0.12";else->"0.09–0.11"}
                     SetupState(detail="Verified One Elementary $version. A local update is available. Your Linux files are unchanged.",offer=detected)
                 }else{
                     if(legacy){
@@ -146,7 +146,7 @@ class SetupProgressActivity:EdgeToEdgeActivity(){
                         offer.isEmpty()->"Use existing temporary root to check the OneLinux-FE folder, active mounts and file hashes. This does not install, update or start Linux."
                         else->"Use temporary root to install missing files in /data/local/tmp/oneos. First setup downloads about 25 MB from GitHub. Android stays running."
                     }
-                    AlertDialog.Builder(this).setTitle(title).setMessage(message + if(offer in setOf("CURRENT","EMPTY","IMAGE-16")) " Choose the downloaded 551.2 MiB ARM64 .raw file. Setup verifies its size and SHA-256." else "")
+                    AlertDialog.Builder(this).setTitle(title).setMessage(message + if(offer in setOf("CURRENT","EMPTY","IMAGE-16")) " Choose the downloaded 0.20 ARM64 .raw file. Setup verifies its size and SHA-256." else "")
                         .setPositiveButton(when{imageUpdate->"Update desktop";update->"Update files";offer.isEmpty()->"Check";else->"Install"}){_,_->if(offer in setOf("CURRENT","EMPTY","IMAGE-16")) imagePicker.launch(arrayOf("*/*")) else job.run(this,approved=offer)}
                         .setNegativeButton(android.R.string.cancel,null).show()
                 }

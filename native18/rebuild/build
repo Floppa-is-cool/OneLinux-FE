@@ -1,0 +1,38 @@
+#!/bin/bash
+# Run from native18 with the driver checkout, populated Noble build, OneOS and Ubuntu Base.
+set -eo pipefail
+umask 022
+D=$PWD
+R=$(realpath "$1")
+B=$(realpath "$2")
+U=$(realpath "$3")
+BASE=$(realpath "$4")
+test "$(git -C "$U" rev-parse HEAD)" = b7d466449c9e3e6f40124d1541b2a5a5888d6b57
+(cd "$R/desktop"; sha256sum -c SHA256SUMS)
+mkdir -p out
+mkdir out/trial
+T="$D/out/trial"
+tar -xpJf "$R/desktop/x540-x11-trial1.tar.xz" -C "$T"
+python3 -B rebuild/check-trial.py "$T/x540"
+python3 rebuild/fetch.py out/debs base-arm64.lock inputs/desktop-apps.lock
+python3 rebuild/fetch.py out/extra rebuild/apps.lock
+(
+ cd "$B"
+ source ./env
+ cc=(aarch64-linux-gnu-gcc-14 --sysroot="$B/sys" -O2 -Wall -Werror)
+ "${cc[@]}" -I"$D/display" "$D/guest/frames.c" -o "$D/out/frames-arm64"
+ "${cc[@]}" "$D/gpu/static-grid.c" -lX11 -o "$D/out/static-grid"
+ "${cc[@]}" -DHOST_CONTROL -I"$T/x540/include" "$R/desktop/live.c" -L"$T/x540/lib" -Wl,-rpath-link,"$T/x540/lib" -lGL -lEGL -lX11 -o "$T/live-control"
+)
+raw="$D/out/OneLinux-FE-0.20-arm64.raw"
+bash rebuild/extract "$T/root" "$BASE" out/debs
+bash rebuild/finish "$T/root" out/extra "$T/x540"
+bash rebuild/image "$T/root" "$raw"
+bash rebuild/pair "$raw" "$U"
+(cd app-linux && gradle --no-daemon --max-workers=4 -Pkotlin.incremental=false :app:assembleDebug)
+apk=out/OneLinux-FE-0.20-alpha1.apk
+cp app-linux/app/build/outputs/apk/debug/app-debug.apk "$apk"
+python3 -B tests/pair18.py "$apk" "$raw" "$U"
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
+bash tests/check-app "$raw"
+sha256sum "$apk" "$raw"

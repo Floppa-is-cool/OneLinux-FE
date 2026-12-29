@@ -91,7 +91,7 @@ class EnvironmentActivity:EdgeToEdgeActivity(){
             Cards.Tile(R.drawable.ic_oneos_check_lock,"Screen lock",when(battery.secure){true->"On";false->"Off";else->"Unknown"},if(battery.secure==false)Level.OK else Level.BLOCK)))
         if(refusal!=null)PrebootCards.row(PrebootCards.section(col),"Switch unavailable",refusal)
         val system=PrebootCards.section(col,"System")
-        PrebootCards.row(system,"Pantheon",if(GpuBridge.enabled(this))"Xclipse via VirGL if verified • llvmpipe fallback • Sharing off" else "Software rendering • Android storage sharing off")
+        PrebootCards.row(system,"Pantheon",if(GpuBridge.nativeTrial(this))"RadeonSI trial • next boot only • X11 copy" else if(GpuBridge.enabled(this))"Xclipse via VirGL if verified • llvmpipe fallback • Sharing off" else "Software rendering • Android storage sharing off")
         PrebootCards.row(system,"Refresh rate","${options.refreshHz} Hz requested",true){chooseRate{refresh()}}
         PrebootCards.row(system,"Preview boot screens","No switch or root actions during the preview",true){SwitchConfirm.preview(this,art)}
         Presets.more(col,this)

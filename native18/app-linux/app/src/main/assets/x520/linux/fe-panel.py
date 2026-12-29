@@ -18,7 +18,7 @@ def label(markup):
     box.add(w)
 label('<span weight="bold" size="xx-large">Galaxy Tab S10 FE</span>')
 import os
-label('Pantheon   ·   ARM64   ·   '+('Xclipse 540 via VirGL' if os.getenv('GALLIUM_DRIVER')=='virpipe' else 'llvmpipe software rendering'))
+label('Pantheon   ·   ARM64   ·   '+('Xclipse 540 via RadeonSI • X11 copy' if os.getenv('GALLIUM_DRIVER')=='radeonsi' else 'Xclipse 540 via VirGL' if os.getenv('GALLIUM_DRIVER')=='virpipe' else 'llvmpipe software rendering'))
 if (run/'home-error').exists():
     label('Home write failed. Settings and cache are temporary.')
 power=Gtk.Label(xalign=0)

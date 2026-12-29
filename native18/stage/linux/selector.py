@@ -16,12 +16,15 @@ def choose(run,requested,probe=trial,*,native=None):
         from native_x540 import candidate, RENDERER
         try:
             env=candidate(native)
+        except (ValueError,OSError,sp.SubprocessError) as err:
+            print('Native RadeonSI unavailable:',str(err)[:180],flush=True)
+        else:
+            # Never follow a hung GPU trial with another hardware probe.
             name=probe(env)
             if name.startswith(RENDERER):
                 return env,name
             print('Rejected native renderer:',name[:180],flush=True)
-        except (ValueError,OSError,sp.SubprocessError) as err:
-            print('Native RadeonSI unavailable:',str(err)[:180],flush=True)
+            requested=False
     base=dict(LIBGL_ALWAYS_SOFTWARE='1')
     if requested and (run/'virgl').is_socket():
         try:
@@ -40,13 +43,62 @@ def activate(run):
     os.environ['G_RESOURCE_OVERLAYS']=':'.join(
         '/io/elementary/desktop/gala/shaders/'+n+'=/run/one-elementary/'+n
         for n in ('box-blur.frag','rounded-corners.frag'))
+    # Prevent a previous lab environment from leaking into fallback probes.
+    for key in ('MESA_LOADER_DRIVER_OVERRIDE','LIBGL_DRIVERS_PATH','GBM_BACKENDS_PATH',
+                'GBM_BACKEND','X540_EXPERIMENTAL','GALLIUM_DRIVER','VTEST_SOCKET_NAME',
+                'LIBGL_ALWAYS_INDIRECT','MESA_GL_VERSION_OVERRIDE','MESA_GLSL_VERSION_OVERRIDE'):
+        os.environ.pop(key,None)
     requested=os.getenv('FE_GPU')=='1'
-    print('OE_GPU VirGL endpoint available' if requested else 'OE_GPU testing software',flush=True)
+    print('OE_GPU VirGL endpoint available' if requested else ('OE_GPU RadeonSI selected' if os.getenv('FE_GPU')=='2' else 'OE_GPU testing software'),flush=True)
     kit=os.getenv('FE_NATIVE_X540')
-    env,renderer=choose(run,requested,native=Path(kit) if kit else None)
+    env,renderer=desktop_trial(run) if os.getenv('FE_GPU')=='2' else choose(run,requested,native=Path(kit) if kit else None)
     os.environ.pop('VTEST_SOCKET_NAME',None)
     os.environ.update(env)
     print('OE_GPU GLX Gala resources compiled and linked, pixels passed, selected '+renderer,flush=True)
     line='OpenGL renderer string: '+renderer
     (run/'renderer').write_text(line+'\n')
     print('X520 GLX triangle and X11 pixels verified • '+line,flush=True)
+
+def desktop_trial(run, probe=trial, prefix=Path('/opt/x540')):
+    """X11 CPU transport, direct SGPU rendering. Stop on the first failure."""
+    import hashlib
+    from native_x540 import RENDERER
+    if os.getuid()==0 or os.getenv('DISPLAY')!=':47':
+        raise PermissionError('Private non-root Xvfb required')
+    with (run/'x540.started').open('x') as out:
+        out.write('one attempt\n')
+        out.flush()
+        os.fsync(out.fileno())
+    manifest=prefix/'SHA256SUMS'
+    if hashlib.sha256(manifest.read_bytes()).hexdigest()!='d920216674c3c110ea146e06f37bb9c4d8967519bb04fe319cb700b71669b020':
+        raise RuntimeError('RadeonSI manifest mismatch')
+    sp.run(['sha256sum','-c','--quiet','SHA256SUMS'],cwd=prefix,check=True,timeout=12)
+    env=dict(LD_LIBRARY_PATH=str(prefix/'lib'),LIBGL_DRIVERS_PATH=str(prefix/'lib/dri'),
+             GBM_BACKENDS_PATH=str(prefix/'lib/gbm'),GBM_BACKEND='dri',
+             MESA_LOADER_DRIVER_OVERRIDE='radeonsi',GALLIUM_DRIVER='radeonsi',
+             LIBGL_ALWAYS_SOFTWARE='0',X540_EXPERIMENTAL='1',X540_X11_COPY='1',
+             MESA_SHADER_CACHE_DISABLE='true',mesa_glthread='false',GALLIUM_THREAD='0',
+             AMD_DEBUG='notiling',LIBGL_KOPPER_DISABLE='1')
+    def check(cmd,marker):
+        print('OE_GPU checking',cmd[0].name,*cmd[1:2],flush=True)
+        try:
+            result=sp.run(cmd,env={**os.environ,**env},stdout=sp.PIPE,stderr=sp.STDOUT,
+                          text=True,timeout=25)
+        except sp.TimeoutExpired:
+            raise RuntimeError('GPU timeout. Stop. No retry.')
+        if result.returncode or marker not in result.stdout.splitlines():
+            print(result.stdout[-1200:],flush=True)
+            raise RuntimeError('GPU check stopped at '+marker)
+        print('OE_GPU',marker,flush=True)
+    node='/dev/dri/renderD128'
+    check([prefix/'bin/device','eligible',node],'ELIGIBILITY failures=0')
+    check([prefix/'bin/device','buffers',node],'PASS GFX COPY_DATA fence and guarded readback')
+    check([prefix/'bin/render',node],'PASS draw 4096 pixels')
+    check([prefix/'bin/live'],'PASS live EGL X11 X4FB 16384 pixels')
+    try:name=probe(env)
+    except sp.CalledProcessError as e:
+        print(e.output[-1200:],flush=True)
+        raise RuntimeError('GLX swap or shader test failed. Stop.')
+    if not name.startswith(RENDERER): raise RuntimeError('Unexpected GLX renderer '+name)
+    print('OE_GPU Xclipse desktop trial. X11 CPU presentation. No DRI3.',flush=True)
+    return env,name

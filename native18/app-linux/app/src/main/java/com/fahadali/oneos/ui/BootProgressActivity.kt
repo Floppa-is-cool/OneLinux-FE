@@ -89,7 +89,10 @@ class BootProgressActivity:EdgeToEdgeActivity(){
         status.text="Requesting the switch to elementary OS…"
         val opts=options
         io.execute{
-            val result=runCatching{m.launchLinux(opts).checked()}
+            val result=runCatching{
+                if(opts.gpuMode==com.oneos.linux.model.GpuMode.RADEONSI)check(GpuBridge.consume(applicationContext)){"Could not consume trial"}
+                m.launchLinux(opts).checked()
+            }
             runOnUiThread{
                 if(!isDestroyed && !isFinishing){
                     if(result.isFailure){

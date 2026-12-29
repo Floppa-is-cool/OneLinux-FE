@@ -11,9 +11,12 @@ import java.util.concurrent.TimeUnit
 
 internal object GpuBridge {
     private const val KEY="virgl13"
+    fun nativeTrial(c:Context)=c.prefs.getString("x540Trial",null)==stamp
+    fun arm(c:Context)=c.prefs.edit().putString("x540Trial",stamp).remove(KEY).commit()
+    fun consume(c:Context)=c.prefs.edit().remove("x540Trial").commit()
     private val stamp get()="13:"+Build.FINGERPRINT
     fun enabled(c:Context)=c.prefs.getString(KEY,null)==stamp
-    fun set(c:Context,on:Boolean){c.prefs.edit().putString(KEY,if(on)stamp else "").apply()}
+    fun set(c:Context,on:Boolean){c.prefs.edit().remove("x540Trial").putString(KEY,if(on)stamp else "").apply()}
 
     // Unprivileged test. No su, chroot, network port, display takeover or guest installation.
     fun run(c:Context):String{

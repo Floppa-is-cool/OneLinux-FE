@@ -1,0 +1,10 @@
+#!/bin/bash
+set -eo pipefail
+umask 022
+r=$(realpath "$1")
+test "$r" != /
+test ! -e "$2"
+test -x "$r/opt/x540/bin/live"
+tar --sort=name --mtime=@1740000000 --owner=0 --group=0 --numeric-owner --mode='a-s' --format=gnu --exclude='./.unmerged-*' -cf - -C "$r" . | python3 guest/image-owners.py | mkfs.erofs --quiet --tar=f -zlz4hc,9 -T 1740000000 -U af87d310-5d1e-4616-b490-ffdc653c9790 "$2"
+fsck.erofs --extract "$2"
+sha256sum "$2"

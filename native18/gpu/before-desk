@@ -15,3 +15,18 @@ if [ "$ONEOS_GPU" = virgl ]; then
     fi
     [ "$FE_GPU" = 1 ] || say "GPU endpoint unavailable, testing llvmpipe"
 fi
+# The private guest already has /run and /dev. Supply no host session bus.
+dbid=$(cat /proc/sys/kernel/random/uuid | tr -d '-')
+[ "$(printf %s "$dbid" | wc -c)" -eq 32 ] || exit 3
+printf '%s\n' "$dbid" > "$R/run/oe-machine-id"
+chmod 444 "$R/run/oe-machine-id"
+[ -f "$R/etc/machine-id" ] && [ ! -L "$R/etc/machine-id" ] || exit 3
+"$BB" mount --bind "$R/run/oe-machine-id" "$R/etc/machine-id"
+if [ "$ONEOS_GPU" = radeonsi ]; then
+    [ -c /dev/dri/renderD128 ] && grep -qx DRIVER=sgpu /sys/class/drm/renderD128/device/uevent || exit 3
+    mkdir "$R/dev/dri"
+    : > "$R/dev/dri/renderD128"
+    "$BB" mount --bind /dev/dri/renderD128 "$R/dev/dri/renderD128"
+    [ -c "$R/dev/dri/renderD128" ] || exit 3
+    FE_GPU=2
+fi

@@ -1,0 +1,2 @@
+[io.elementary.dock]
+launchers=['io.elementary.files.desktop','io.elementary.terminal.desktop','io.elementary.code.desktop','org.gnome.Epiphany.desktop','io.elementary.music.desktop','io.elementary.videos.desktop','io.elementary.maps.desktop','io.elementary.settings.desktop']

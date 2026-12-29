@@ -15,7 +15,7 @@ import java.util.concurrent.Executors
 
 internal val io=Executors.newSingleThreadExecutor()
 internal val Context.prefs get()=getSharedPreferences("entry",0)
-internal val Context.options get()=LinuxOptions(refreshHz=prefs.getInt("hz",90),gpuMode=if(GpuBridge.enabled(this))com.oneos.linux.model.GpuMode.VIRGL else com.oneos.linux.model.GpuMode.SW)
+internal val Context.options get()=LinuxOptions(refreshHz=prefs.getInt("hz",90),gpuMode=if(GpuBridge.nativeTrial(this))com.oneos.linux.model.GpuMode.RADEONSI else if(GpuBridge.enabled(this))com.oneos.linux.model.GpuMode.VIRGL else com.oneos.linux.model.GpuMode.SW)
 internal fun ShellResult.checked() {
     check(ok){stderr.ifBlank{stdout.ifBlank{"Root request failed ($exitCode)"}}.takeLast(900)}
 }

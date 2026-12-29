@@ -1,0 +1,22 @@
+#!/bin/bash
+set -eo pipefail
+umask 022
+r=$(realpath "$1")
+test "$r" != /
+test -e "$r/usr/bin/gala"
+mkdir -p "$r"/{opt/fe/bin,usr/local/lib,run/user,home/pantheon,sys/bus/pci/devices}
+install -m644 rebuild/{accounts.py,registration.py,bus.conf} "$r/usr/local/lib/"
+install -m755 "$2" "$r/opt/fe/bin/Xvfb"
+install -m755 out/frames-arm64 "$r/opt/fe/"
+install -m644 guest/input.py "$r/opt/fe/"
+grep -q '^pantheon:' "$r/etc/passwd" || echo 'pantheon:x:12000:12000:OneLinux FE:/home/pantheon:/bin/bash' >> "$r/etc/passwd"
+grep -q '^pantheon:' "$r/etc/group" || echo 'pantheon:x:12000:' >> "$r/etc/group"
+sed -i 's|^args=io.elementary.wingpanel$|args=env;DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/user/12000/system-bus;io.elementary.wingpanel|' "$r/etc/xdg/io.elementary.desktop.wm.shell"
+for folder in Desktop Documents Downloads Music Pictures Public Templates Videos .config .cache .local/share/zeitgeist; do
+ install -d -m700 "$r/home/pantheon/$folder"
+done
+cp guest/user-dirs.dirs "$r/home/pantheon/.config/"
+install -m644 guest/shortcut/*.desktop "$r/usr/share/applications/"
+install -m755 guest/install-flatpak-apps "$r/usr/local/bin/install-elementary-apps"
+glib-compile-schemas --strict "$r/usr/share/glib-2.0/schemas"
+for theme in elementary hicolor Adwaita; do gtk-update-icon-cache -fq "$r/usr/share/icons/$theme"; done
