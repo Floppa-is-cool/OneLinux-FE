@@ -15,7 +15,7 @@ import java.util.concurrent.Executors
 
 internal val io=Executors.newSingleThreadExecutor()
 internal val Context.prefs get()=getSharedPreferences("entry",0)
-internal val Context.options get()=LinuxOptions(refreshHz=prefs.getInt("hz",90),gpuMode=if(GpuBridge.nativeTrial(this))com.oneos.linux.model.GpuMode.RADEONSI else if(GpuBridge.enabled(this))com.oneos.linux.model.GpuMode.VIRGL else com.oneos.linux.model.GpuMode.SW)
+internal val Context.options get()=LinuxOptions(refreshHz=prefs.getInt("hz",90),gpuMode=if(GpuBridge.radvTrial(this))com.oneos.linux.model.GpuMode.ZINK else if(GpuBridge.nativeTrial(this))com.oneos.linux.model.GpuMode.RADEONSI else if(GpuBridge.enabled(this))com.oneos.linux.model.GpuMode.VIRGL else com.oneos.linux.model.GpuMode.SW)
 internal fun ShellResult.checked() {
     check(ok){stderr.ifBlank{stdout.ifBlank{"Root request failed ($exitCode)"}}.takeLast(900)}
 }
@@ -95,7 +95,7 @@ class SystemsFragment:Fragment(){
                 v.findViewById<View>(R.id.systems_more).setOnClickListener{anchor->
                     PopupMenu(a,anchor).apply{
                         menu.add("Details").setOnMenuItemClickListener{
-                            a.notice(name,if(host)"Android 17 • SM-X520" else "Pantheon • ARM64 • 2304 × 1440\nSoftware by default. RadeonSI available for one start.\nThe original switcher stops Android apps and temporarily weakens SELinux protection.")
+                            a.notice(name,if(host)"Android 17 • SM-X520" else "Pantheon • ARM64 • 2304 × 1440\nSoftware by default. RADV + Zink and RadeonSI available for one start.\nThe original switcher stops Android apps and temporarily weakens SELinux protection.")
                             true
                         }
                         if(!host)menu.add("Desktop pictures").setOnMenuItemClickListener{a.gallery();true}

@@ -90,7 +90,7 @@ class BootProgressActivity:EdgeToEdgeActivity(){
         val opts=options
         io.execute{
             val result=runCatching{
-                if(opts.gpuMode==com.oneos.linux.model.GpuMode.RADEONSI)check(GpuBridge.consume(applicationContext)){"Could not consume trial"}
+                if(opts.gpuMode==com.oneos.linux.model.GpuMode.RADEONSI || opts.gpuMode==com.oneos.linux.model.GpuMode.ZINK)check(GpuBridge.consume(applicationContext)){"Could not consume trial"}
                 m.launchLinux(opts).checked()
             }
             runOnUiThread{

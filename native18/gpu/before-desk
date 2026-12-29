@@ -27,7 +27,7 @@ printf '%s\n' "$dbid" > "$R/run/oe-machine-id"
 chmod 444 "$R/run/oe-machine-id"
 [ -f "$R/etc/machine-id" ] && [ ! -L "$R/etc/machine-id" ] || exit 3
 "$BB" mount --bind "$R/run/oe-machine-id" "$R/etc/machine-id"
-if [ "$ONEOS_GPU" = radeonsi ]; then
+if [ "$ONEOS_GPU" = radeonsi ] || [ "$ONEOS_GPU" = zink ]; then
     node_step "checking SGPU host identity 226:128"
     [ -c /dev/dri/renderD128 ] && grep -qx DRIVER=sgpu /sys/class/drm/renderD128/device/uevent || exit 3
     # libdrm identifies render fds through sysfs before amdgpu initialization.
@@ -47,4 +47,13 @@ if [ "$ONEOS_GPU" = radeonsi ]; then
     [ -c "$R/dev/dri/renderD128" ] || exit 3
     node_step "SGPU metadata and device mounted"
     FE_GPU=2
+fi
+if [ "$ONEOS_GPU" = zink ]; then
+    node_step "staging private RADV ICD for Zink"
+    mkdir "$R/tmp/radv"
+    chmod 755 "$R/tmp/radv"
+    "$BB" tar -xzf "$LSTAGE/radv.payload" -C "$R/tmp/radv" || exit 3
+    chmod 644 "$R/tmp/radv/"*
+    chmod 755 "$R/tmp/radv/"stage* "$R/tmp/radv/live"
+    FE_GPU=3
 fi

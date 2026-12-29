@@ -45,10 +45,10 @@ enum class GpuMode(val envValue: String, val label: String, @StringRes val label
     AUTO("auto", "Automatic (device profile default)", R.string.gpu_auto),
     TURNIP("turnip", "Turnip KGSL (Qualcomm Adreno)", R.string.gpu_turnip),
     HYBRIS("hybris", "libhybris (Mali / Adreno)", R.string.gpu_hybris),
-    ZINK("zink", "Venus / Zink", R.string.gpu_zink),
+    ZINK("zink", "RADV + Zink", R.string.gpu_zink),
     RADEONSI("radeonsi","RadeonSI experimental",R.string.gpu_auto),
     VIRGL("virgl","Xclipse 540 via VirGL",R.string.gpu_auto),
-    SW("sw", "Software (llvmpipe — diagnostics only)", R.string.gpu_sw);
+    SW("sw", "Software (llvmpipe)", R.string.gpu_sw);
 
     companion object {
         fun fromEnv(value: String?): GpuMode =

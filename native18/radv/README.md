@@ -1,10 +1,18 @@
-# OneLinux-FE 0.20 RADV 1 • SM-X520 Wi-Fi
+# OneLinux-FE 0.20 RADV 1.1 • experimental desktop
 
-This debug-signed test controller has a separate ID `com.oneos.linux.x520.nativeport.radv1` (28). It shares the Alpha 3 stage and image. Use only one controller at a time. RADV + Zink is selectable **for diagnostics only**. Existing desktop choices, temporary root, installation, home and return behavior are unchanged. No RADV Gala launch is enabled. The normal OneOS desktop switch requests permissive SELinux. **Do not switch desktops for this test.**
+For SM-X520 Wi-Fi on Android 17 X520XXUBDZJA. This is a full controller with a one-start RADV + Zink desktop option. It uses native ARM64 elementary OS on the Android kernel. Physical desktop startup, safe return and performance are unverified.
 
-## First tablet run
+**Risk of a tablet freeze.** The glibc v1.9.5 driver is stock. The separate source patch for [issue 51](https://github.com/JimVulkan/radv-xclipse/issues/51) is not in this binary. Save work first. Do not retry a failed or hung trial. OneOS requests system-wide permissive SELinux during takeover and attempts to restore enforcement on return. Skip switching if enforcement must stay on.
 
-Back up work. Do not run after an unresolved GPU hang. Verify both file hashes. Install as primary user. Use Settings → Check setup to verify the existing 0.20 installation. Supply the separate raw image only if setup needs it. Stop on an unknown or busy stage. Never remove the existing home. Initial setup uses the pinned OneOS download.
+1. Check SHA256SUMS. Install the debug APK as the primary user. It updates RADV 1 and has a separate ID from Alpha 3. They share the installation. Use only this controller after updating the stage.
+2. Open Settings → Check setup → Update files if offered. Keep the existing matching 0.20 image. For a fresh install use the [unchanged ARM64 runtime](https://github.com/Floppa-is-cool/OneLinux-FE/releases/download/v0.20.0-alpha3/OneLinux-FE-0.20-arm64.raw). Stop if setup reports an unknown or busy installation.
+3. Verify a software desktop round trip first. Settings → This tablet still offers enforcing checks without takeover.
+4. Open **Settings → Select GPU renderer → RADV + Zink → Enable once**. Start elementary OS normally. The selection expires at dispatch. The guest verifies SGPU, fences, compute, Vulkan and Zink pixels, 120 live EGL/X11/X4FB frames and GLX before launching Gala. Startup can take a minute. A failed gate stops the session. Software, VirGL and experimental RadeonSI remain available.
+5. Return through Applications → Switch to One UI. Verify Android and SELinux recovery. Existing recovery shortcuts are both volume buttons for three seconds or, if frozen, Side and Volume Down for over seven seconds to force a restart. Unsaved work may be lost.
+
+Keep the first OE_GPU error from Last session → OneLinux-FE logs → Session summary private. Hardware acceleration, frame pacing, black-screen fixes, touch, rotation, audio, Wi-Fi, Bluetooth and thermals require tablet evidence. No FPS claim is made.
+
+## Optional enforcing diagnostics
 
 Stay on Android with SELinux enforcing. Open Settings → This tablet → Test RADV + Zink → Device only → Run once. Allow temporary root. Keep the report open until the result appears. Share just the RADV section privately, including the first error and exit status. A successful first test must show SGPU node type 2, eligibility failures=0, hardware identity and PASS device. The device test requests no explicit queue submissions.
 
@@ -12,7 +20,7 @@ The other limits include all preceding checks. Proceed in order only after a cle
 
 ## Rebuild on x86-64 Linux
 
-Use the complete native18-oneos-alpha3 history based at 48acb56a81c5e3fce4a6ea1280b2d1c1834689e8 with the supplied changes. The source bundle contains this history. Install JDK 21, Gradle 9.9.4, Android SDK 35, build-tools 36.0.0, erofs-utils 1.8.6, Python 3.11+ with pip, curl, unzip, dpkg-deb, Git and Bash. Export JAVA_HOME and ANDROID_HOME and add Gradle and Java to PATH. From the project root run the following in a fresh checkout. The raw input is the unchanged [published image](https://github.com/Floppa-is-cool/OneLinux-FE/releases/download/v0.20.0-alpha3/OneLinux-FE-0.20-arm64.raw).
+Use the complete native18-oneos-alpha3 history based at 48acb56a81c5e3fce4a6ea1280b2d1c1834689e8 with the supplied changes. Clone the native18-radv1 branch with full history. Install JDK 21, Gradle 9.9.4, Android SDK 35, build-tools 36.0.0, erofs-utils 1.8.6, Python 3.11+ with pip, curl, unzip, dpkg-deb, Git and Bash. Export JAVA_HOME and ANDROID_HOME and add Gradle and Java to PATH. From the project root run the following in a fresh checkout. The raw input is the unchanged [published image](https://github.com/Floppa-is-cool/OneLinux-FE/releases/download/v0.20.0-alpha3/OneLinux-FE-0.20-arm64.raw).
 
 ```sh
 git clone https://github.com/crisazas/OneOS.git ../upstream
@@ -22,11 +30,14 @@ image=/absolute/path/to/OneLinux-FE-0.20-arm64.raw
 bash radv/prepare "$image"
 source out/radv-input/env
 (cd radv && bash build)
+python3 -B gpu/stage.py
+bash make-stage ../../upstream
+python3 generate.py ../../upstream "$image"
 (cd app-linux && gradle --no-daemon --max-workers=4 -Pkotlin.incremental=false :app:assembleDebug)
 bash radv/verify "$image" ../../upstream
 ```
 
-The build uses the checked-in 0.20 stage, matching the original signed Alpha 3 assets. The release image is reused. The full image rebuild remains documented in rebuild/HANDOFF.md and needs the RADV preparation environment as well. Generated assets are excluded from Git. Always run the RADV build before Gradle. APK output is app-linux/app/build/outputs/apk/debug/app-debug.apk. Local debug keys and hashes can differ. The image must match exactly.
+The stage extends Alpha 3 with a verified driver payload and desktop selection. The release image is reused. The full image rebuild remains documented in rebuild/HANDOFF.md and needs the RADV preparation environment as well. Generated assets are excluded from Git. Always run the RADV build before Gradle. APK output is app-linux/app/build/outputs/apk/debug/app-debug.apk. Local debug keys and hashes can differ. The image must match exactly.
 
 ## Provenance and synchronization
 
@@ -38,5 +49,3 @@ The build uses the checked-in 0.20 stage, matching the original signed Alpha 3 a
 ## Host controls
 
 On a build host without renderD128, add qemu-aarch64 (tested Debian qemu-user 10.0.13) to PATH. From native18 with the prepared environment, run `(cd radv && bash controls)`. This checks the ARM64 dynamic loader, rejects the image's CPU Vulkan implementation with both production probes, and compiles separate, temporary software-only test copies for validating the expected data. The test copies are never packaged. QEMU is only used for build-host checks. The tablet runs ARM64 natively.
-
-With the supplied Git bundle use `git clone OneLinux-FE-radv1.bundle OneLinux-FE` and enter OneLinux-FE before following the rebuild steps. Local dependencies and signing keys are excluded.

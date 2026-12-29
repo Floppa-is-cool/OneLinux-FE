@@ -7,17 +7,17 @@ assets=Path('app-linux/app/src/main/assets')
 helper=(assets/'root/oneos_linux_root.sh').read_text()
 def hashes(path):return dict((name,h) for h,name in (r.split() for r in path.read_text().splitlines()))
 new=hashes(assets/'stage.sha256')
-assert len(new)==48
-for v in ('201','202'):
+assert len(new)==49
+for v in ('201','202','203'):
     path=Path(f'compat/v{v}.sha256')
     assert hashlib.sha256(path.read_bytes()).hexdigest()+') series='+v+' ;;' in helper
     old=hashes(path)
-    assert old.keys()==new.keys()
+    assert new.keys()-old.keys()=={'linux/radv.payload'}
     for name in old:
         row,=[r.split() for r in helper.splitlines() if r.startswith(name+' ')]
-        assert row[-1]==new[name] and row[-3 if v=='201' else -2]==old[name]
+        assert row[-1]==new[name] and row[int(v)-205]==old[name]
     changed={k for k in old if old[k]!=new[k]}
-    assert changed=={'guest_start.sh','linux/fe-panel.py','linux/selector.py','linux/fe-desktop.py'}|({'linux/fe-session.py'} if v=='201' else set())
+    assert changed=={'guest_start.sh','linux/fe-panel.py','linux/selector.py','linux/fe-pantheon.sh'}|({'linux/fe-desktop.py'} if v!='203' else set())|({'linux/fe-session.py'} if v=='201' else set())
     print('PASS stage transition',v,sorted(changed))
 assert helper.count("exec /system/bin/sh '$STAGE/oneos_switch.sh'")==2
 assert 'nativeport.radv1/com.fahadali.oneos.ui.GapSplashActivity' in helper

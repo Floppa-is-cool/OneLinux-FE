@@ -38,6 +38,7 @@ validate_layout(){
         @OLD194@) series=194 ;;
         @OLD201@) series=201 ;;
         @OLD202@) series=202 ;;
+        @OLD203@) series=203 ;;
         "$INDEX") series=current ;;
         *) die "Unrecognized installation (manifest $(echo "$old" | cut -c1-12)). Preserved." ;;
     esac
@@ -60,8 +61,8 @@ validate_layout(){
 }
 # generate.py emits one column per pinned historical manifest followed by the target.
 entries(){
-    while read -r item h11 h12 h13 h15 h16 h17 h171 h180 h190 h192 h194 h201 h202 target; do
-        case "$series" in 11) original=$h11;; 12) original=$h12;; 13) original=$h13;; 15) original=$h15;; 16) original=$h16;; 17) original=$h17;; 171) original=$h171;; 180) original=$h180;; 190) original=$h190;; 192) original=$h192;; 194) original=$h194;; 201) original=$h201;; 202) original=$h202;; current) original=$target;; esac
+    while read -r item h11 h12 h13 h15 h16 h17 h171 h180 h190 h192 h194 h201 h202 h203 target; do
+        case "$series" in 11) original=$h11;; 12) original=$h12;; 13) original=$h13;; 15) original=$h15;; 16) original=$h16;; 17) original=$h17;; 171) original=$h171;; 180) original=$h180;; 190) original=$h190;; 192) original=$h192;; 194) original=$h194;; 201) original=$h201;; 202) original=$h202;; 203) original=$h203;; current) original=$target;; esac
         path=$STAGE/$item
         "$1"
     done <<'TABLE'

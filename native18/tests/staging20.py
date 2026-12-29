@@ -88,7 +88,7 @@ esac
  run('inspect-stage',ok=False)
  stage.unlink()
  print('PASS absent, unknown, missing manifest and symlink cases')
- for series,revision in [('201','73e60141a87808adf4effeebc1beaa46564760d6'),('202','ca6e92b67472025da4f0a45a3dc1280a33206b0b')]:
+ for series,revision in [('201','73e60141a87808adf4effeebc1beaa46564760d6'),('202','ca6e92b67472025da4f0a45a3dc1280a33206b0b'),('203','48acb56a81c5e3fce4a6ea1280b2d1c1834689e8')]:
   old_files=w/('files-'+series)
   old_files.mkdir()
   import io,tarfile
@@ -109,7 +109,7 @@ esac
    if name.endswith(('.sh','oe-start')):dest.chmod(0o755)
   (stage/'persist.img').write_bytes(b'owner-home')
   (stage/'linux/user.env').write_text('ONEOS_GPU=sw\n')
-  if series in ('201','202'):
+  if series in ('201','202','203'):
    (stage/'system.raw').hardlink_to(img)
    (stage/'rootfs.distro').write_text('elementary\n')
   def state():
@@ -179,6 +179,7 @@ esac
  run('install-stage',src,ok=False)
  assert 'scripts_ok=1' in run('status')
  print('PASS wrong model rejected, clean stage accepted, duplicate refused')
+ run('write-user-env',body='ONEOS_GPU=zink\n')
  run('write-user-env',body='ONEOS_GPU=radeonsi\n')
  run('write-user-env',body='ONEOS_SHARE=rw\n',ok=False)
  run('write-user-env',body='ONEOS_GPU=turnip\n',ok=False)

@@ -15,12 +15,12 @@ class LauncherActivity:EdgeToEdgeActivity(){
     private lateinit var web:WebView
     private val busy=AtomicBoolean(false)
     private val base="https://appassets.androidplatform.net/"
-    private val allowed=setOf("pictures","elementary","hardware","radeon","setup","logs","rate","cleanup","return")
+    private val allowed=setOf("pictures","elementary","hardware","gpu","setup","logs","rate","cleanup","return")
     private inner class Bridge{
         @JavascriptInterface fun tablet():String = org.json.JSONObject()
             .put("model",android.os.Build.MODEL)
             .put("build",android.os.Build.DISPLAY.substringAfterLast('.'))
-            .put("radeon",GpuBridge.nativeTrial(this@LauncherActivity)).put("hz",options.refreshHz).toString()
+            .put("renderer",rendererIndex()).put("hz",options.refreshHz).toString()
         @JavascriptInterface fun open(action:String):Boolean{
             if(action !in allowed || !busy.compareAndSet(false,true))return false
             runOnUiThread{
@@ -30,7 +30,7 @@ class LauncherActivity:EdgeToEdgeActivity(){
                             "pictures"->gallery()
                             "hardware"->startActivity(Intent(this@LauncherActivity,HardwareActivity::class.java))
                             "cleanup"->cleanup()
-                            "radeon"->rendererSetting()
+                            "gpu"->rendererSetting()
                             "rate"->chooseRate{syncRate()}
                             "logs"->reports()
                             "return"->notice("Return to One UI","Before switching, use Back. During the guest session, open Applications → Switch to One UI, then confirm. You can also hold both volume buttons for 3 seconds. If the tablet stays frozen, hold Side and Volume Down for more than 7 seconds. Unsaved work can be lost.")
@@ -49,11 +49,44 @@ class LauncherActivity:EdgeToEdgeActivity(){
             return true
         }
     }
+    private fun rendererIndex()=when {
+        GpuBridge.radvTrial(this) -> 3
+        GpuBridge.nativeTrial(this) -> 2
+        GpuBridge.enabled(this) -> 1
+        else -> 0
+    }
     private fun syncRenderer(){
-        web.evaluateJavascript("window.feRenderer && window.feRenderer("+GpuBridge.nativeTrial(this)+")",null)
+        web.evaluateJavascript("window.feRenderer && window.feRenderer("+rendererIndex()+")",null)
     }
     private fun rendererSetting(){
         DeviceGate.reason(this)?.let{notice("Unsupported tablet",it);return}
+        val choices=arrayOf("llvmpipe · Software", "VirGL · Test and enable",
+            "RadeonSI · One desktop start", "RADV + Zink · One desktop start")
+        AlertDialog.Builder(this).setTitle("Select GPU renderer")
+            .setSingleChoiceItems(choices,rendererIndex()){dialog,index->
+                dialog.dismiss()
+                when(index){
+                    0 -> { GpuBridge.set(this,false); syncRenderer() }
+                    1 -> startActivity(Intent(this,HardwareActivity::class.java)
+                        .putExtra("gpuTest","virgl"))
+                    2 -> radeonSetting()
+                    3 -> radvSetting()
+                }
+            }.setNegativeButton("Cancel",null).show()
+    }
+    private fun radvSetting(){
+        val armed=GpuBridge.radvTrial(this)
+        AlertDialog.Builder(this).setTitle(if(armed)"Disable RADV + Zink?" else "Start Pantheon with RADV + Zink?")
+            .setMessage(if(armed)"Use software for the next desktop start." else
+                "Experimental Xclipse 540 desktop. Save your work first. Stock RADV 1.9.5 has a reported freeze on this tablet. OneOS temporarily requests permissive SELinux. Startup checks can take a minute. A failed check ends the session. Do not retry a hang.")
+            .setNegativeButton("Cancel",null)
+            .setPositiveButton(if(armed)"Disable" else "Enable once"){_,_->
+                val ok=if(armed)GpuBridge.consume(this) else GpuBridge.armRadv(this)
+                if(!ok)notice("Settings","Could not save your selection.")
+                syncRenderer()
+            }.show()
+    }
+    private fun radeonSetting(){
         val armed=GpuBridge.nativeTrial(this)
         AlertDialog.Builder(this).setTitle(if(armed)"Disable RadeonSI?" else "Enable RadeonSI?")
             .setMessage(if(armed)"Use software for the next desktop start." else

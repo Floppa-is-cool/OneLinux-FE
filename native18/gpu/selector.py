@@ -48,10 +48,14 @@ def activate(run):
                 'GBM_BACKEND','X540_EXPERIMENTAL','GALLIUM_DRIVER','VTEST_SOCKET_NAME',
                 'LIBGL_ALWAYS_INDIRECT','MESA_GL_VERSION_OVERRIDE','MESA_GLSL_VERSION_OVERRIDE'):
         os.environ.pop(key,None)
-    requested=os.getenv('FE_GPU')=='1'
-    print('OE_GPU VirGL endpoint available' if requested else ('OE_GPU RadeonSI selected' if os.getenv('FE_GPU')=='2' else 'OE_GPU testing software'),flush=True)
-    kit=os.getenv('FE_NATIVE_X540')
-    env,renderer=desktop_trial(run) if os.getenv('FE_GPU')=='2' else choose(run,requested,native=Path(kit) if kit else None)
+    if os.getenv('FE_GPU')=='3':
+        print('OE_GPU RADV + Zink selected',flush=True)
+        env,renderer=zink_trial(run)
+    else:
+        requested=os.getenv('FE_GPU')=='1'
+        print('OE_GPU VirGL endpoint available' if requested else ('OE_GPU RadeonSI selected' if os.getenv('FE_GPU')=='2' else 'OE_GPU testing software'),flush=True)
+        kit=os.getenv('FE_NATIVE_X540')
+        env,renderer=desktop_trial(run) if os.getenv('FE_GPU')=='2' else choose(run,requested,native=Path(kit) if kit else None)
     os.environ.pop('VTEST_SOCKET_NAME',None)
     os.environ.update(env)
     print('OE_GPU GLX Gala resources compiled and linked, pixels passed, selected '+renderer,flush=True)
@@ -143,4 +147,51 @@ def desktop_trial(run, probe=trial, prefix=Path('/opt/x540')):
         raise RuntimeError('GLX swap or shader test failed. Stop.')
     if not name.startswith(RENDERER): raise RuntimeError('Unexpected GLX renderer '+name)
     print('OE_GPU Xclipse desktop trial. X11 CPU presentation. No DRI3.',flush=True)
+    return env,name
+
+def zink_trial(run, probe=trial):
+    """Gate Gala on this session's own SGPU, Vulkan, EGL, X4FB and GLX results."""
+    if os.getuid()!=12000 or os.getenv('DISPLAY')!=':47':
+        raise PermissionError('Private Xvfb desktop user required')
+    (run/'radv.started').touch(exist_ok=False)
+    kit=Path('/tmp/radv')
+    prefix=Path('/opt/x540')
+    node='/dev/dri/renderD128'
+    check_render_node(prefix,node)
+    for key in ('LIBGL_ALWAYS_SOFTWARE','GALLIUM_DRIVER','VK_ICD_FILENAMES',
+                'VK_INSTANCE_LAYERS','VK_ADD_DRIVER_FILES','MESA_VK_WSI_DEBUG'):
+        os.environ.pop(key,None)
+    env=dict(VK_DRIVER_FILES=str(kit/'radeon_xclipse_icd.aarch64.json'),
+             MESA_LOADER_DRIVER_OVERRIDE='zink',GALLIUM_DRIVER='zink',
+             LIBGL_KOPPER_DISABLE='true',MESA_SHADER_CACHE_DISABLE='true')
+    def gate(cmd,marker,seconds=25,**extra):
+        if (run/'stop').exists():raise RuntimeError('Stopped before GPU operation')
+        print('OE_GPU checking',marker,flush=True)
+        try:
+            result=sp.run(cmd,env={**os.environ,**env,**extra},stdout=sp.PIPE,
+                          stderr=sp.STDOUT,text=True,errors='replace',timeout=seconds)
+        except sp.TimeoutExpired as e:
+            evidence('RADV',e.output)
+            raise RuntimeError('RADV timeout. Do not retry.')
+        if result.returncode or marker not in result.stdout.splitlines():
+            evidence('RADV',result.stdout)
+            raise RuntimeError(f'RADV gate failed {cmd[0]} exit={result.returncode}')
+        print('OE_GPU',marker,flush=True)
+    gate([prefix/'bin/device','eligible',node],'ELIGIBILITY failures=0',
+         LD_LIBRARY_PATH=str(prefix/'lib'))
+    for binary,step in [('stage2_compute','device'),('stage2_compute','empty'),
+                        ('stage2_compute','compute'),('stage3_graphics','gfxempty'),
+                        ('stage3_graphics','triangle'),('stage4_zink','zink')]:
+        gate([kit/binary,step],'PASS '+step)
+    gate([kit/'live'],'PASS live EGL X11 X4FB 491520 pixels',65)
+    if (run/'stop').exists():raise RuntimeError('Stopped before GLX')
+    try:name=probe(env)
+    except (sp.CalledProcessError,sp.TimeoutExpired) as e:
+        evidence('GLX',e.output)
+        raise
+    label=name.lower()
+    if not ('zink' in label and 'radv' in label and
+            ('titan' in label or ('xclipse' in label and '540' in label))) or any(
+            x in label for x in ('llvmpipe','lavapipe','softpipe','software','swiftshader')):
+        raise RuntimeError('Unexpected Zink renderer '+name)
     return env,name

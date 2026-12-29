@@ -48,7 +48,7 @@ class HardwareActivity:EdgeToEdgeActivity(),SensorEventListener{
                     }.show()
             }.show()
     }
-    private val testState get()=if(GpuBridge.nativeTrial(this))"RadeonSI • next start only" else if(GpuBridge.enabled(this))"Try VirGL with verified fallback" else "Software only"
+    private val testState get()=if(GpuBridge.radvTrial(this))"RADV + Zink • next start only" else if(GpuBridge.nativeTrial(this))"RadeonSI • next start only" else if(GpuBridge.enabled(this))"Try VirGL with verified fallback" else "Software only"
     private fun bridgeTest(){
         if(testing)return
         testing=true
@@ -144,6 +144,9 @@ class HardwareActivity:EdgeToEdgeActivity(),SensorEventListener{
         report=TextView(this).apply{textSize=16f;setTextIsSelectable(true)}
         body.addView(report)
         setContentView(scroll);applyEdgeToEdgeInsets(scroll)
+        if(state==null) when(intent.getStringExtra("gpuTest")){
+            "virgl" -> bridgeTest()
+        }
         state?.getIntArray("rotations")?.let{rotations.addAll(it.toList())}
         state?.getBundle("lines")?.let{b->for(k in b.keySet())lines[k]=b.getString(k,"")}
     }

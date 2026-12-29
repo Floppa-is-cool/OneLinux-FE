@@ -91,7 +91,7 @@ class EnvironmentActivity:EdgeToEdgeActivity(){
             Cards.Tile(R.drawable.ic_oneos_check_lock,"Screen lock",when(battery.secure){true->"On";false->"Off";else->"Unknown"},if(battery.secure==false)Level.OK else Level.BLOCK)))
         if(refusal!=null)PrebootCards.row(PrebootCards.section(col),"Switch unavailable",refusal)
         val system=PrebootCards.section(col,"System")
-        PrebootCards.row(system,"Pantheon",if(GpuBridge.nativeTrial(this))"RadeonSI trial • next boot only • X11 copy" else if(GpuBridge.enabled(this))"Xclipse via VirGL if verified • llvmpipe fallback • Sharing off" else "Software rendering • Android storage sharing off")
+        PrebootCards.row(system,"Pantheon",if(GpuBridge.radvTrial(this))"RADV + Zink • next start only" else if(GpuBridge.nativeTrial(this))"RadeonSI trial • next boot only • X11 copy" else if(GpuBridge.enabled(this))"Xclipse via VirGL if verified • llvmpipe fallback • Sharing off" else "Software rendering • Android storage sharing off")
         PrebootCards.row(system,"Refresh rate","${options.refreshHz} Hz requested",true){chooseRate{refresh()}}
         PrebootCards.row(system,"Preview boot screens","No switch or root actions during the preview",true){SwitchConfirm.preview(this,art)}
         Presets.more(col,this)
@@ -147,7 +147,7 @@ class SettingsFragment:Fragment(){
             DeviceGate.reason(a)?.let{a.notice("Device",it)}?:startActivity(Intent(a,SetupProgressActivity::class.java))
         }
         Presets.more(c,a)
-        PrebootCards.row(PrebootCards.section(c),"About","OneLinux-FE 0.20 α3 • Mayo • Independent engineering build",true){
+        PrebootCards.row(PrebootCards.section(c),"About","OneLinux-FE 0.20 RADV 1.1 • Mayo • Independent engineering build",true){
             a.notice("OneLinux-FE • elementary OS","SM-X520 compatibility fork of crisazas/OneOS, based on OneLineage by WeWaffles. Experimental. Host tests only. OneOS Authors, Apache 2.0. The elementary icon and license are in assets/credits.")
         }
         return scroll
