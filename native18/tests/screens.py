@@ -40,7 +40,7 @@ z=zipfile.ZipFile('app-linux/app/build/outputs/apk/debug/app-debug.apk')
 helper=z.read('assets/root/oneos_linux_root.sh').decode()
 component=re.search(r'ONEOS_SPLASH_COMPONENT=([^ ]+)',helper)[1]
 package,name=component.split('/')
-assert package=='com.oneos.linux.x520.nativeport.alpha3' and name=='com.fahadali.oneos.ui.GapSplashActivity'
+assert package=='com.oneos.linux.x520.nativeport.radv1' and name=='com.fahadali.oneos.ui.GapSplashActivity'
 assert activities[name].get(android+'exported')=='false'
 assert helper.index('echo "OK:preflight"; exit 0') < helper.index('nsenter -t 1 -m')
 assert 'ONEOS_RETURN_MODE=inplace' in helper

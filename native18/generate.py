@@ -59,7 +59,7 @@ orig=orig.replace('    launch)', '    preflight|launch)')
 orig=orig.replace('        mkdir -p "$STAGE/data"',"""        [ -x /data/adb/ksu/bin/resetprop ] || [ -x /data/adb/ap/bin/resetprop ] || [ -x /debug_ramdisk/resetprop ] || [ -x /sbin/resetprop ] || command -v resetprop >/dev/null || die "Root manager resetprop missing"
         if [ "$cmd" = preflight ]; then echo "OK:preflight"; exit 0; fi
         mkdir -p "$STAGE/data" """)
-orig=orig.replace("ONEOS_RETURN_MODE=inplace exec", "ONEOS_SPLASH_COMPONENT=com.oneos.linux.x520.nativeport.alpha3/com.fahadali.oneos.ui.GapSplashActivity ONEOS_RETURN_MODE=inplace exec")
+orig=orig.replace("ONEOS_RETURN_MODE=inplace exec", "ONEOS_SPLASH_COMPONENT=com.oneos.linux.x520.nativeport.radv1/com.fahadali.oneos.ui.GapSplashActivity ONEOS_RETURN_MODE=inplace exec")
 libs=assets.parent/'jniLibs/arm64-v8a'
 before=Path('gpu/before-launch').read_text()
 for k,f in [('SERVER','liboevtest.so'),('RENDERER','libvirglrenderer.so')]:

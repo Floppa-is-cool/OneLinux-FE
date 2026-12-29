@@ -73,7 +73,7 @@ validate_user_env_line() {
 [ "$(getprop ro.build.version.security_patch)" = 2026-09-05 ] &&
 [ "$(getprop ro.build.version.oneui)" = 90000 ] &&
 [ "$(getprop ro.product.cpu.abi)" = arm64-v8a ] || die "Requires SM-X520 X520XXUBDZJA"
-CACHE=/data/user/0/com.oneos.linux.x520.nativeport.alpha3/cache
+CACHE=/data/user/0/com.oneos.linux.x520.nativeport.radv1/cache
 INDEX=15505f85f6a2c053f186f5adbaf845fb15ec10fe8dbf89252aa3cfc369d64ad8
 IMAGE=48a206d60e2967be6a55119450d3a674a703994d50b67a63dbae0f12e9a5720e
 BASE16=790e24cb40c49b87b67c05e54b8519362b6f18c9a2dedf316c7f13c7f0313dd1
@@ -556,7 +556,7 @@ case "$cmd" in
             libdir=${2:-}
             case "$libdir" in /data/app/*/lib/arm64) ;; *) die "Missing installed bridge";; esac
             case "$libdir" in *[!A-Za-z0-9_=/~.+-]*|*..*) die "Unsafe library path";; esac
-            pkg=$(cmd package path --user 0 com.oneos.linux.x520.nativeport.alpha3) || die "Cannot locate application"
+            pkg=$(cmd package path --user 0 com.oneos.linux.x520.nativeport.radv1) || die "Cannot locate application"
             [ "$pkg" = "package:${libdir%/lib/arm64}/base.apk" ] || die "Installation path mismatch"
             [ "$(digest "$libdir/liboevtest.so")" = acb4e66726ed42c86b2c6fe6d9b5f30414cafc0f779060e83b65811d3e4a369b ] &&
             [ "$(digest "$libdir/libvirglrenderer.so")" = 1ab0785ec715ad2c1e0faffedcd2f9ec1227e91edd8a81328ead220d04867a7e ] || die "VirGL library mismatch"
@@ -568,11 +568,11 @@ case "$cmd" in
         # Detach into init's mount namespace just like OneOS upstream
         if [ -n "$BB" ]; then
             "$BB" nsenter -t 1 -m -- "$BB" setsid /system/bin/sh -c \
-                "cd '$STAGE' && ONEOS_SPLASH_COMPONENT=com.oneos.linux.x520.nativeport.alpha3/com.fahadali.oneos.ui.GapSplashActivity ONEOS_RETURN_MODE=inplace exec /system/bin/sh '$STAGE/oneos_switch.sh' > '$STAGE/data/takeover.log' 2>&1" \
+                "cd '$STAGE' && ONEOS_SPLASH_COMPONENT=com.oneos.linux.x520.nativeport.radv1/com.fahadali.oneos.ui.GapSplashActivity ONEOS_RETURN_MODE=inplace exec /system/bin/sh '$STAGE/oneos_switch.sh' > '$STAGE/data/takeover.log' 2>&1" \
                 </dev/null >/dev/null 2>&1 &
         else
             nsenter -t 1 -m -- setsid /system/bin/sh -c \
-                "cd '$STAGE' && ONEOS_SPLASH_COMPONENT=com.oneos.linux.x520.nativeport.alpha3/com.fahadali.oneos.ui.GapSplashActivity ONEOS_RETURN_MODE=inplace exec /system/bin/sh '$STAGE/oneos_switch.sh' > '$STAGE/data/takeover.log' 2>&1" \
+                "cd '$STAGE' && ONEOS_SPLASH_COMPONENT=com.oneos.linux.x520.nativeport.radv1/com.fahadali.oneos.ui.GapSplashActivity ONEOS_RETURN_MODE=inplace exec /system/bin/sh '$STAGE/oneos_switch.sh' > '$STAGE/data/takeover.log' 2>&1" \
                 </dev/null >/dev/null 2>&1 &
         fi
         echo "LAUNCHED"

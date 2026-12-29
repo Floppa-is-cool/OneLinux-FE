@@ -17,7 +17,7 @@ for f in Path('stage').rglob('*'):
 print('PASS APK GPU code and all local stage components match manifest')
 with tempfile.TemporaryDirectory(dir='out') as d:
  w=Path(d).resolve()
- sub='~~a-x1==/com.oneos.linux.x520.nativeport.alpha3-Y3w__==/lib/arm64'
+ sub='~~a-x1==/com.oneos.linux.x520.nativeport.radv1-Y3w__==/lib/arm64'
  libs=w/'app'/sub
  libs.mkdir(parents=True)
  for f in (src/'jniLibs/arm64-v8a').glob('*.so'):

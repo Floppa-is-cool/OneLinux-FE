@@ -1,0 +1,28 @@
+#!/bin/bash
+# bash radv/prepare /absolute/path/to/OneLinux-FE-0.20-arm64.raw
+# Run from native18 with erofs-utils 1.8.6, Python, unzip, git, dpkg-deb and curl.
+set -euo pipefail
+image=$(realpath "$1")
+echo "48a206d60e2967be6a55119450d3a674a703994d50b67a63dbae0f12e9a5720e  $image" | sha256sum -c -
+mkdir -p out
+T=$(realpath out)/radv-input
+mkdir "$T"
+cd "$T"
+fsck.erofs --extract="$T/root" "$image"
+fetch() {
+  curl -fLSs "$1" -o "$2"
+  echo "$3  $2" | sha256sum -c -
+}
+fetch https://github.com/JimVulkan/radv-xclipse/releases/download/v1.9.5/radv-xclipse-glibc-27.0.0-devel-1fb017b.zip driver.zip 457b19ef3d26a7a8593b798697df6acec7fbaff5039cd6aff9f91c4801f8fef7
+deb=https://deb.debian.org/debian/pool/main
+fetch "$deb/g/glslang/glslang-tools_12.0.0-2_amd64.deb" gl.deb 28e8cd493ccc83a7e803c637b5d96536400583730f3a70e7cc1431fa1585f819
+fetch "$deb/x/xorgproto/x11proto-dev_2022.1-1_all.deb" proto.deb 3cab66a6591774188a568f9b54c4e7956f18da76e0e0fc4a779db5f6bcc3f148
+fetch "$deb/libx/libx11/libx11-dev_1.8.4-2+deb12u2_amd64.deb" x.deb 8493220d4309af1907a1f2f6eeb204c8103dafcc368394fbc4a0858c28612ff9
+for pkg in gl proto x; do dpkg-deb -x "$pkg.deb" tools; done
+git clone --depth 1 -b v1.3.275 https://github.com/KhronosGroup/Vulkan-Headers.git headers
+test "$(git -C headers rev-parse HEAD)" = 217e93c664ec6704ec2d8c36fa116c1a4a1e2d40
+python3 -m pip install --target "$T/python" ziglang==0.13.0
+cat >env <<ENV
+export PATH="$T/python/ziglang:$T/tools/usr/bin:\$PATH"
+export ROOT="$T/root" ZIP="$T/driver.zip" VH="$T/headers" X="$T/tools/usr"
+ENV

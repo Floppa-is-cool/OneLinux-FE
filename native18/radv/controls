@@ -1,0 +1,43 @@
+#!/bin/bash
+# Host-only. Software binaries live entirely in a fresh temporary directory.
+set -euo pipefail
+export MESA_SHADER_CACHE_DISABLE=true LP_NUM_THREADS=2
+L=$ROOT/usr/lib/aarch64-linux-gnu
+work=$(mktemp -d)
+kit=$PWD/out
+loader=(qemu-aarch64 "$L/ld-linux-aarch64.so.1" --library-path "$L")
+for f in out/{stage2_compute,stage3_graphics,stage4_zink,live,libvulkan_radeon.so} "$L/dri/zink_dri.so" "$L"/libgallium*.so; do
+    "${loader[@]}" --list "$f" >/dev/null
+    echo "Resolved $f"
+done
+export VK_DRIVER_FILES=$work/icd.json XDG_RUNTIME_DIR=$work
+icd() { sed "s|/tmp/radv/libvulkan_radeon.so|$1|" out/radeon*.json >"$VK_DRIVER_FILES"; }
+reject() {
+    local rc=0
+    timeout 60 "${loader[@]}" "$@" || rc=$?
+    test "$rc" = 4
+}
+test ! -e /dev/dri/renderD128
+icd "$kit/libvulkan_radeon.so"
+rc=0
+timeout 30 "${loader[@]}" "$kit/stage2_compute" device || rc=$?
+test "$rc" = 1
+icd "$L/libvulkan_lvp.so"
+reject "$kit/stage2_compute" device
+# Software controls require a universal queue and an explicit software device.
+sed 's/!hardware(pd)/0/;s/ \&\& !(qf\[i\].queueFlags \& VK_QUEUE_GRAPHICS_BIT)//;s/compute-only queue family/universal control queue/' src/stage2_compute.c >"$work/compute.c"
+sed 's/!hardware(pd)/0/' src/stage3_graphics.c >"$work/triangle.c"
+sed '/if (!zink_radv(r))/d' src/stage4_zink.c >"$work/zink.c"
+cc=(zig cc -target aarch64-linux-gnu.2.38 -O2 -D_GNU_SOURCE -Isrc -Iout -I"$VH/include" -I"$ROOT/opt/x540/include")
+for name in compute triangle; do
+    "${cc[@]}" "$work/$name.c" "$L/libvulkan.so.1" -o "$work/$name"
+done
+"${cc[@]}" "$work/zink.c" "$L/libEGL.so.1" "$L/libGLESv2.so.2" -o "$work/zink"
+cd "$work"
+timeout 60 "${loader[@]}" ./compute compute
+timeout 60 "${loader[@]}" ./triangle triangle
+export MESA_LOADER_DRIVER_OVERRIDE=zink GALLIUM_DRIVER=zink LIBGL_KOPPER_DISABLE=true LIBGL_ALWAYS_SOFTWARE=1
+export __EGL_VENDOR_LIBRARY_FILENAMES=$ROOT/usr/share/glvnd/egl_vendor.d/50_mesa.json LIBGL_DRIVERS_PATH=$L/dri
+reject "$kit/stage4_zink"
+timeout 60 "${loader[@]}" ./zink
+echo "Host-only controls complete. Files in $work"

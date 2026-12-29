@@ -1,0 +1,36 @@
+#!/bin/bash
+set -euo pipefail
+export ZIG_GLOBAL_CACHE_DIR=${ZIG_GLOBAL_CACHE_DIR:-/tmp/zig-cache}
+L=$ROOT/usr/lib/aarch64-linux-gnu
+out=$PWD/out
+mkdir -p "$out"
+echo "457b19ef3d26a7a8593b798697df6acec7fbaff5039cd6aff9f91c4801f8fef7  $ZIP" | sha256sum -c -
+unzip -jo "$ZIP" '*.so' '*.txt' '*.json' -d "$out"
+sed -i 's|/usr/lib/xclipse/|/tmp/radv/|' "$out"/radeon*.json
+cd src
+for pair in stage2_fill:comp stage3_vert:vert stage3_frag:frag; do
+  name=${pair%:*}
+  file=stage3_tri.${pair#*:}
+  if [[ $name == stage2_fill ]]; then file=stage2_fill.comp; fi
+  glslangValidator -V "$file" --vn "${name}_spv" -o "$out/$name.h"
+done
+compile() {
+  local name=$1
+  shift
+  zig cc -target aarch64-linux-gnu.2.38 -O2 -g0 -D_GNU_SOURCE -I"$out" -I"$VH/include" -I"$ROOT/opt/x540/include" -I"$X/include" "$name.c" "$@" -o "$out/$name"
+}
+compile stage2_compute "$L/libvulkan.so.1"
+compile stage3_graphics "$L/libvulkan.so.1"
+compile stage4_zink "$L/libEGL.so.1" "$L/libGLESv2.so.2"
+compile live "$L/libEGL.so.1" "$L/libGL.so.1" "$L/libX11.so.6"
+cd ..
+cp diagnose.py ../gpu/{selector,render_check}.py ../gpu/shaders/*.frag src/{LICENSE,live.NOTICE} "$out"
+sed -i '/renderer=fn.*GL_RENDERER\|renderer=fn.*0x1f01/a\    label=renderer.lower()\n    require("zink" in label and "radv" in label and ("titan" in label or ("xclipse" in label and "540" in label)) and not any(x in label for x in ("llvmpipe","lavapipe","software")),renderer)' "$out/render_check.py"
+grep -q 'label=renderer' "$out/render_check.py"
+(cd "$out"; sha256sum *.so *.txt *.json *.py *.frag LICENSE live.NOTICE live stage2_compute stage3_graphics stage4_zink > SHA256SUMS)
+sed "s/@MANIFEST@/$(sha256sum out/SHA256SUMS | cut -d' ' -f1)/" tablet.sh >run.sh
+assets=../app-linux/app/src/main/assets/radv
+mkdir -p "$assets/out"
+cp run.sh "$assets/"
+cp out/SHA256SUMS "$assets/out/"
+while read -r hash file; do cp "out/$file" "$assets/out/"; done <out/SHA256SUMS

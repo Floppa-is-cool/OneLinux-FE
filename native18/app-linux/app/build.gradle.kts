@@ -9,11 +9,11 @@ android {
     compileSdk { version = release(35) }
 
     defaultConfig {
-        applicationId = "com.oneos.linux.x520.nativeport.alpha3"
+        applicationId = "com.oneos.linux.x520.nativeport.radv1"
         minSdk = 35
         targetSdk = 35
-        versionCode = 27
-        versionName = "0.20.0-alpha3"
+        versionCode = 28
+        versionName = "0.20.0-radv1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

@@ -29,6 +29,25 @@ class HardwareActivity:EdgeToEdgeActivity(),SensorEventListener{
     private val handler=Handler(Looper.getMainLooper())
     private var generation=0
     private var testing=false
+    private fun radvTest(){
+        if(testing)return
+        DeviceGate.reason(this)?.let{notice("Unsupported tablet",it);return}
+        val modes=listOf("device","compute","triangle","zink","x11")
+        val labels=arrayOf("1 · Device only","2 · Upload, fences and compute","3 · Vulkan triangle","4 · Zink offscreen","5 · Zink X11 and X4FB")
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("RADV + Zink diagnostics")
+            .setItems(labels){_,index->
+                androidx.appcompat.app.AlertDialog.Builder(this).setTitle(labels[index])
+                    .setMessage("Save your work. Requires the installed 0.20 image and temporary root. Android stays active with SELinux enforcing. Includes preceding checks. Stock RADV 1.9.5 can freeze the tablet. Stop after any failure. This does not enable desktop acceleration.")
+                    .setNegativeButton("Cancel",null)
+                    .setPositiveButton("Run once"){_,_->
+                        testing=RadvDiagnostic.start(this,modes[index]){text->
+                            runOnUiThread{testing=false;put("RADV",text)}
+                        }
+                        if(testing)put("RADV","Running "+labels[index])
+                        else notice("Trial blocked",RadvDiagnostic.report(this)?:"Unable to save trial state")
+                    }.show()
+            }.show()
+    }
     private val testState get()=if(GpuBridge.nativeTrial(this))"RadeonSI • next start only" else if(GpuBridge.enabled(this))"Try VirGL with verified fallback" else "Software only"
     private fun bridgeTest(){
         if(testing)return
@@ -77,7 +96,7 @@ class HardwareActivity:EdgeToEdgeActivity(),SensorEventListener{
         }
         scroll.addView(body)
         body.addView(TextView(this).apply{text="OneLinux-FE  ·  Hardware";textSize=23f})
-        body.addView(TextView(this).apply{text="Android checks only. Rotate the tablet, draw below, and connect or disconnect the charger. No root needed.";textSize=16f})
+        body.addView(TextView(this).apply{text="Android checks. Rotate the tablet, draw below, and connect or disconnect the charger. Only Linux diagnostics require temporary root.";textSize=16f})
         pad=TextView(this).apply{
             gravity=Gravity.CENTER;textSize=16f;setTextColor(-1);setBackgroundColor(0xff174374.toInt())
             text="Touch or draw with S Pen"
@@ -97,6 +116,7 @@ class HardwareActivity:EdgeToEdgeActivity(),SensorEventListener{
             }
         }
         body.addView(pad,-1,dp(126))
+        action("Test RADV + Zink · enforcing"){radvTest()}
         action("Test Xclipse bridge · no root"){bridgeTest()}
         action("Enable RadeonSI · next start only"){
             if(!testing)androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Experimental RadeonSI desktop")
@@ -134,6 +154,7 @@ class HardwareActivity:EdgeToEdgeActivity(),SensorEventListener{
     }
     override fun onResume(){
         super.onResume();scan()
+        RadvDiagnostic.report(this)?.let{put("RADV",it)}
         val sensor=sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         if(sensor==null || !sensors.registerListener(this,sensor,SensorManager.SENSOR_DELAY_UI))put("Accelerometer","Unavailable")
         handler.post(poll)

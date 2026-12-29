@@ -1,0 +1,23 @@
+#!/bin/bash
+set -euo pipefail
+# From native18. Arguments are the published image and pinned upstream checkout.
+image=$(realpath "$1")
+upstream=$(realpath "$2")
+apk=$(realpath app-linux/app/build/outputs/apk/debug/app-debug.apk)
+test "$(git -C "$upstream" rev-parse HEAD)" = b7d466449c9e3e6f40124d1541b2a5a5888d6b57
+tools=$ANDROID_HOME/build-tools/36.0.0
+"$tools/apksigner" verify --verbose --print-certs "$apk"
+"$tools/zipalign" -c -P 16 4 "$apk"
+"$tools/aapt" dump badging "$apk" | sed -n '1p'
+python3 -B tests/pair18.py "$apk" "$image" "$upstream"
+(cd radv; python3 -B audit.py "$apk")
+mkdir -p out/trial
+if [ ! -e out/trial/x540 ]; then ln -s "$ROOT/opt/x540" out/trial/x540; fi
+if [ ! -e out/OneLinux-FE-0.20-arm64.raw ]; then ln -s "$image" out/OneLinux-FE-0.20-arm64.raw; fi
+git -C "$upstream" archive --format=zip --prefix=OneOS-b7d466449c9e3e6f40124d1541b2a5a5888d6b57/ HEAD switcher/assets >out/mock.zip
+python3 -B rebuild/check-alpha3.py
+python3 -B tests/screens.py
+python3 -B tests/package13.py
+python3 -B tests/staging20.py out/mock.zip
+bash tests/check-app "$image"
+sha256sum "$apk" "$image"

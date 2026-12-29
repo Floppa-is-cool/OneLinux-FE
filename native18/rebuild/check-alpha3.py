@@ -20,9 +20,9 @@ for v in ('201','202'):
     assert changed=={'guest_start.sh','linux/fe-panel.py','linux/selector.py','linux/fe-desktop.py'}|({'linux/fe-session.py'} if v=='201' else set())
     print('PASS stage transition',v,sorted(changed))
 assert helper.count("exec /system/bin/sh '$STAGE/oneos_switch.sh'")==2
-assert 'nativeport.alpha3/com.fahadali.oneos.ui.GapSplashActivity' in helper
-assert 'nativeport.alpha3/cache' in helper
-assert 'cmd package path --user 0 com.oneos.linux.x520.nativeport.alpha3)' in helper
+assert 'nativeport.radv1/com.fahadali.oneos.ui.GapSplashActivity' in helper
+assert 'nativeport.radv1/cache' in helper
+assert 'cmd package path --user 0 com.oneos.linux.x520.nativeport.radv1)' in helper
 assert 'foreground.py' not in new
 sys.path.insert(0,str(Path('gpu').resolve()))
 import selector

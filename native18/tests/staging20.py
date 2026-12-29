@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(dir='out') as folder:
  (w/'filesystems').write_text('erofs\noverlay\n')
  helper=helper.replace('/proc/filesystems',str(w/'filesystems'))
  assert 'nsenter -' not in helper and 'setsid /' not in helper and 'ONEOS_RETURN_MODE=' not in helper
- helper=helper.replace('/data/local/tmp',str(w)).replace('/data/user/0/com.oneos.linux.x520.nativeport.alpha3/cache',str(cache))
+ helper=helper.replace('/data/local/tmp',str(w)).replace('/data/user/0/com.oneos.linux.x520.nativeport.radv1/cache',str(cache))
  helper=helper.replace('= 0:700',f'= {os.getuid()}:700').replace('[ "$(id -u)" = 0 ]',f'[ "$(id -u)" = {os.getuid()} ]')
  helper=helper.replace('cp "$src" "$tmp"','ln -f "$src" "$tmp"') # Same filesystem, avoids a 391 MiB copy
  helper=helper.replace('chown 0:0 "$tmp"','true')

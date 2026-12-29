@@ -6,7 +6,7 @@
 [ "$(getprop ro.build.version.security_patch)" = 2026-09-05 ] &&
 [ "$(getprop ro.build.version.oneui)" = 90000 ] &&
 [ "$(getprop ro.product.cpu.abi)" = arm64-v8a ] || die "Requires SM-X520 X520XXUBDZJA"
-CACHE=/data/user/0/com.oneos.linux.x520.nativeport.alpha3/cache
+CACHE=/data/user/0/com.oneos.linux.x520.nativeport.radv1/cache
 INDEX=@INDEX@
 IMAGE=@IMAGE@
 BASE16=790e24cb40c49b87b67c05e54b8519362b6f18c9a2dedf316c7f13c7f0313dd1
