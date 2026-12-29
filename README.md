@@ -45,7 +45,7 @@ Instead of completely replacing Android, OneLinux FE utilizes the existing Andro
 
 elementary OS is the first Linux distribution implementation in OneLinux FE, featuring the Pantheon desktop environment.
 
-**Current development version:** 0.16.1
+**This development branch** · [0.20 alpha 2 and current test limits](native18/rebuild/HANDOFF.md)
 
 ## Device compatibility
 

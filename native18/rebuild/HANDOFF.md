@@ -2,6 +2,25 @@
 
 This branch builds on native18-frame-audit baf3c2e10f2a80093b9d0c04f2e875f021161669. Keep the two projects separate. The [driver](https://github.com/Floppa-is-cool/RadeonSI-x540-Linux/tree/47a069c1e9fff779f13ed8064c0bee15f478f47e/desktop) is exp1.6 with experimental XImage transport. Alpha 11.1 validated native D24 offscreen and saved-frame CPU replay on the owner's tablet. No live hardware desktop was verified. The unavailable 0.19 image and original 0.16.1 APK are unnecessary for this reconstruction.
 
+## Resume here · development branch
+
+Use `native18-radeonsi` at [ca6e92b](https://github.com/Floppa-is-cool/OneLinux-FE/commit/ca6e92b67472025da4f0a45a3dc1280a33206b0b) with the [driver handoff](https://github.com/Floppa-is-cool/RadeonSI-x540-Linux/blob/x540-onelinux/desktop/HANDOFF.md). FE 0.20 alpha 2 and X540 Lab 11.1 have independent version numbers. The 0.19 continuation is historical. Keep the known-good Lab releases and the old image backups.
+
+**Current blocker.** The owner’s FE alpha 1 session passed device eligibility, then stopped at `amdgpu_get_auth` before buffer allocation. The strongest lead is missing DRM metadata in the private guest. Alpha 2 changes the controller and guest scripts only. Physical confirmation is pending. No new Lab cube run is needed.
+
+| Work | Evidence and limits |
+|---|---|
+| Desktop reconstruction | [73e6014](https://github.com/Floppa-is-cool/OneLinux-FE/commit/73e6014) rebuilds the ARM64 runtime from Ubuntu Base and locked packages. [configure](configure) gives Wingpanel the guest system bus. [finish](finish) installs small [Web, Music, Videos and Maps clients](apps.py) and checks for elementary Code. The original host run opened the top bar, Applications and Dock under emulation. Tablet visibility and app functionality remain open. |
+| Renderer setting | **This tablet → Try RadeonSI · next desktop start** arms one launch. The selector checks native rendering and CPU-copy presentation before Gala. Failure ends that trial. Ordinary software and optional VirGL launches stay independent. |
+| Alpha 2 | [before-desk](../gpu/before-desk) verifies and exposes only the SGPU render metadata read-only alongside the render device. [selector.py](../gpu/selector.py) requires libdrm render-node type 2. A failed home write test selects a temporary session home. Never save important work there. |
+| Handoff recheck | The published driver archive and internal manifest matched. The alpha 2 migration and denied-home checks, simulated trial ordering, duplicate refusal, timeout, software rejection, recovery and backup tests passed. The ARM64 libdrm fixture returned −1 without metadata and 2 with it using a disposable ARM64 userspace and the archived libraries. No tablet, new APK build or image boot was involved in this recheck. |
+
+An earlier local experiment added a broader 159-package overlay. Its host startup timed out with missing Granite symbols in Dock and notifications. The published rebuild uses [14 extra packages](apps.lock). Keep that tested recipe separate from the failed overlay and any draft permanent switch. The APK and raw image names in [SHA256SUMS](SHA256SUMS) identify a pair. This checkout carries the recipe and hashes, so use the rebuild procedure below if the files are unavailable.
+
+**Security prerequisite.** The inherited OneOS takeover requests permissive SELinux. With the enforcing-only requirement, leave takeover blocked until an enforcing path and safe return are verified. Do not relax policy to get past a failed check. The standalone Lab used enforcing mode. The test sequence below describes the intended order once this prerequisite is met.
+
+**Next evidence.** Keep the first failure and nearby `OE_HOME` and `OE_GPU` lines private. Look for `OE_GPU libdrm 226:128 node_type=2 expected=2` followed by the guarded copy. If classification passes but initialization fails, retain the exact libdrm error. If rendering succeeds and the screen is partly black, compare [the frame audit](../gpu/GRID.md) at the guest, X4FB and Android boundaries before changing GPU code. Never retry a hung test.
+
 ## Test this pair
 
 See [SHA256SUMS](SHA256SUMS). The debug APK is version code 26, package com.oneos.linux.x520.nativeport. Its signing certificate SHA-256 is 6e0e492cbabd9e32fd5cad099cb5e915e7d2cd45c52f2643c26816e17dfb7c7b. Stop on a signature conflict or an unrecognized installation. Do not remove existing data to get past a mismatch. Back up work before testing. The external ARM64 EROFS file is 593342464 bytes. Select it from setup. Never flash it.
@@ -49,7 +68,7 @@ The presenter copies X11 frames through CPU memory. There is no DRI3 or direct s
 
 ## Alpha 2 controller update
 
-Install over Alpha 1 (73e6014), accept Update files and retain the same 593342464-byte runtime. The previous manifest is pinned in compat/v201.sha256. No upstream switch or return script changed. Only the FE guest adapter, selector, supervisor and panel change in the stage.
+Only with matching signatures and a recognized install, update Alpha 1 (73e6014), accept Update files and retain the same 593342464-byte runtime. The previous manifest is pinned in compat/v201.sha256. No upstream switch or return script changed. Only the FE guest adapter, selector, supervisor and panel change in the stage.
 
 The owner's Alpha 1 run passed eligibility but amdgpu_get_auth failed before BO allocation. In libdrm 2.4.124 xf86drm.c checks /sys/dev/char/MAJOR:MINOR/device/drm and the device name. If classification fails, amdgpu/amdgpu_device.c uses GET_CLIENT. FE's empty sysfs hid the former. Alpha 2 verifies the SGPU sysfs object and binds only its renderD128 directory read-only into the private guest at the DRM lookup location. The non-root selector now calls the packaged drmGetNodeTypeFromFd before buffers. Expect OE_GPU libdrm 226:128 node_type=2 and only then the guarded copy check. No extra privileges for the desktop. The X11 unauthorized-client diagnostic is expected.
 
