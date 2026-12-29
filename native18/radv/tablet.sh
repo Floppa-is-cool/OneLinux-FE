@@ -61,6 +61,9 @@ for src in "$meta" /sys/fs/selinux/enforce; do
     "$bb" mount --bind "$src" "$dst"
     "$bb" mount -o remount,bind,ro,nosuid,nodev,noexec "$src" "$dst"
 done
+# INSERT_SGPU_DISCOVERY
+stage_sgpu_platform /sys "$r/sys"
+echo "OE_GPU SGPU platform subsystem and uevent staged"
 echo 'OE_GPU verify temporary payload'
 for file in out/*; do
     [ -f "$file" ] && [ ! -L "$file" ] || exit 1

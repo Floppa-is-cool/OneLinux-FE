@@ -18,6 +18,8 @@ def label(markup):
     box.add(w)
 label('<span weight="bold" size="xx-large">Galaxy Tab S10 FE</span>')
 label('Pantheon   ·   ARM64   ·   Software rendering')
+if (run/'home-alternate').exists():
+    label('Using alternate persistent home in /run/fe-home')
 if (run/'home-error').exists():
     label('Temporary home. Files and settings disappear on exit.')
 power=Gtk.Label(xalign=0)

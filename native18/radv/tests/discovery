@@ -1,0 +1,53 @@
+#!/bin/bash
+# Run in native18, on a CPU-only host. Real userspace and a fake sysfs tree.
+set -euo pipefail
+test ! -e /dev/dri/renderD128
+work=$(mktemp -d)
+host=$work/host
+fs=$work/fs
+rel=dev/char/226:128/device
+mkdir -p "$host/$rel/drm/renderD128" "$host/class/drm" "$host/bus/platform" \
+    "$fs/sys/$rel/drm/renderD128" "$fs/dev/dri"
+touch "$fs/dev/dri/renderD128"
+echo 226:128 >"$host/$rel/drm/renderD128/dev"
+ln -s "$host/$rel/drm/renderD128" "$host/class/drm/renderD128"
+ln -s "$host/bus/platform" "$host/$rel/subsystem"
+printf 'DRIVER=sgpu\nOF_FULLNAME=/gpu@1234\nOF_COMPATIBLE_0=test,sgpu\nOF_COMPATIBLE_N=1\nEXTRA=omit\n' >"$host/$rel/uevent"
+source gpu/sgpu-discovery.sh
+L=$ROOT/usr/lib/aarch64-linux-gnu
+zig cc -target aarch64-linux-gnu.2.38 -shared -fPIC radv/tests/mock-node.c -o "$work/mock.so"
+cat >"$work/drm.c" <<'C'
+#include <stdio.h>
+extern int drmGetDevices2(unsigned,void **,int);
+int main(void) {
+    void *devs[2];
+    printf("%d\n",drmGetDevices2(0,devs,2));
+    return 0;
+}
+C
+zig cc -target aarch64-linux-gnu.2.38 "$work/drm.c" "$ROOT/opt/x540/lib/libdrm.so.2" -o "$work/enumerate"
+sed "s|/tmp/radv/libvulkan_radeon.so|$PWD/radv/out/libvulkan_radeon.so|" radv/out/radeon*.json >"$work/icd.json"
+export VK_DRIVER_FILES=$work/icd.json
+loader=(qemu-aarch64 -strace -L "$fs" "$L/ld-linux-aarch64.so.1" --library-path "$ROOT/opt/x540/lib:$L" --preload "$work/mock.so")
+probe() {
+    test "$("${loader[@]}" "$work/enumerate" 2>"$work/drm-$1")" = "$2"
+    local status=0
+    "${loader[@]}" radv/out/stage2_compute device >"$work/$1" 2>&1 || status=$?
+    test "$status" = 1
+    grep -q 'FAIL no physical device (-3)' "$work/$1"
+}
+probe before 0
+grep -q 'device/subsystem".*errno=2' "$work/before"
+if grep -q 'openat.*"/dev/dri/renderD128"' "$work/before"; then exit 1; fi
+echo 'PASS old layout reproduced -3 before device open, drmGetDevices2=0'
+stage_sgpu_platform "$host" "$fs/sys"
+test "$(readlink -f "$fs/sys/$rel/subsystem")" = "$fs/sys/bus/platform"
+if grep -q EXTRA "$fs/sys/$rel/uevent"; then exit 1; fi
+probe after 1
+grep -q 'openat.*"/dev/dri/renderD128",O_RDWR' "$work/after"
+grep -q 'ioctl(.*0xc0406400.*errno=25' "$work/after"
+echo 'PASS new layout drmGetDevices2=1, actual ICD reached DRM_IOCTL_VERSION on dummy fd (ENOTTY expected)'
+mkdir -p "$work/bad/$rel"
+sed -i 's/DRIVER=sgpu/DRIVER=exynos-drm/' "$host/$rel/uevent"
+if bash -ec 'source gpu/sgpu-discovery.sh; stage_sgpu_platform "$1" "$2"' -- "$host" "$work/bad"; then exit 1; fi
+echo 'PASS display driver rejected'

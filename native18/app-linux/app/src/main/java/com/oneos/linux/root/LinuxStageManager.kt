@@ -35,7 +35,7 @@ class LinuxStageManager(private val context: Context) {
 
     // The pinned OneOS scripts common to both releases stay in place.
     fun updateStage(series:String):ShellResult {
-        require(series in setOf("LEGACY-11","LEGACY-12","LEGACY-13","LEGACY-15","LEGACY-16","LEGACY-17","LEGACY-171","LEGACY-180","LEGACY-190","LEGACY-201","LEGACY-202","LEGACY-203","LEGACY-194","LEGACY-192"))
+        require(series in setOf("LEGACY-11","LEGACY-12","LEGACY-13","LEGACY-15","LEGACY-16","LEGACY-17","LEGACY-171","LEGACY-180","LEGACY-190","LEGACY-201","LEGACY-202","LEGACY-203","LEGACY-204","LEGACY-194","LEGACY-192"))
         val dir=File(context.cacheDir,"stage-"+java.util.UUID.randomUUID())
         return try{
             check(dir.mkdir() && File(dir,"linux").mkdir())

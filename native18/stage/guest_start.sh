@@ -169,13 +169,36 @@ done
     echo "[Pivoted Root] SurfaceFlinger PID: $SF_PID"
     n=0; while [ $n -lt 50 ] && ! service check SurfaceFlinger 2>/dev/null | grep -q ': found'; do n=$((n + 1)); sleep 0.1; done
     say "surfaceflinger $SF_PID up after $((n * 100)) ms"
+# The render node subtree establishes fd type. drmGetDevices2 separately needs
+# the parent platform bus and device-tree identity. Copy only enumeration keys.
+stage_sgpu_platform() (
+    set -eu
+    source_sys=$1
+    guest_sys=$2
+    rel=dev/char/226:128/device
+    parent=$source_sys/$rel
+    target=$guest_sys/$rel
+    [ "$(readlink -f "$parent/drm/renderD128")" = "$(readlink -f "$source_sys/class/drm/renderD128")" ]
+    [ "$(cat "$parent/drm/renderD128/dev")" = 226:128 ]
+    [ "$(readlink -f "$parent/subsystem")" = "$source_sys/bus/platform" ]
+    grep -qx DRIVER=sgpu "$parent/uevent"
+    umask 022
+    mkdir -p "$guest_sys/bus/platform"
+    chmod 755 "$guest_sys/bus" "$guest_sys/bus/platform"
+    ln -s ../../../../bus/platform "$target/subsystem"
+    grep -E '^(DRIVER|OF_FULLNAME|OF_COMPATIBLE_N|OF_COMPATIBLE_[0-9]+|MODALIAS)=' "$parent/uevent" >"$target/uevent"
+    grep -qx DRIVER=sgpu "$target/uevent"
+    grep -Eq '^(OF_FULLNAME=.+|MODALIAS=.+:.+)' "$target/uevent"
+    grep -Eq '^(OF_COMPATIBLE_0=.+|MODALIAS=.+:.+)' "$target/uevent"
+    chmod 444 "$target/uevent"
+)
 # Registered Android server, running as the same non-root identity as Pantheon.
 # The shared endpoint is one filesystem socket in this session's private tmpfs.
 FE_GPU=0
 # Keep mount failures visible even before the guest supervisor can write a log.
 session_log="$D/logs/session-inner.log"
 [ ! -L "$session_log" ] || exit 3
-echo "OE_SESSION Alpha 3 OneOS requested=$ONEOS_GPU" >"$session_log"
+echo "OE_SESSION RADV 1.2 OneOS requested=$ONEOS_GPU" >"$session_log"
 node_step(){ echo "OE_GPU $*" >>"$session_log"; }
 if [ "$ONEOS_GPU" = virgl ]; then
     if [ -f "$LSTAGE/fe-libs" ] && [ ! -L "$LSTAGE/fe-libs" ]; then
@@ -220,6 +243,9 @@ if [ "$ONEOS_GPU" = radeonsi ] || [ "$ONEOS_GPU" = zink ]; then
     FE_GPU=2
 fi
 if [ "$ONEOS_GPU" = zink ]; then
+    node_step "checking SGPU platform metadata"
+    stage_sgpu_platform /sys "$R/sys"
+    node_step "SGPU platform subsystem and uevent staged"
     node_step "staging private RADV ICD for Zink"
     mkdir "$R/tmp/radv"
     chmod 755 "$R/tmp/radv"
@@ -227,6 +253,43 @@ if [ "$ONEOS_GPU" = zink ]; then
     chmod 644 "$R/tmp/radv/"*
     chmod 755 "$R/tmp/radv/"stage* "$R/tmp/radv/live"
     FE_GPU=3
+fi
+# Some Samsung overlay mounts deny copy-up to UID 12000 despite matching
+# merged ownership. Never chmod, move or shadow /home/pantheon. If unwritable,
+# offer a private directory on the same verified ext4 persistence volume.
+prepare_alternate_home() (
+    set -eu
+    volume=$STAGE/persist
+    [ -d "$volume" ] && [ ! -L "$volume" ] || exit 1
+    grep -q " $volume ext4 rw," /proc/mounts || exit 1
+    grep -q " $R overlay rw," /proc/mounts || exit 1
+    [ -f "$volume/image.id" ] && [ ! -L "$volume/image.id" ] || exit 1
+    [ "$(cat "$volume/image.id")" = "$(cat "$STAGE/rootfs.id")" ] || exit 1
+    alt=$volume/fe-home-12000
+    [ ! -L "$alt" ] || exit 1
+    if [ ! -e "$alt" ]; then
+        mkdir -m 700 "$alt" || exit 1
+        chown 12000:12000 "$alt" || exit 1
+    fi
+    [ -d "$alt" ] && [ "$(stat -c %u:%g:%a "$alt")" = 12000:12000:700 ] || exit 1
+    mkdir "$R/run/fe-home" || exit 1
+    "$BB" mount --bind "$alt" "$R/run/fe-home" || exit 1
+    "$BB" mount -o remount,bind,nosuid,nodev "$alt" "$R/run/fe-home" || {
+        "$BB" umount "$R/run/fe-home" || exit 1
+        exit 1
+    }
+)
+if [ -d "$STAGE/persist/fe-home-12000" ] || ! "$BB" chroot "$R" /usr/bin/setpriv --reuid=12000 --regid=12000 --clear-groups --no-new-privs \
+    /usr/bin/python3 -I -B -c 'import tempfile,os
+with tempfile.NamedTemporaryFile(dir="/home/pantheon",prefix=".oe-check-") as f:
+    f.write(b"home")
+    f.flush()
+    os.fsync(f.fileno())' 2>/dev/null; then
+    if prepare_alternate_home; then
+        echo 'OE_HOME private ext4 fallback mounted' >>"$session_log"
+    else
+        echo 'OE_HOME private ext4 fallback unavailable' >>"$session_log"
+    fi
 fi
 [ "$n" -lt 50 ] || exit 3
 snapshot

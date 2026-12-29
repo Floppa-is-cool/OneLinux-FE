@@ -14,6 +14,31 @@ def end(p):
         p.terminate()
         try:p.wait(6)
         except sp.TimeoutExpired:p.kill();p.wait()
+def verify_home(home):
+    import tempfile
+    with tempfile.NamedTemporaryFile(dir=home,prefix='.oe-check-') as probe:
+        probe.write(b'home')
+        probe.flush()
+        os.fsync(probe.fileno())
+
+def alternate_home(run,alt):
+    # The private mount is made by the host only from the verified ext4 layer.
+    if alt.is_dir() and not alt.is_symlink() and os.path.ismount(alt):
+        st=alt.stat()
+        if st.st_uid==os.getuid() and st.st_gid==os.getgid() and st.st_mode & 0o777==0o700:
+            try:verify_home(alt)
+            except OSError as exc:print('OE_HOME alternate write failed',exc,flush=True)
+            else:
+                (run/'home-alternate').touch()
+                print('OE_HOME persistent fallback verified at',alt,flush=True)
+                return alt
+    (run/'home-error').touch()
+    home=run/'temporary-home'
+    home.mkdir(mode=0o700)
+    verify_home(home)
+    print('OE_HOME temporary home verified. Session files disappear on exit.',flush=True)
+    return home
+
 def main():
     if os.getuid()==0 or run.stat().st_uid!=os.getuid() or run.stat().st_mode&0o077:
         raise PermissionError('non-root private runtime required')
@@ -22,31 +47,19 @@ def main():
     home=Path.home()
     if home != Path('/home/pantheon') or home.is_symlink() or home.stat().st_uid != os.getuid():
         raise PermissionError('Pantheon needs its own writable home under /home/pantheon')
-    import tempfile
     try:
-        with tempfile.NamedTemporaryFile(dir=home, prefix='.oe-check-') as probe:
-            probe.write(b'home')
-            probe.flush()
-            os.fsync(probe.fileno())
+        verify_home(home)
         print('OE_HOME write and sync passed', flush=True)
     except OSError as exc:
         print(f'OE_HOME write failed uid={os.getuid()} mode={home.stat().st_mode:o}: {exc}', flush=True)
-        (run/'home-error').touch()
-        # Never change ownership or permissions of the existing persistent home.
-        home=run/'temporary-home'
-        home.mkdir(mode=0o700)
+        home=alternate_home(run,Path('/run/fe-home'))
         os.environ['HOME']=str(home)
         os.chdir(home)
         for key,sub in [('XDG_CACHE_HOME','.cache'),('XDG_CONFIG_HOME','.config'),
                         ('XDG_STATE_HOME','.local/state'),('XDG_DATA_HOME','.local/share')]:
             directory=home/sub
-            directory.mkdir(mode=0o700,parents=True)
+            directory.mkdir(mode=0o700,parents=True,exist_ok=True)
             os.environ[key]=str(directory)
-        with tempfile.TemporaryFile(dir=home) as probe:
-            probe.write(b'home')
-            probe.flush()
-            os.fsync(probe.fileno())
-        print('OE_HOME temporary home verified. Session files disappear on exit.',flush=True)
     # Keep existing directories, links and XDG choices.
     for name in ('Desktop','Documents','Downloads','Music','Pictures','Public','Templates','Videos'):
         try:

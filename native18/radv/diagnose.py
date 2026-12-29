@@ -95,7 +95,7 @@ def main(mode):
     from selector import check_render_node
     prefix = Path('/opt/x540')
     node = '/dev/dri/renderD128'
-    check_render_node(prefix,node)
+    check_render_node(prefix,node,platform=True)
     env = environment()
     check([prefix/'bin/device','eligible',node], 'ELIGIBILITY failures=0',
           dict(env, LD_LIBRARY_PATH=str(prefix/'lib')))

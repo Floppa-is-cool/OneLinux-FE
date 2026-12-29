@@ -63,7 +63,7 @@ def activate(run):
     (run/'renderer').write_text(line+'\n')
     print('X520 GLX triangle and X11 pixels verified • '+line,flush=True)
 
-def check_render_node(prefix,node):
+def check_render_node(prefix,node,*,platform=False):
     import ctypes as c
     import stat
     drm=c.CDLL(str(prefix/'lib/libdrm.so.2'),use_errno=True)
@@ -84,6 +84,18 @@ def check_render_node(prefix,node):
         print(f'OE_GPU libdrm {ident} node_type={kind} expected=2 uid={os.getuid()}',flush=True)
         if kind!=2:
             raise RuntimeError(f'libdrm did not identify a render node errno={c.get_errno()}')
+        if platform:
+            # Only renderD128 is mounted. Request full bus *and* device info,
+            # as a count-only call does not parse the OF compatible strings.
+            devices=(c.c_void_p*2)()
+            drm.drmGetDevices2.argtypes=[c.c_uint,c.POINTER(c.c_void_p),c.c_int]
+            drm.drmFreeDevices.argtypes=[c.POINTER(c.c_void_p),c.c_int]
+            drm.drmFreeDevices.restype=None
+            count=drm.drmGetDevices2(0,devices,len(devices))
+            if count>0:drm.drmFreeDevices(devices,count)
+            print(f'OE_GPU libdrm drmGetDevices2={count} expected=1',flush=True)
+            if count!=1:
+                raise RuntimeError('SGPU platform enumeration failed before Vulkan')
     finally:
         os.close(fd)
 
@@ -157,7 +169,7 @@ def zink_trial(run, probe=trial):
     kit=Path('/tmp/radv')
     prefix=Path('/opt/x540')
     node='/dev/dri/renderD128'
-    check_render_node(prefix,node)
+    check_render_node(prefix,node,platform=True)
     for key in ('LIBGL_ALWAYS_SOFTWARE','GALLIUM_DRIVER','VK_ICD_FILENAMES',
                 'VK_INSTANCE_LAYERS','VK_ADD_DRIVER_FILES','MESA_VK_WSI_DEBUG'):
         os.environ.pop(key,None)
@@ -166,7 +178,7 @@ def zink_trial(run, probe=trial):
              LIBGL_KOPPER_DISABLE='true',MESA_SHADER_CACHE_DISABLE='true')
     def gate(cmd,marker,seconds=25,**extra):
         if (run/'stop').exists():raise RuntimeError('Stopped before GPU operation')
-        print('OE_GPU checking',marker,flush=True)
+        print('OE_GPU checking',cmd[0].name,*cmd[1:],flush=True)
         try:
             result=sp.run(cmd,env={**os.environ,**env,**extra},stdout=sp.PIPE,
                           stderr=sp.STDOUT,text=True,errors='replace',timeout=seconds)
@@ -176,13 +188,17 @@ def zink_trial(run, probe=trial):
         if result.returncode or marker not in result.stdout.splitlines():
             evidence('RADV',result.stdout)
             raise RuntimeError(f'RADV gate failed {cmd[0]} exit={result.returncode}')
+        for line in result.stdout.splitlines():
+            if line.startswith(('OE_GPU ','GL_RENDERER = ')):
+                print('OE_GPU RADV',line[:200],flush=True)
         print('OE_GPU',marker,flush=True)
     gate([prefix/'bin/device','eligible',node],'ELIGIBILITY failures=0',
          LD_LIBRARY_PATH=str(prefix/'lib'))
     for binary,step in [('stage2_compute','device'),('stage2_compute','empty'),
                         ('stage2_compute','compute'),('stage3_graphics','gfxempty'),
                         ('stage3_graphics','triangle'),('stage4_zink','zink')]:
-        gate([kit/binary,step],'PASS '+step)
+        debug=dict(RADV_XCLIPSE_LOG='1',VK_LOADER_DEBUG='error,warn',RADV_DEBUG='startup') if step=='device' else {}
+        gate([kit/binary,step],'PASS '+step,**debug)
     gate([kit/'live'],'PASS live EGL X11 X4FB 491520 pixels',65)
     if (run/'stop').exists():raise RuntimeError('Stopped before GLX')
     try:name=probe(env)

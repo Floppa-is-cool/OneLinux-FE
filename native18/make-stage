@@ -21,7 +21,7 @@ SH
  sed -n '19,41p' "$s"
  cat start-body guest/status.sh
  sed -n '337,343p;363,381p' "$s" | sed '/sf_pids=/d; /for sp in /d; /\/system\/bin\/surfaceflinger >/i\    pidof surfaceflinger >/dev/null \&\& exit 3'
- cat gpu/before-desk
+ cat gpu/sgpu-discovery.sh gpu/before-desk
  cat start-tail
 } >stage/guest_start.sh
 for s in stage/*.sh stage/linux/*.sh;do sh -n "$s";done
