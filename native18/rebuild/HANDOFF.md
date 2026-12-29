@@ -1,3 +1,5 @@
+> See [Alpha 3](ALPHA3.md) for the current OneOS controller, upgrade and test report. The Alpha 2 notes below describe its baseline.
+
 # OneLinux-FE 0.20 alpha 2 · SM-X520
 
 This branch builds on native18-frame-audit baf3c2e10f2a80093b9d0c04f2e875f021161669. Keep the two projects separate. The [driver](https://github.com/Floppa-is-cool/RadeonSI-x540-Linux/tree/47a069c1e9fff779f13ed8064c0bee15f478f47e/desktop) is exp1.6 with experimental XImage transport. Alpha 11.1 validated native D24 offscreen and saved-frame CPU replay on the owner's tablet. No live hardware desktop was verified. The unavailable 0.19 image and original 0.16.1 APK are unnecessary for this reconstruction.

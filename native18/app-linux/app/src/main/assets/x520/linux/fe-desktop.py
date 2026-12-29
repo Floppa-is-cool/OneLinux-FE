@@ -22,6 +22,19 @@ def shell_hints(tree):
             sp.run(common+['-f',prop,'32a','-set',prop,prop+'_DOCK'],check=True,timeout=20)
         print('Shell window',match[2],old.strip(),sp.check_output(common+[prop],text=True,timeout=20).strip(),flush=True)
 
+def panel_state(tree):
+    state={'dock':False,'wingpanel':False}
+    for line in tree.splitlines():
+        m=re.search(r'^\s*(0x[0-9a-f]+).*?\("io[.]elementary[.](dock|wingpanel)" .*?\)\s+(\d+)x(\d+)[+-]\d+[+-]\d+\s+([+-]\d+)([+-]\d+)',line)
+        if not m:continue
+        xid,kind=m[1],m[2]
+        w,h,x,y=map(int,m.groups()[2:])
+        if w<40 or h<10:continue
+        if kind=='wingpanel' and (w<2200 or x>4 or abs(y)>4 or h<18 or h>128):continue
+        result=sp.run(['xwininfo','-id',xid],capture_output=True,text=True,timeout=8)
+        if result.returncode==0 and 'IsViewable' in result.stdout:state[kind]=True
+    return state
+
 def session():
     children=[]
     wm=None
@@ -76,16 +89,21 @@ show-percentage=true
         sp.run(['glib-compile-schemas','--strict',str(schemas)],check=True,timeout=12)
         wm=spawn('env','-u','DBUS_SYSTEM_BUS_ADDRESS','GSETTINGS_SCHEMA_DIR='+str(schemas),'NO_AT_BRIDGE=1' ,'gala','--x11','--sm-disable')
         deadline=time.monotonic()+170
+        ready_since=None
+        last_panel_check=0
         while not (run/'stop').exists():
             if bus.poll() is not None or wm.poll() is not None:
                 raise RuntimeError('WM or guest bus exited')
             if not (run/'ready').exists():
                 result=sp.check_output(['xprop','-root','_NET_SUPPORTING_WM_CHECK'],text=True,timeout=20)
                 tree=sp.check_output(['xwininfo','-root','-tree'],text=True,timeout=20)
-                panels=all(any('io.elementary.'+app in line and
-                      re.search(r'\b[1-9]\d+x[1-9]\d+[-+]',line) and '10x10+' not in line and ' 1x1+' not in line
-                      for line in tree.splitlines()) for app in ('wingpanel','dock'))
-                if 'window id' in result and panels:
+                shell=panel_state(tree)
+                wm_ready='window id' in result and shell['dock']
+                if wm_ready and ready_since is None:ready_since=time.monotonic()
+                if wm_ready and (shell['wingpanel'] or time.monotonic()-ready_since>=20):
+                    if not shell['wingpanel']:
+                        (run/'backup-bar').touch()
+                    print('OE_SHELL Dock mapped, top bar='+('Wingpanel' if shell['wingpanel'] else 'FE backup'),flush=True)
                     shell_hints(tree)
                     spawn('io.elementary.settings-daemon')
                     spawn('/usr/libexec/gsd-xsettings')
@@ -93,6 +111,12 @@ show-percentage=true
                     spawn('/usr/bin/python3','-B','/tmp/fe-panel.py')
                     (run/'ready').touch()
                 elif time.monotonic()>deadline: raise RuntimeError('WM timeout')
+            elif (run/'backup-bar').exists() and time.monotonic()-last_panel_check>=5:
+                last_panel_check=time.monotonic()
+                tree=sp.check_output(['xwininfo','-root','-tree'],text=True,timeout=12)
+                if panel_state(tree)['wingpanel']:
+                    (run/'backup-bar').unlink(missing_ok=True)
+                    print('OE_SHELL Wingpanel ready, hiding backup bar',flush=True)
             for p in children:
                 if p.poll() is not None and not hasattr(p,'reported'):
                     print('Service exited',p.args,p.returncode,flush=True)

@@ -1,7 +1,7 @@
 <div align="center">
 
 # OneLinux FE
-[0.20 alpha 2 · ARM64 rebuild and experimental RadeonSI test](native18/rebuild/HANDOFF.md)
+[0.20 alpha 3 · OneOS takeover and optional RadeonSI desktop](native18/rebuild/ALPHA3.md)
 
 
 **One tablet. Multiple operating systems.**
@@ -45,7 +45,7 @@ Instead of completely replacing Android, OneLinux FE utilizes the existing Andro
 
 elementary OS is the first Linux distribution implementation in OneLinux FE, featuring the Pantheon desktop environment.
 
-**This development branch** · [0.20 alpha 2 and current test limits](native18/rebuild/HANDOFF.md)
+**This development branch** · [0.20 alpha 3 and current test limits](native18/rebuild/ALPHA3.md)
 
 ## Device compatibility
 

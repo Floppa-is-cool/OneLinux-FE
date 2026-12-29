@@ -147,7 +147,7 @@ class SettingsFragment:Fragment(){
             DeviceGate.reason(a)?.let{a.notice("Device",it)}?:startActivity(Intent(a,SetupProgressActivity::class.java))
         }
         Presets.more(c,a)
-        PrebootCards.row(PrebootCards.section(c),"About","OneLinux-FE 0.18 • Mayo • Independent engineering build",true){
+        PrebootCards.row(PrebootCards.section(c),"About","OneLinux-FE 0.20 α3 • Mayo • Independent engineering build",true){
             a.notice("OneLinux-FE • elementary OS","SM-X520 compatibility fork of crisazas/OneOS, based on OneLineage by WeWaffles. Experimental. Host tests only. OneOS Authors, Apache 2.0. The elementary icon and license are in assets/credits.")
         }
         return scroll

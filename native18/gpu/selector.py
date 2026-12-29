@@ -75,12 +75,22 @@ def check_render_node(prefix,node):
         meta=Path('/sys/dev/char/226:128/device/drm/renderD128/dev')
         if meta.read_text().strip()!=ident:
             raise RuntimeError('SGPU metadata mismatch')
+        c.set_errno(0)
         kind=classify(fd)
         print(f'OE_GPU libdrm {ident} node_type={kind} expected=2 uid={os.getuid()}',flush=True)
         if kind!=2:
-            raise RuntimeError('libdrm did not identify a render node')
+            raise RuntimeError(f'libdrm did not identify a render node errno={c.get_errno()}')
     finally:
         os.close(fd)
+
+def evidence(label,output):
+    if isinstance(output,bytes):output=output.decode(errors='replace')
+    lines=(output or '').splitlines()
+    # Do not lose the causal failure if teardown is noisy.
+    first=next((i for i,line in enumerate(lines) if 'failed' in line.lower() or line.startswith('FAIL ')),len(lines))
+    begin=max(0,first-8) if first<len(lines) else max(0,len(lines)-24)
+    for line in lines[begin:begin+24]:
+        print('OE_GPU',label,line[:240],flush=True)
 
 def desktop_trial(run, probe=trial, prefix=Path('/opt/x540')):
     """X11 CPU transport, direct SGPU rendering. Stop on the first failure."""
@@ -103,25 +113,33 @@ def desktop_trial(run, probe=trial, prefix=Path('/opt/x540')):
              MESA_SHADER_CACHE_DISABLE='true',mesa_glthread='false',GALLIUM_THREAD='0',
              AMD_DEBUG='notiling',LIBGL_KOPPER_DISABLE='1')
     def check(cmd,marker):
-        print('OE_GPU checking',cmd[0].name,*cmd[1:2],flush=True)
+        if (run/'stop').exists():raise RuntimeError('Session ended before next GPU operation')
+        label=cmd[1] if cmd[0].name=='device' else cmd[0].name
+        print('OE_GPU checking',label,flush=True)
         try:
             result=sp.run(cmd,env={**os.environ,**env},stdout=sp.PIPE,stderr=sp.STDOUT,
-                          text=True,timeout=25)
-        except sp.TimeoutExpired:
-            raise RuntimeError('GPU timeout. Stop. No retry.')
+                          text=True,errors='replace',timeout=25)
+        except sp.TimeoutExpired as e:
+            evidence(label,e.output)
+            raise RuntimeError(label+' timeout. Stop. No retry.')
         if result.returncode or marker not in result.stdout.splitlines():
-            print(result.stdout[-1200:],flush=True)
-            raise RuntimeError('GPU check stopped at '+marker)
+            evidence(label,result.stdout)
+            print('OE_GPU stopped',label,'exit='+str(result.returncode),flush=True)
+            raise RuntimeError(f'{label} stopped (exit {result.returncode}). See preceding evidence.')
         print('OE_GPU',marker,flush=True)
     node='/dev/dri/renderD128'
     check([prefix/'bin/device','eligible',node],'ELIGIBILITY failures=0')
-    check_render_node(prefix,node)
+    try:check_render_node(prefix,node)
+    except OSError as e:
+        print('OE_GPU node failure',e,flush=True)
+        raise
     check([prefix/'bin/device','buffers',node],'PASS GFX COPY_DATA fence and guarded readback')
     check([prefix/'bin/render',node],'PASS draw 4096 pixels')
     check([prefix/'bin/live'],'PASS live EGL X11 X4FB 16384 pixels')
+    if (run/'stop').exists():raise RuntimeError("Stopped before GLX")
     try:name=probe(env)
-    except sp.CalledProcessError as e:
-        print(e.output[-1200:],flush=True)
+    except (sp.CalledProcessError,sp.TimeoutExpired) as e:
+        evidence('GLX',e.output)
         raise RuntimeError('GLX swap or shader test failed. Stop.')
     if not name.startswith(RENDERER): raise RuntimeError('Unexpected GLX renderer '+name)
     print('OE_GPU Xclipse desktop trial. X11 CPU presentation. No DRI3.',flush=True)

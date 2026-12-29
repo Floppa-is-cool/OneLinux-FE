@@ -59,7 +59,7 @@ orig=orig.replace('    launch)', '    preflight|launch)')
 orig=orig.replace('        mkdir -p "$STAGE/data"',"""        [ -x /data/adb/ksu/bin/resetprop ] || [ -x /data/adb/ap/bin/resetprop ] || [ -x /debug_ramdisk/resetprop ] || [ -x /sbin/resetprop ] || command -v resetprop >/dev/null || die "Root manager resetprop missing"
         if [ "$cmd" = preflight ]; then echo "OK:preflight"; exit 0; fi
         mkdir -p "$STAGE/data" """)
-orig=orig.replace("ONEOS_RETURN_MODE=inplace exec", "ONEOS_SPLASH_COMPONENT=com.oneos.linux.x520.nativeport/com.fahadali.oneos.ui.GapSplashActivity ONEOS_RETURN_MODE=inplace exec")
+orig=orig.replace("ONEOS_RETURN_MODE=inplace exec", "ONEOS_SPLASH_COMPONENT=com.oneos.linux.x520.nativeport.alpha3/com.fahadali.oneos.ui.GapSplashActivity ONEOS_RETURN_MODE=inplace exec")
 libs=assets.parent/'jniLibs/arm64-v8a'
 before=Path('gpu/before-launch').read_text()
 for k,f in [('SERVER','liboevtest.so'),('RENDERER','libvirglrenderer.so')]:
@@ -75,7 +75,7 @@ def hashes(data):
 current=hashes(manifest)
 update=Path('compat/upgrade.sh.in').read_text()
 legacy=[]
-for version in ('11','12','13','15','16','17','171','180','190','192','194','201'):
+for version in ('11','12','13','15','16','17','171','180','190','192','194','201','202'):
  b=Path('compat/v'+version+'.sha256').read_bytes()
  update=update.replace('@OLD'+version+'@',hashlib.sha256(b).hexdigest())
  prev=hashes(b.decode())
@@ -96,13 +96,7 @@ case "$cmd" in''',1)
 r=r.replace('    status)\n','    status)\n        if [ -e "$STAGE" ] || [ -L "$STAGE" ]; then own_stage; fi\n')
 r=r.replace('kde|omarchy|cosmic','pantheon').replace('auto|turnip|hybris|zink|sw','sw|virgl|radeonsi').replace('ro|rw|0','0').replace('60|90|120','60|90')
 r=r.replace('kwin)          target="$LOGDIR/kwin.log"','kwin)          target="$LOGDIR/display.log"')
-r=r.replace('gpu-choice)    target="$LOGDIR/gpu-choice.txt" ;;','''gpu-choice)
-                target="$LOGDIR/session-inner.log"
-                [ -f "$target" ] && [ ! -L "$target" ] || { echo "No Linux session log yet"; exit 0; }
-                report=$("$BB" grep -aE '^OE_HOME |^OE_GPU |^X520 GLX |^Rejected VirGL |^VirGL draw |Failed to (compile|link) GLSL|^RuntimeError: ' "$target" | "$BB" cut -c1-240 | "$BB" tail -n 25)
-                echo "${report:-No renderer recorded in the last session}"
-                exit 0 ;;
-''')
+r=r.replace('gpu-choice)    target="$LOGDIR/gpu-choice.txt" ;;','gpu-choice)\n'+Path('gpu/session-report').read_text())
 assert 'gpu-choice.txt' not in r
 p.write_text(r.replace('@INDEX@',v).replace('@IMAGE@',rawsha).replace('@BYTES@',str(raw.stat().st_size)))
 print(v,rawsha)

@@ -7,7 +7,7 @@
             libdir=${2:-}
             case "$libdir" in /data/app/*/lib/arm64) ;; *) die "Missing installed bridge";; esac
             case "$libdir" in *[!A-Za-z0-9_=/~.+-]*|*..*) die "Unsafe library path";; esac
-            pkg=$(cmd package path --user 0 com.oneos.linux.x520.nativeport) || die "Cannot locate application"
+            pkg=$(cmd package path --user 0 com.oneos.linux.x520.nativeport.alpha3) || die "Cannot locate application"
             [ "$pkg" = "package:${libdir%/lib/arm64}/base.apk" ] || die "Installation path mismatch"
             [ "$(digest "$libdir/liboevtest.so")" = @SERVER@ ] &&
             [ "$(digest "$libdir/libvirglrenderer.so")" = @RENDERER@ ] || die "VirGL library mismatch"

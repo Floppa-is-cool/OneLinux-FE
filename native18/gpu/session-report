@@ -1,0 +1,16 @@
+                target="$LOGDIR/session-inner.log"
+                [ -f "$target" ] && [ ! -L "$target" ] || { echo "No Linux session log yet"; exit 0; }
+                report=$("$BB" grep -aE '^OE_(HOME|GPU|SESSION|SHELL) |^X520 GLX |^Rejected VirGL |^VirGL draw |Failed to (compile|link) GLSL|^(RuntimeError|PermissionError|OSError|TimeoutError|FileNotFoundError): |amdgpu_get_auth|^FAIL |^(_?amdgpu_|libdrm:)' "$target" | "$BB" cut -c1-300 | "$BB" tail -n 80)
+                echo "${report:-No renderer recorded in the last session}"
+                case "$report" in
+                    *'amdgpu_get_auth'*)
+                        echo "AMDGPU authentication failed. Check node_type and the libdrm error above. Stop here." ;;
+                    *'OE_GPU stopped buffers'*)
+                        echo "Buffer check stopped. Keep the last BEGIN and first failure. Do not retry." ;;
+                    *'OE_GPU RadeonSI selected'*)
+                        case "$report" in
+                            *'OE_GPU libdrm 226:128 node_type=2 '*) ;;
+                            *) echo "No accepted libdrm render node in this report. Confirm the shared stage version." ;;
+                        esac ;;
+                esac
+                exit 0 ;;

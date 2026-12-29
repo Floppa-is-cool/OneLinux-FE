@@ -2,7 +2,7 @@
 snapshot
 X400_HZ=$ONEOS_HZ
 export X400_HZ X400_NOFD=1
-$BB chroot "$R" /bin/sh /tmp/session-inner.sh "$FE_GPU" 3<"$INPUT_TOUCH" 4<"$INPUT_PEN" >"$D/logs/session-inner.log" 2>&1 &
+$BB chroot "$R" /bin/sh /tmp/session-inner.sh "$FE_GPU" 3<"$INPUT_TOUCH" 4<"$INPUT_PEN" >>"$D/logs/session-inner.log" 2>&1 &
 DESK=$!
 n=0
 while [ "$n" -lt 120 ]; do

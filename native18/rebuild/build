@@ -30,7 +30,7 @@ bash rebuild/finish "$T/root" out/extra "$T/x540"
 bash rebuild/image "$T/root" "$raw"
 bash rebuild/pair "$raw" "$U"
 (cd app-linux && gradle --no-daemon --max-workers=4 -Pkotlin.incremental=false :app:assembleDebug)
-apk=out/OneLinux-FE-0.20-alpha2.apk
+apk=out/OneLinux-FE-0.20-alpha3.apk
 cp app-linux/app/build/outputs/apk/debug/app-debug.apk "$apk"
 python3 -B tests/pair18.py "$apk" "$raw" "$U"
 "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"

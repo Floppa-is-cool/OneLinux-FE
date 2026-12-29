@@ -95,7 +95,7 @@ class SystemsFragment:Fragment(){
                 v.findViewById<View>(R.id.systems_more).setOnClickListener{anchor->
                     PopupMenu(a,anchor).apply{
                         menu.add("Details").setOnMenuItemClickListener{
-                            a.notice(name,if(host)"Android 17 • SM-X520" else "Pantheon • ARM64 • 2304 × 1440\nSoftware rendering. Unverified on tablet.\nThe original switcher stops Android apps and temporarily weakens SELinux protection.")
+                            a.notice(name,if(host)"Android 17 • SM-X520" else "Pantheon • ARM64 • 2304 × 1440\nSoftware by default. RadeonSI available for one start.\nThe original switcher stops Android apps and temporarily weakens SELinux protection.")
                             true
                         }
                         if(!host)menu.add("Desktop pictures").setOnMenuItemClickListener{a.gallery();true}

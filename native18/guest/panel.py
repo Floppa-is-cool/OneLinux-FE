@@ -85,6 +85,12 @@ for title,command in [('Code','io.elementary.code'),('Calculator','gnome-calcula
     button=Gtk.Button(label=title)
     button.connect('clicked',open_app,[command])
     tools.add(button)
+clients=Gtk.Box(spacing=10,homogeneous=True)
+box.add(clients)
+for title in ['Web','Maps','Music','Videos']:
+    button=Gtk.Button(label=title)
+    button.connect('clicked',open_app,['/usr/bin/python3','/opt/fe/apps.py',title])
+    clients.add(button)
 # Use the two halves of this narrow divider as a known composite signature.
 strip=Gtk.Box(homogeneous=True)
 box.add(strip)
@@ -103,6 +109,34 @@ def leave(*_):
 b=Gtk.Button(label='Switch to One UI…')
 b.connect('clicked',leave)
 box.add(b)
+# The session window remains reachable from the backup bar.
+if (run/'backup-bar').exists():
+    window.connect('delete-event',lambda *_: window.hide() or True)
+    bar=Gtk.Window(title='OneLinux-FE Applications')
+    bar.set_type_hint(Gdk.WindowTypeHint.DOCK)
+    bar.set_decorated(False)
+    bar.set_keep_above(True)
+    bar.set_skip_taskbar_hint(True)
+    bar.stick()
+    bar.set_default_size(Gdk.Screen.get_default().get_width(),36)
+    bar.move(0,0)
+    actions=Gtk.Box(spacing=8)
+    bar.add(actions)
+    for title,fn in [('Applications',applications),('Files',lambda *_:open_app(None,['io.elementary.files'])),
+                     ('Terminal',lambda *_:open_app(None,['io.elementary.terminal'])),
+                     ('Session',lambda *_:window.present())]:
+        btn=Gtk.Button(label=title)
+        btn.connect('clicked',fn)
+        actions.add(btn)
+    exit_button=Gtk.Button(label='Switch to One UI')
+    exit_button.connect('clicked',leave)
+    actions.pack_end(exit_button,False,False,0)
+    bar.show_all()
+    def prefer_native():
+        if (run/'backup-bar').exists():return True
+        bar.hide()
+        return False
+    GLib.timeout_add_seconds(2,prefer_native)
 window.show_all()
 def visible():
     import os

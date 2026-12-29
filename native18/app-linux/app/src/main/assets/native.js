@@ -38,9 +38,22 @@
  $('label[for="prefPreview"] small').textContent='Boot animation and pictures • No root';
  $('label[for="prefSession"] small').textContent='Hardware report or OneLinux-FE logs';
  document.querySelectorAll('p,small,span').forEach(function(e){
-   if(!e.children.length)e.textContent=e.textContent.replace('OneOS 0.11','OneLinux-FE 0.18 • Mayo').replace('This switcher previews elementary OS and One UI 9 without restarting your device.','Independent Galaxy Tab S10 FE test build. Switching closes Android applications.');
+   if(!e.children.length)e.textContent=e.textContent.replace('OneLinux-FE 0.18','OneLinux-FE 0.20 α3').replace('This switcher previews elementary OS and One UI 9 without restarting your device.','Independent Galaxy Tab S10 FE test build. Switching closes Android applications.');
  });
- const routes={prefSetup:'setup',prefDevice:'hardware',prefCleanup:'cleanup',prefSession:'logs',prefRate:'rate',prefReturn:'return'};
+ const row=$('label[for="prefRate"]').cloneNode(true);
+ row.htmlFor='feRadeon';
+ row.tabIndex=0;
+ row.setAttribute('role','switch');
+ row.querySelector('.glyph').innerHTML='<svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM8 2v3m8-3v3M8 19v3m8-3v3M2 8h3m-3 8h3m14-8h3m-3 8h3"/></svg>';
+ row.children[1].innerHTML='Enable RadeonSI<small></small>';
+ window.feRenderer=function(on){
+   row.setAttribute('aria-checked',String(on));
+   row.querySelector('small').textContent=on?'On • next desktop start only':'Off • experimental Xclipse 540';
+ };
+ row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click();}});
+ $('label[for="prefRate"]').after(row);
+ window.feRenderer(!!device.radeon);
+ const routes={feRadeon:'radeon',prefSetup:'setup',prefDevice:'hardware',prefCleanup:'cleanup',prefSession:'logs',prefRate:'rate',prefReturn:'return'};
  document.addEventListener('click',function(e){
    var l=e.target.closest('label.entry');if(!l)return;
    var act=routes[l.htmlFor];if(!act)return;

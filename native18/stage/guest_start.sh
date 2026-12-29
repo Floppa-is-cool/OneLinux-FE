@@ -172,6 +172,11 @@ done
 # Registered Android server, running as the same non-root identity as Pantheon.
 # The shared endpoint is one filesystem socket in this session's private tmpfs.
 FE_GPU=0
+# Keep mount failures visible even before the guest supervisor can write a log.
+session_log="$D/logs/session-inner.log"
+[ ! -L "$session_log" ] || exit 3
+echo "OE_SESSION Alpha 3 OneOS requested=$ONEOS_GPU" >"$session_log"
+node_step(){ echo "OE_GPU $*" >>"$session_log"; }
 if [ "$ONEOS_GPU" = virgl ]; then
     if [ -f "$LSTAGE/fe-libs" ] && [ ! -L "$LSTAGE/fe-libs" ]; then
         libs=$(cat "$LSTAGE/fe-libs")
@@ -194,6 +199,7 @@ chmod 444 "$R/run/oe-machine-id"
 [ -f "$R/etc/machine-id" ] && [ ! -L "$R/etc/machine-id" ] || exit 3
 "$BB" mount --bind "$R/run/oe-machine-id" "$R/etc/machine-id"
 if [ "$ONEOS_GPU" = radeonsi ]; then
+    node_step "checking SGPU host identity 226:128"
     [ -c /dev/dri/renderD128 ] && grep -qx DRIVER=sgpu /sys/class/drm/renderD128/device/uevent || exit 3
     # libdrm identifies render fds through sysfs before amdgpu initialization.
     # Only export the verified render object's metadata, never the full device tree.
@@ -202,19 +208,22 @@ if [ "$ONEOS_GPU" = radeonsi ]; then
     [ "$(cat "$sgpu_src/dev")" = 226:128 ] || exit 3
     [ "$(readlink -f "$sgpu_src")" = "$(readlink -f /sys/class/drm/renderD128)" ] || exit 3
     (umask 022; mkdir -p "$sgpu_dst" "$R/dev/dri")
+    node_step "binding SGPU render metadata read-only"
     "$BB" mount --bind "$sgpu_src" "$sgpu_dst"
     "$BB" mount -o remount,bind,ro,nosuid,nodev,noexec "$sgpu_src" "$sgpu_dst"
     [ "$(cat "$sgpu_dst/dev")" = 226:128 ] || exit 3
+    node_step "binding renderD128"
     : > "$R/dev/dri/renderD128"
     "$BB" mount --bind /dev/dri/renderD128 "$R/dev/dri/renderD128"
     [ -c "$R/dev/dri/renderD128" ] || exit 3
+    node_step "SGPU metadata and device mounted"
     FE_GPU=2
 fi
 [ "$n" -lt 50 ] || exit 3
 snapshot
 X400_HZ=$ONEOS_HZ
 export X400_HZ X400_NOFD=1
-$BB chroot "$R" /bin/sh /tmp/session-inner.sh "$FE_GPU" 3<"$INPUT_TOUCH" 4<"$INPUT_PEN" >"$D/logs/session-inner.log" 2>&1 &
+$BB chroot "$R" /bin/sh /tmp/session-inner.sh "$FE_GPU" 3<"$INPUT_TOUCH" 4<"$INPUT_PEN" >>"$D/logs/session-inner.log" 2>&1 &
 DESK=$!
 n=0
 while [ "$n" -lt 120 ]; do

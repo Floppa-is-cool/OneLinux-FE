@@ -20,15 +20,15 @@ class LogViewerActivity : AppCompatActivity() {
     private lateinit var stageManager: LinuxStageManager
     private lateinit var logContent: TextView
     private val ioExecutor = Executors.newSingleThreadExecutor()
-    private var activeKey: String = "takeover"
+    private var activeKey: String = "gpu-choice"
 
     private val logEntries = listOf(
+        "gpu-choice" to "Session summary",
         "takeover" to "takeover.log",
         "session-inner" to "session-inner",
         "kwin" to "display.log",
         "dex" to "DeX",
         "privd" to "privd",
-        "gpu-choice" to "GPU",
         "fsck" to "fsck",
     )
 

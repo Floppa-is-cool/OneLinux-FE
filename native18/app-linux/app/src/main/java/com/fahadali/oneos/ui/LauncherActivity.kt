@@ -15,12 +15,12 @@ class LauncherActivity:EdgeToEdgeActivity(){
     private lateinit var web:WebView
     private val busy=AtomicBoolean(false)
     private val base="https://appassets.androidplatform.net/"
-    private val allowed=setOf("pictures","elementary","hardware","setup","logs","rate","cleanup","return")
+    private val allowed=setOf("pictures","elementary","hardware","radeon","setup","logs","rate","cleanup","return")
     private inner class Bridge{
         @JavascriptInterface fun tablet():String = org.json.JSONObject()
             .put("model",android.os.Build.MODEL)
             .put("build",android.os.Build.DISPLAY.substringAfterLast('.'))
-            .put("hz",options.refreshHz).toString()
+            .put("radeon",GpuBridge.nativeTrial(this@LauncherActivity)).put("hz",options.refreshHz).toString()
         @JavascriptInterface fun open(action:String):Boolean{
             if(action !in allowed || !busy.compareAndSet(false,true))return false
             runOnUiThread{
@@ -30,6 +30,7 @@ class LauncherActivity:EdgeToEdgeActivity(){
                             "pictures"->gallery()
                             "hardware"->startActivity(Intent(this@LauncherActivity,HardwareActivity::class.java))
                             "cleanup"->cleanup()
+                            "radeon"->rendererSetting()
                             "rate"->chooseRate{syncRate()}
                             "logs"->reports()
                             "return"->notice("Return to One UI","Before switching, use Back. During the guest session, open Applications → Switch to One UI, then confirm. You can also hold both volume buttons for 3 seconds. If the tablet stays frozen, hold Side and Volume Down for more than 7 seconds. Unsaved work can be lost.")
@@ -47,6 +48,21 @@ class LauncherActivity:EdgeToEdgeActivity(){
             }
             return true
         }
+    }
+    private fun syncRenderer(){
+        web.evaluateJavascript("window.feRenderer && window.feRenderer("+GpuBridge.nativeTrial(this)+")",null)
+    }
+    private fun rendererSetting(){
+        DeviceGate.reason(this)?.let{notice("Unsupported tablet",it);return}
+        val armed=GpuBridge.nativeTrial(this)
+        AlertDialog.Builder(this).setTitle(if(armed)"Disable RadeonSI?" else "Enable RadeonSI?")
+            .setMessage(if(armed)"Use software for the next desktop start." else
+                "Use native Xclipse 540 for one OneOS desktop start. This turns off VirGL. Linux checks buffers, EGL and GLX before starting Pantheon. A failure stops the session. Save work first. The tablet may freeze. Never repeat a hung trial.")
+            .setPositiveButton(if(armed)"Disable" else "Enable once"){_,_->
+                val ok=if(armed)GpuBridge.consume(this) else GpuBridge.arm(this)
+                if(!ok)notice("Settings","Could not save your selection.")
+                syncRenderer()
+            }.setNegativeButton("Cancel",null).show()
     }
     private fun reports(){
         AlertDialog.Builder(this).setTitle("Last session")
@@ -105,6 +121,7 @@ class LauncherActivity:EdgeToEdgeActivity(){
     override fun onResume(){
         super.onResume()
         syncRate()
+        syncRenderer()
     }
     override fun onDestroy(){
         (web.parent as? android.view.ViewGroup)?.removeView(web)

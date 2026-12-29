@@ -50,8 +50,14 @@ with sync_playwright() as pw:
   assert p.locator('.hz90').is_visible() and not p.locator('.hz60').is_visible()
   assert p.locator('.systemList h3').inner_text().lower()=='system'
   p.screenshot(path='out/settings%d.png'%w)
+  r=p.locator('label[for="feRadeon"]')
+  assert r.is_visible() and r.get_attribute('aria-checked')=='false'
+  tap('feRadeon')
+  assert p.evaluate("calls.pop()")=='radeon'
+  p.evaluate("feRenderer(true)")
+  assert 'next desktop start' in r.inner_text() and r.get_attribute('aria-checked')=='true'
   tap('prefAbout')
-  assert '0.18' in p.locator('.paneAbout').inner_text()
+  assert '0.20 α3' in p.locator('.paneAbout').inner_text()
   assert p.evaluate('androidBack()')
   p.wait_for_timeout(350)
   for key in ['prefDevice','prefSetup','prefCleanup','prefSession','prefRate','prefReturn']:tap(key)

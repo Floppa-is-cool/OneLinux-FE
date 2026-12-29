@@ -98,7 +98,7 @@ class HardwareActivity:EdgeToEdgeActivity(),SensorEventListener{
         }
         body.addView(pad,-1,dp(126))
         action("Test Xclipse bridge · no root"){bridgeTest()}
-        action("Try RadeonSI · next desktop start"){
+        action("Enable RadeonSI · next start only"){
             if(!testing)androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Experimental RadeonSI desktop")
                 .setMessage("Save all work. Test software first. This runs live EGL and GLX checks before starting Gala and apps with native RadeonSI. X11 copies frames on the CPU. The tablet may freeze or reboot. The standard OneOS switch requests permissive SELinux during the session. Do not retry a failed or hung trial.")
                 .setPositiveButton("Enable once"){_,_->if(GpuBridge.arm(this))put("Linux renderer",testState) else notice("Trial unavailable","Preference was not saved.")}
