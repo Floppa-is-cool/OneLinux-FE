@@ -80,7 +80,12 @@ def presentation(env):
         env['G_RESOURCE_OVERLAYS'] = ':'.join(
             '/io/elementary/desktop/gala/shaders/'+f+'=/run/one-elementary/'+f
             for f in ('box-blur.frag','rounded-corners.frag'))
-        sp.run([sys.executable,'-I',kit/'render_check.py'],env=env,timeout=25,check=True)
+        from selector import verified_zink
+        output=sp.check_output([sys.executable,'-I',kit/'render_check.py'],env=env,timeout=25,text=True)
+        print(output,flush=True)
+        (renderer,)=[line[10:] for line in output.splitlines() if line.startswith('OE_RENDER ')]
+        if not verified_zink(renderer):
+            raise RuntimeError('Unexpected Zink renderer '+renderer)
     finally:
         for child in (frames,server):
             if child is not None:

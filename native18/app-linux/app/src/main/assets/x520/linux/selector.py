@@ -205,9 +205,14 @@ def zink_trial(run, probe=trial):
     except (sp.CalledProcessError,sp.TimeoutExpired) as e:
         evidence('GLX',e.output)
         raise
-    label=name.lower()
-    if not ('zink' in label and 'radv' in label and
-            ('titan' in label or ('xclipse' in label and '540' in label))) or any(
-            x in label for x in ('llvmpipe','lavapipe','softpipe','software','swiftshader')):
+    if not verified_zink(name):
         raise RuntimeError('Unexpected Zink renderer '+name)
     return env,name
+
+def verified_zink(name):
+    """Check GLX after the Vulkan probe verifies the only exposed GPU."""
+    label=name.lower()
+    return ('zink' in label and 'radv' in label and
+            ('radv ariel' in label or 'radv titan' in label or
+             ('xclipse' in label and '540' in label)) and
+            not any(x in label for x in ('llvmpipe','lavapipe','softpipe','software','swiftshader')))

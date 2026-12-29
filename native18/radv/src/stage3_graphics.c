@@ -1,5 +1,5 @@
 /*
- * Stage 3, one step per run, on the GRAPHICS queue (Xclipse context init + TITAN register remap):
+ * Stage 3, one step per run, on the GRAPHICS queue (Xclipse context initialization):
  *   gfxempty  submit an empty command buffer; the GPU only runs the graphics preamble
  *   triangle  clear a 256x256 RGBA8 image to blue, draw one orange triangle (no depth, no vertex
  *             buffers), copy it to a host-visible buffer, check pixels, write stage3.ppm

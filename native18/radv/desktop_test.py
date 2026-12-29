@@ -30,7 +30,14 @@ def execute(run,renderer,fail=None):
 
 for step in [None,*range(1,9)]:
     with tempfile.TemporaryDirectory() as d:
-        execute(Path(d),'zink Vulkan 1.4(AMD Radeon Graphics (RADV TITAN))',step)
+        execute(Path(d),'zink Vulkan 1.4(AMD Radeon Graphics (RADV ARIEL))',step)
 with tempfile.TemporaryDirectory() as d:
     execute(Path(d),'zink Vulkan 1.4(llvmpipe)')
 print('PASS mock desktop selection, all eight stops and software GLX rejection')
+
+for model in ['RADV ARIEL', 'RADV TITAN', 'Xclipse 540 (RADV)']:
+    assert selector.verified_zink('zink Vulkan 1.4('+model+')')
+for name in ['zink RADV NAVI', 'AMD Radeon Graphics (RADV ARIEL)',
+             'zink (ARIEL)', 'zink RADV ARIEL (llvmpipe)', 'zink RADV ARIEL lavapipe']:
+    assert not selector.verified_zink(name)
+print('PASS ARIEL, TITAN, Xclipse 540 and negative Zink labels')

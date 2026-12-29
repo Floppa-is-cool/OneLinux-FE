@@ -1,6 +1,5 @@
 /*
- * Stage 2, one step per run, on a COMPUTE-ONLY queue (compute registers sit at their gfx10.3
- * offsets on this GPU, so the TITAN context-register remap is not involved):
+ * Stage 2, one step per run. Prefer a dedicated compute queue.
  *   device   create and destroy a VkDevice; submits nothing
  *   empty    one vkQueueSubmit with no command buffers and a fence (at most a tiny no-op IB)
  *   compute  one vkCmdDispatch of 64 invocations reading uploaded words and writing word*3+7 into a host-visible buffer
@@ -59,7 +58,7 @@ main(int argc, char **argv)
       return 1;
    }
 
-   /* Compute-only family: COMPUTE set, GRAPHICS not set. */
+
    if (er != VK_SUCCESS || !hardware(pd)) return 4;
    uint32_t qn = 0;
    vkGetPhysicalDeviceQueueFamilyProperties(pd, &qn, NULL);
@@ -68,16 +67,18 @@ main(int argc, char **argv)
       qn = 8;
    vkGetPhysicalDeviceQueueFamilyProperties(pd, &qn, qf);
    uint32_t fam = UINT32_MAX;
-   for (uint32_t i = 0; i < qn; i++)
-      if ((qf[i].queueFlags & VK_QUEUE_COMPUTE_BIT) && !(qf[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)) {
-         fam = i;
-         break;
-      }
+   // Select once, before device creation. Never retry a failed queue submission.
+   for (uint32_t i = 0; i < qn; i++) {
+      if (!qf[i].queueCount || !(qf[i].queueFlags & VK_QUEUE_COMPUTE_BIT))
+         continue;
+      fam = i;
+      if (!(qf[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)) break;
+   }
    if (fam == UINT32_MAX) {
-      printf("FAIL no compute-only queue family\n");
+      puts("FAIL no compute-capable queue family");
       return 1;
    }
-   printf("step=%s compute-only queue family=%u\n", step, fam);
+   printf("OE_GPU step=%s compute queue family=%u flags=0x%x\n", step, fam, qf[fam].queueFlags);
 
    const float prio = 1.0f;
    const VkDeviceQueueCreateInfo qci = {.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,

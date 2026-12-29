@@ -75,7 +75,7 @@ def hashes(data):
 current=hashes(manifest)
 update=Path('compat/upgrade.sh.in').read_text()
 legacy=[]
-for version in ('11','12','13','15','16','17','171','180','190','192','194','201','202','203','204'):
+for version in ('11','12','13','15','16','17','171','180','190','192','194','201','202','203','204','205'):
  b=Path('compat/v'+version+'.sha256').read_bytes()
  update=update.replace('@OLD'+version+'@',hashlib.sha256(b).hexdigest())
  prev=hashes(b.decode())

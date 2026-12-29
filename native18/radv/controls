@@ -24,8 +24,8 @@ timeout 30 "${loader[@]}" "$kit/stage2_compute" device || rc=$?
 test "$rc" = 1
 icd "$L/libvulkan_lvp.so"
 reject "$kit/stage2_compute" device
-# Software controls require a universal queue and an explicit software device.
-sed 's/!hardware(pd)/0/;s/ \&\& !(qf\[i\].queueFlags \& VK_QUEUE_GRAPHICS_BIT)//;s/compute-only queue family/universal control queue/' src/stage2_compute.c >"$work/compute.c"
+# Only the disposable controls bypass the hardware identity check.
+sed 's/!hardware(pd)/0/' src/stage2_compute.c >"$work/compute.c"
 sed 's/!hardware(pd)/0/' src/stage3_graphics.c >"$work/triangle.c"
 sed '/if (!zink_radv(r))/d' src/stage4_zink.c >"$work/zink.c"
 cc=(zig cc -target aarch64-linux-gnu.2.38 -O2 -D_GNU_SOURCE -Isrc -Iout -I"$VH/include" -I"$ROOT/opt/x540/include")

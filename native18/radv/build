@@ -25,8 +25,6 @@ compile stage4_zink "$L/libEGL.so.1" "$L/libGLESv2.so.2"
 compile live "$L/libEGL.so.1" "$L/libGL.so.1" "$L/libX11.so.6"
 cd ..
 cp diagnose.py ../gpu/{selector,render_check}.py ../gpu/shaders/*.frag src/{LICENSE,live.NOTICE} "$out"
-sed -i '/renderer=fn.*GL_RENDERER\|renderer=fn.*0x1f01/a\    label=renderer.lower()\n    require("zink" in label and "radv" in label and ("titan" in label or ("xclipse" in label and "540" in label)) and not any(x in label for x in ("llvmpipe","lavapipe","software")),renderer)' "$out/render_check.py"
-grep -q 'label=renderer' "$out/render_check.py"
 (cd "$out"; sha256sum *.so *.txt *.json *.py *.frag LICENSE live.NOTICE live stage2_compute stage3_graphics stage4_zink > SHA256SUMS)
 sed "s/@MANIFEST@/$(sha256sum out/SHA256SUMS | cut -d' ' -f1)/" tablet.sh | sed "/^# INSERT_SGPU_DISCOVERY/r ../gpu/sgpu-discovery.sh" >run.sh
 assets=../app-linux/app/src/main/assets/radv

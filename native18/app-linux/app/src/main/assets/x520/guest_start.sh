@@ -198,7 +198,7 @@ FE_GPU=0
 # Keep mount failures visible even before the guest supervisor can write a log.
 session_log="$D/logs/session-inner.log"
 [ ! -L "$session_log" ] || exit 3
-echo "OE_SESSION RADV 1.2 OneOS requested=$ONEOS_GPU" >"$session_log"
+echo "OE_SESSION RADV 1.3 OneOS requested=$ONEOS_GPU" >"$session_log"
 node_step(){ echo "OE_GPU $*" >>"$session_log"; }
 if [ "$ONEOS_GPU" = virgl ]; then
     if [ -f "$LSTAGE/fe-libs" ] && [ ! -L "$LSTAGE/fe-libs" ]; then

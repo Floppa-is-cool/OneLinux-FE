@@ -8,17 +8,19 @@ helper=(assets/'root/oneos_linux_root.sh').read_text()
 def hashes(path):return dict((name,h) for h,name in (r.split() for r in path.read_text().splitlines()))
 new=hashes(assets/'stage.sha256')
 assert len(new)==49
-for v in ('201','202','203','204'):
+for v in ('201','202','203','204','205'):
     path=Path(f'compat/v{v}.sha256')
     assert hashlib.sha256(path.read_bytes()).hexdigest()+') series='+v+' ;;' in helper
     old=hashes(path)
-    assert new.keys()-old.keys()==({'linux/radv.payload'} if v!='204' else set())
+    assert new.keys()-old.keys()==({'linux/radv.payload'} if v<'204' else set())
     for name in old:
         row,=[r.split() for r in helper.splitlines() if r.startswith(name+' ')]
-        assert row[-1]==new[name] and row[int(v)-206]==old[name]
+        assert row[-1]==new[name] and row[int(v)-207]==old[name]
     changed={k for k in old if old[k]!=new[k]}
-    expected={'guest_start.sh','linux/fe-panel.py','linux/selector.py','linux/fe-session.py'}
-    if v!='204':expected.add('linux/fe-pantheon.sh')
+    expected={'guest_start.sh','linux/selector.py'}
+    if v!='205':expected.update(('linux/fe-panel.py','linux/fe-session.py'))
+    if v>='204':expected.add('linux/radv.payload')
+    if v<'204':expected.add('linux/fe-pantheon.sh')
     if v in ('201','202'):expected.add('linux/fe-desktop.py')
     assert changed==expected,(v,changed)
     print('PASS stage transition',v,sorted(changed))

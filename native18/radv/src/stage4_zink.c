@@ -1,5 +1,5 @@
 /*
- * Stage 4: OpenGL ES through Zink (the system Mesa 26.2.4) on top of the radv-xclipse Vulkan
+ * Stage 4: OpenGL ES through Zink (the system Mesa) on top of the radv-xclipse Vulkan
  * driver, offscreen. EGL surfaceless platform, FBO with an RGBA8 renderbuffer: clear to blue,
  * draw one orange triangle, glReadPixels, check pixels and write stage4.ppm.
  * Run with: env -u LIBGL_ALWAYS_SOFTWARE MESA_LOADER_DRIVER_OVERRIDE=zink VK_DRIVER_FILES=...
@@ -64,7 +64,7 @@ main(void)
    }
    printf("GL_RENDERER = %s\nGL_VERSION  = %s\n", glGetString(GL_RENDERER), glGetString(GL_VERSION));
    const char *r=(const char*)glGetString(GL_RENDERER);
-   if (!zink_radv(r)) return 4;
+   if (!zink_radv(r)) { puts("FAIL expected Zink on hardware RADV"); return 4; }
 
    GLuint rb, fb;
    glGenRenderbuffers(1, &rb);
