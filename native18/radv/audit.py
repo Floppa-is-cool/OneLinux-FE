@@ -51,9 +51,11 @@ with zipfile.ZipFile(sys.argv[1]) as apk:
     stage=apk.read('assets/x520/linux/radv.payload')
     with tarfile.open(fileobj=io.BytesIO(stage),mode='r:gz') as archive:
         for name in ('stage2_compute','stage3_graphics','stage4_zink','live',
-                     'libvulkan_radeon.so','radeon_xclipse_icd.aarch64.json'):
+                     'libgallium-26.1.0.so','libEGL.so.1','libGL.so.1','libGLESv2.so.2',
+                     'libGLESv1_CM.so.1','Mesa-X11.txt','libvulkan_radeon.so','radeon_xclipse_icd.aarch64.json'):
             assert archive.extractfile(name).read()==apk.read(prefix+name),name
     assert apk.read('assets/x520/linux/selector.py')==apk.read(prefix+'selector.py')
+    assert b'OE_GPU Zink XImage' in apk.read(prefix+'libgallium-26.1.0.so')
     print('PASS matching desktop and diagnostic probes, selector and ICD')
     assert sha(apk.read(prefix+'libvulkan_radeon.so'))=='e48b7e67923c4a0f22ccdca75c3bb8dc832333604758afaf2946ab6466d28c94'
     assert json.loads(apk.read(prefix+Path(env['VK_DRIVER_FILES']).name))['ICD']['library_path']=='/tmp/radv/libvulkan_radeon.so'

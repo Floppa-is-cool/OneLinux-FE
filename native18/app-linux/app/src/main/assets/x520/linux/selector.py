@@ -9,6 +9,8 @@ def verified(value):
 def trial(env):
     data=sp.check_output([sys.executable,'-B','/tmp/render_check.py'],env={**os.environ,**env},
                          text=True,timeout=30,stderr=sp.STDOUT)
+    if env.get('FE_ZINK_XIMAGE')=='1':
+        require_ximage(data,'32x32')
     (label,)= [x[10:] for x in data.splitlines() if x.startswith('OE_RENDER ')]
     return label
 def choose(run,requested,probe=trial,*,native=None):
@@ -161,6 +163,16 @@ def desktop_trial(run, probe=trial, prefix=Path('/opt/x540')):
     print('OE_GPU Xclipse desktop trial. X11 CPU presentation. No DRI3.',flush=True)
     return env,name
 
+def ximage_environment():
+    """Private Zink X11 stack for the live test, GLX and the desktop."""
+    return dict(LD_LIBRARY_PATH='/tmp/radv',FE_ZINK_XIMAGE='1',
+                LIBGL_KOPPER_DISABLE='true',LIBGL_KOPPER_DRI2='false')
+
+def require_ximage(output,size):
+    prefix='OE_GPU Zink XImage '+size+' stride='
+    if not any(line.startswith(prefix) for line in output.splitlines()):
+        raise RuntimeError('Missing private Zink XImage transfer '+size)
+
 def zink_trial(run, probe=trial):
     """Gate Gala on this session's own SGPU, Vulkan, EGL, X4FB and GLX results."""
     if os.getuid()!=12000 or os.getenv('DISPLAY')!=':47':
@@ -171,7 +183,7 @@ def zink_trial(run, probe=trial):
     node='/dev/dri/renderD128'
     check_render_node(prefix,node,platform=True)
     for key in ('LIBGL_ALWAYS_SOFTWARE','GALLIUM_DRIVER','VK_ICD_FILENAMES',
-                'VK_INSTANCE_LAYERS','VK_ADD_DRIVER_FILES','MESA_VK_WSI_DEBUG'):
+                'VK_INSTANCE_LAYERS','VK_ADD_DRIVER_FILES','MESA_VK_WSI_DEBUG','FE_ZINK_XIMAGE'):
         os.environ.pop(key,None)
     env=dict(VK_DRIVER_FILES=str(kit/'radeon_xclipse_icd.aarch64.json'),
              MESA_LOADER_DRIVER_OVERRIDE='zink',GALLIUM_DRIVER='zink',
@@ -188,6 +200,8 @@ def zink_trial(run, probe=trial):
         if result.returncode or marker not in result.stdout.splitlines():
             evidence('RADV',result.stdout)
             raise RuntimeError(f'RADV gate failed {cmd[0]} exit={result.returncode}')
+        if cmd[0].name=='live':
+            require_ximage(result.stdout,'64x64')
         for line in result.stdout.splitlines():
             if line.startswith(('OE_GPU ','GL_RENDERER = ')):
                 print('OE_GPU RADV',line[:200],flush=True)
@@ -199,6 +213,10 @@ def zink_trial(run, probe=trial):
                         ('stage3_graphics','triangle'),('stage4_zink','zink')]:
         debug=dict(RADV_XCLIPSE_LOG='1',VK_LOADER_DEBUG='error,warn',RADV_DEBUG='startup') if step=='device' else {}
         gate([kit/binary,step],'PASS '+step,**debug)
+    # Preserve the image's verified offscreen Zink. Use the same mapped
+    # transfer for live EGL, GLX and every subsequent Pantheon process.
+    env.update(ximage_environment())
+    print('OE_GPU Mesa 26.1 Zink XImage selected for Xvfb',flush=True)
     gate([kit/'live'],'PASS live EGL X11 X4FB 491520 pixels',65)
     if (run/'stop').exists():raise RuntimeError('Stopped before GLX')
     try:name=probe(env)

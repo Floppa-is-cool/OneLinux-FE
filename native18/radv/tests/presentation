@@ -19,6 +19,9 @@ sed -e 's/CHECK(zink_radv(r));/CHECK(strstr(r,"zink") \&\& strstr(r,"llvmpipe"))
 zig cc -target aarch64-linux-gnu.2.38 -O2 -g0 -D_GNU_SOURCE -Isrc \
     -I"$ROOT/opt/x540/include" -I"$X/include" "$work/live.c" \
     "$L/libEGL.so.1" "$L/libGL.so.1" "$L/libX11.so.6" -o "$work/live"
+zig cc -target aarch64-linux-gnu.2.38 -O2 -g0 -D_GNU_SOURCE \
+    -I"$ROOT/opt/x540/include" -I"$X/include" tests/pixmap.c \
+    "$L/libGL.so.1" "$L/libX11.so.6" -o "$work/pixmap"
 python3 - <<'PY'
 import os,secrets,struct
 with open(os.environ['XAUTHORITY'],'xb') as f:
@@ -53,11 +56,20 @@ test "$rc" = 1
 grep 'EGL back buffer verified' "$work/black"
 grep 'FAIL live X11 swap frame=0 .*X11\[0\]=000000 X4FB\[0\]=ff000000' "$work/black"
 echo 'PASS reproduced black swap with Kopper disabled'
-export LIBGL_KOPPER_DISABLE=false LIBGL_KOPPER_DRI2=true
-timeout 90 "${loader[@]}" "$work/live"
+export FE_ZINK_XIMAGE=1 LIBGL_KOPPER_DISABLE=true LIBGL_KOPPER_DRI2=false
+loader=(qemu-aarch64 "$L/ld-linux-aarch64.so.1" --library-path "$PWD/out:$L")
+for lib in out/lib{GL.so.1,EGL.so.1,GLESv1_CM.so.1,GLESv2.so.2,gallium-26.1.0.so}; do
+    "${loader[@]}" --list "$lib" >"$work/libs"
+    grep -q "$PWD/out/libgallium-26.1.0.so" "$work/libs" || test "$lib" = out/libgallium-26.1.0.so
+done
+timeout 120 "${loader[@]}" "$work/live" 2>&1 | tee "$work/success"
+grep -q 'OE_GPU Zink XImage 64x64 stride=' "$work/success"
+timeout 120 "${loader[@]}" "$work/pixmap"
 export PYTHONHOME=$ROOT/usr PYTHONPATH=$ROOT/usr/lib/python3/dist-packages GI_TYPELIB_PATH=$L/girepository-1.0
 shaders=$(realpath ../gpu/shaders)
 export G_RESOURCE_OVERLAYS="/io/elementary/desktop/gala/shaders/box-blur.frag=$shaders/box-blur.frag:/io/elementary/desktop/gala/shaders/rounded-corners.frag=$shaders/rounded-corners.frag"
 sed "s|/run/one-elementary|$shaders|" ../gpu/render_check.py >"$work/render.py"
-timeout 90 "${loader[@]}" "$ROOT/usr/bin/python3.12" -B "$work/render.py" | grep 'OE_RENDER zink .*llvmpipe'
+timeout 120 "${loader[@]}" "$ROOT/usr/bin/python3.12" -B "$work/render.py" 2>&1 | tee "$work/glx"
+grep -q 'OE_GPU Zink XImage 32x32 stride=' "$work/glx"
+grep -q 'OE_RENDER zink .*llvmpipe' "$work/glx"
 echo 'PASS Zink software control, direct GLX, Gala shaders and X11 pixels'

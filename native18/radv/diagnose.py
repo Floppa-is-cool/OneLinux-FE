@@ -76,12 +76,16 @@ def presentation(env):
         finally:
             grid.terminate()
             grid.wait(timeout=5)
-        check([kit/'live'], 'PASS live EGL X11 X4FB 491520 pixels', env, 65)
+        from selector import ximage_environment,require_ximage
+        env.update(ximage_environment())
+        output=check([kit/'live'], 'PASS live EGL X11 X4FB 491520 pixels', env, 65)
+        require_ximage(output,'64x64')
         env['G_RESOURCE_OVERLAYS'] = ':'.join(
             '/io/elementary/desktop/gala/shaders/'+f+'=/run/one-elementary/'+f
             for f in ('box-blur.frag','rounded-corners.frag'))
         from selector import verified_zink
-        output=sp.check_output([sys.executable,'-I',kit/'render_check.py'],env=env,timeout=25,text=True)
+        output=sp.check_output([sys.executable,'-I',kit/'render_check.py'],env=env,timeout=25,text=True,stderr=sp.STDOUT)
+        require_ximage(output,'32x32')
         print(output,flush=True)
         (renderer,)=[line[10:] for line in output.splitlines() if line.startswith('OE_RENDER ')]
         if not verified_zink(renderer):

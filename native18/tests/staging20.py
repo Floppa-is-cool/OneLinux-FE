@@ -88,7 +88,7 @@ esac
  run('inspect-stage',ok=False)
  stage.unlink()
  print('PASS absent, unknown, missing manifest and symlink cases')
- for series,revision in [('201','73e60141a87808adf4effeebc1beaa46564760d6'),('202','ca6e92b67472025da4f0a45a3dc1280a33206b0b'),('203','48acb56a81c5e3fce4a6ea1280b2d1c1834689e8'),('204','e4c0ca0b4c13a11a0569c4d05c16bf9def3b2484'),('205','414791c818ad752efb022fd245e30c2a3bedd1bd'),('206','0a919d29a31a679f5fe1bf5d99abac17df42f9d2')]:
+ for series,revision in [('201','73e60141a87808adf4effeebc1beaa46564760d6'),('202','ca6e92b67472025da4f0a45a3dc1280a33206b0b'),('203','48acb56a81c5e3fce4a6ea1280b2d1c1834689e8'),('204','e4c0ca0b4c13a11a0569c4d05c16bf9def3b2484'),('205','414791c818ad752efb022fd245e30c2a3bedd1bd'),('206','0a919d29a31a679f5fe1bf5d99abac17df42f9d2'),('207','fbad9eb7ffee50e50c3850226a92aa697b8d3319')]:
   old_files=w/('files-'+series)
   old_files.mkdir()
   import io,tarfile
@@ -109,7 +109,7 @@ esac
    if name.endswith(('.sh','oe-start')):dest.chmod(0o755)
   (stage/'persist.img').write_bytes(b'owner-home')
   (stage/'linux/user.env').write_text('ONEOS_GPU=sw\n')
-  if series in ('201','202','203','204','205','206'):
+  if series in ('201','202','203','204','205','206','207'):
    (stage/'system.raw').hardlink_to(img)
    (stage/'rootfs.distro').write_text('elementary\n')
   def state():

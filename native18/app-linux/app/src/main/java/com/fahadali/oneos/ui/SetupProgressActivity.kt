@@ -39,12 +39,12 @@ class SetupJob:ViewModel(){
                     return status
                 }
                 val detected=manager.inspectStage().also{it.checked()}.stdout.trim()
-                check(detected in setOf("LEGACY-11","LEGACY-12","LEGACY-13","LEGACY-15","LEGACY-16","LEGACY-17","LEGACY-171","LEGACY-180","LEGACY-190","LEGACY-201","LEGACY-202","LEGACY-203","LEGACY-204","LEGACY-205","LEGACY-206","LEGACY-194","LEGACY-192","IMAGE-16","CURRENT","EMPTY")){"Unrecognized inspection result. No changes made."}
+                check(detected in setOf("LEGACY-11","LEGACY-12","LEGACY-13","LEGACY-15","LEGACY-16","LEGACY-17","LEGACY-171","LEGACY-180","LEGACY-190","LEGACY-201","LEGACY-202","LEGACY-203","LEGACY-204","LEGACY-205","LEGACY-206","LEGACY-207","LEGACY-194","LEGACY-192","IMAGE-16","CURRENT","EMPTY")){"Unrecognized inspection result. No changes made."}
                 val action=if(uri!=null)"EMPTY" else approved
                 check(action.isEmpty() || detected==action){"The installation changed. Check again."}
                 val legacy=detected.startsWith("LEGACY-")
                 if(legacy && action.isEmpty()){
-                    val version=when(detected){"LEGACY-206"->"0.20 RADV 1.3";"LEGACY-205"->"0.20 RADV 1.2";"LEGACY-204"->"0.20 RADV 1.1";"LEGACY-203"->"0.20 alpha3";"LEGACY-202"->"0.20 alpha2";"LEGACY-201"->"0.20 alpha1";"LEGACY-194"->"0.19 alpha4";"LEGACY-192"->"0.19 alpha2 or alpha3";"LEGACY-190"->"0.19 alpha1";"LEGACY-180"->"0.18";"LEGACY-171"->"0.17.1";"LEGACY-17"->"0.17.0";"LEGACY-16"->"0.16";"LEGACY-15"->"0.15";"LEGACY-13"->"0.13–0.14";"LEGACY-12"->"0.12";else->"0.09–0.11"}
+                    val version=when(detected){"LEGACY-207"->"0.20 RADV 1.4";"LEGACY-206"->"0.20 RADV 1.3";"LEGACY-205"->"0.20 RADV 1.2";"LEGACY-204"->"0.20 RADV 1.1";"LEGACY-203"->"0.20 alpha3";"LEGACY-202"->"0.20 alpha2";"LEGACY-201"->"0.20 alpha1";"LEGACY-194"->"0.19 alpha4";"LEGACY-192"->"0.19 alpha2 or alpha3";"LEGACY-190"->"0.19 alpha1";"LEGACY-180"->"0.18";"LEGACY-171"->"0.17.1";"LEGACY-17"->"0.17.0";"LEGACY-16"->"0.16";"LEGACY-15"->"0.15";"LEGACY-13"->"0.13–0.14";"LEGACY-12"->"0.12";else->"0.09–0.11"}
                     SetupState(detail="Verified One Elementary $version. A local update is available. Your Linux files are unchanged.",offer=detected)
                 }else{
                     if(legacy){
@@ -142,7 +142,7 @@ class SetupProgressActivity:EdgeToEdgeActivity(){
                     val title=when{imageUpdate->"Update desktop image?";update->"Update compatibility files?";offer.isEmpty()->"Check installation?";else->"Install elementary OS?"}
                     val message=when{
                         imageUpdate->"Install the expanded elementary OS image and retain the previous image as a backup. Your Linux home stays in the existing writable layer."
-                        update->"Use temporary root to back up and replace verified compatibility files in /data/local/tmp/oneos. This updates the shared OneOS stage. Keep the previous app installed, but use RADV 1.4 for this stage after updating. Your Linux home and image stay in place. No switch will start."
+                        update->"Use temporary root to back up and replace verified compatibility files in /data/local/tmp/oneos. This updates the shared OneOS stage. Keep the previous app installed, but use RADV 1.5 for this stage after updating. Your Linux home and image stay in place. No switch will start."
                         offer.isEmpty()->"Use existing temporary root to check the OneLinux-FE folder, active mounts and file hashes. This does not install, update or start Linux."
                         else->"Use temporary root to install missing files in /data/local/tmp/oneos. First setup downloads about 25 MB from GitHub. Android stays running."
                     }

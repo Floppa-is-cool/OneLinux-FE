@@ -1,0 +1,134 @@
+--- a/src/egl/drivers/dri2/platform_x11.c
++++ b/src/egl/drivers/dri2/platform_x11.c
+@@ -965,12 +965,13 @@
+ };
+
+ static const __DRIswrastLoaderExtension swrast_loader_extension = {
+-   .base = {__DRI_SWRAST_LOADER, 1},
++   .base = {__DRI_SWRAST_LOADER, 3},
+
+    .getDrawableInfo = swrastGetDrawableInfo,
+    .putImage = swrastPutImage,
+    .putImage2 = swrastPutImage2,
+    .getImage = swrastGetImage,
++   .getImage2 = swrastGetImage2,
+ };
+
+ static const __DRIswrastLoaderExtension swrast_loader_shm_extension = {
+@@ -1242,6 +1243,13 @@
+ {
+    struct dri2_egl_display *dri2_dpy = dri2_egl_display(disp);
+
++   /* Use the XImage loader. Never set LIBGL_ALWAYS_SOFTWARE, which
++    * would also change Zink's Vulkan device selection. */
++   if (debug_get_bool_option("FE_ZINK_XIMAGE", false)) {
++      disp->Options.ForceSoftware = true;
++      disp->Options.Zink = false;
++   }
++
+    /* True if we're going to force-enable a HW Zink driver, even if the X
+     * server is missing a bunch of features.
+     */
+--- a/src/glx/glxext.c
++++ b/src/glx/glxext.c
+@@ -990,10 +990,12 @@
+
+ #if defined(GLX_DIRECT_RENDERING) && (!defined(GLX_USE_APPLEGL) || defined(GLX_USE_APPLE))
+    Bool glx_direct = !debug_get_bool_option("LIBGL_ALWAYS_INDIRECT", false);
+-   Bool glx_accel = !debug_get_bool_option("LIBGL_ALWAYS_SOFTWARE", false);
++   /* Select XImage transport only. Zink still selects the Vulkan GPU. */
++   Bool ximage = debug_get_bool_option("FE_ZINK_XIMAGE", false);
++   Bool glx_accel = !ximage && !debug_get_bool_option("LIBGL_ALWAYS_SOFTWARE", false);
+    Bool kopper = !debug_get_bool_option("LIBGL_KOPPER_DISABLE", false);
+
+-   if (env && !strcmp(env, "zink"))
++   if (!ximage && env && !strcmp(env, "zink"))
+       glx_driver |= GLX_DRIVER_ZINK_YES;
+
+    dpyPriv->drawHash = __glxHashCreate();
+--- a/src/gallium/frontends/dri/drisw.c
++++ b/src/gallium/frontends/dri/drisw.c
+@@ -49,6 +49,7 @@
+ #include <xf86drm.h>
+ #endif
+
++DEBUG_GET_ONCE_BOOL_OPTION(fe_zink_ximage, "FE_ZINK_XIMAGE", false);
+ DEBUG_GET_ONCE_BOOL_OPTION(swrast_no_present, "SWRAST_NO_PRESENT", false);
+
+ static inline void
+@@ -196,6 +197,41 @@
+    if (screen->swrast_no_present)
+       return;
+
++   /* On private 24-bit Xvfb the back buffer is an ordinary Zink
++    * texture, not a WSI swapchain. Map through Gallium so the driver
++    * resolves tiling, synchronization and non-coherent GPU memory.
++    * The X11 loader consumes the data synchronously with its real pitch.
++    */
++   if (debug_get_option_fe_zink_ximage()) {
++      struct pipe_transfer *transfer = NULL;
++      if (!pipe || !ptex || ptex->nr_samples > 1 ||
++          util_format_get_blocksize(ptex->format) != 4 ||
++          util_format_is_compressed(ptex->format) ||
++          screen->swrast_loader->base.version < 3 || !screen->swrast_loader->putImage2) {
++         fprintf(stderr, "FE Zink unsupported XImage surface\n");
++         return;
++      }
++      void *data = pipe_texture_map(pipe, ptex, 0, 0, PIPE_MAP_READ,
++                                    0, 0, ptex->width0, ptex->height0, &transfer);
++      if (!data) {
++         fprintf(stderr, "FE Zink readback failed\n");
++         return;
++      }
++      if (transfer->stride >= 4 * ptex->width0) {
++         static int reported;
++         if (!p_atomic_cmpxchg(&reported, 0, 1))
++            fprintf(stderr, "OE_GPU Zink XImage %ux%u stride=%u format=%s\n",
++                    ptex->width0, ptex->height0, transfer->stride,
++                    util_format_name(ptex->format));
++         drisw_put_image2(drawable, data, 0, 0, ptex->width0, ptex->height0,
++                          transfer->stride);
++      } else {
++         fprintf(stderr, "FE Zink invalid XImage pitch\n");
++      }
++      pipe_texture_unmap(pipe, transfer);
++      return;
++   }
++
+    screen->base.screen->flush_frontbuffer(screen->base.screen, pipe, ptex, 0, 0, drawable, nrects, sub_box);
+ }
+
+@@ -491,7 +527,8 @@
+          dri_drawable_get_format(drawable, statts[i], &format, &bind);
+
+          /* if we don't do any present, no need for display targets */
+-         if (statts[i] != ST_ATTACHMENT_DEPTH_STENCIL && !screen->swrast_no_present)
++         if (statts[i] != ST_ATTACHMENT_DEPTH_STENCIL && !screen->swrast_no_present &&
++             !debug_get_option_fe_zink_ximage())
+             bind |= PIPE_BIND_DISPLAY_TARGET;
+
+          if (format == PIPE_FORMAT_NONE)
+@@ -550,6 +587,23 @@
+
+    get_drawable_info(drawable, &x, &y, &w, &h);
+
++   /* A compositor imports windows through texture-from-pixmap. The X
++    * drawable coordinates are relative to its parent, not the pixmap. */
++   if (debug_get_option_fe_zink_ximage()) {
++      const __DRIswrastLoaderExtension *loader = drawable->screen->swrast_loader;
++      if (loader->base.version < 3 || !loader->getImage2 || w <= 0 || h <= 0 ||
++          w > res->width0 || h > res->height0 || cpp != 4)
++         return;
++      map = pipe_texture_map(pipe, res, 0, 0, PIPE_MAP_WRITE,
++                             0, 0, w, h, &transfer);
++      if (!map)
++         return;
++      if (transfer->stride >= w * cpp)
++         get_image2(drawable, 0, 0, w, h, transfer->stride, map);
++      pipe_texture_unmap(pipe, transfer);
++      return;
++   }
++
+    map = pipe_texture_map(pipe, res,
+                            0, 0, // level, layer,
+                            PIPE_MAP_WRITE,
