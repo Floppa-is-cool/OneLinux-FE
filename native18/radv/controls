@@ -36,7 +36,7 @@ done
 cd "$work"
 timeout 60 "${loader[@]}" ./compute compute
 timeout 60 "${loader[@]}" ./triangle triangle
-export MESA_LOADER_DRIVER_OVERRIDE=zink GALLIUM_DRIVER=zink LIBGL_KOPPER_DISABLE=true LIBGL_ALWAYS_SOFTWARE=1
+export MESA_LOADER_DRIVER_OVERRIDE=zink GALLIUM_DRIVER=zink LIBGL_KOPPER_DISABLE=false LIBGL_KOPPER_DRI2=true LIBGL_ALWAYS_SOFTWARE=1
 export __EGL_VENDOR_LIBRARY_FILENAMES=$ROOT/usr/share/glvnd/egl_vendor.d/50_mesa.json LIBGL_DRIVERS_PATH=$L/dri
 reject "$kit/stage4_zink"
 timeout 60 "${loader[@]}" ./zink

@@ -1,0 +1,63 @@
+#!/bin/bash
+# Host only, from native18 with the prepared root, X11 tools and qemu-aarch64.
+# All software control binaries stay in a private temporary directory.
+set -euo pipefail
+cd radv
+test "$(id -u)" != 0
+test ! -e /dev/dri/renderD128
+umask 077
+work=$(mktemp -d)
+L=$ROOT/usr/lib/aarch64-linux-gnu
+loader=(qemu-aarch64 "$L/ld-linux-aarch64.so.1" --library-path "$L")
+export DISPLAY=:179 XAUTHORITY=$work/auth XDG_RUNTIME_DIR=$work
+export VK_DRIVER_FILES=$work/icd.json MESA_SHADER_CACHE_DISABLE=true LP_NUM_THREADS=2
+export __EGL_VENDOR_LIBRARY_FILENAMES=$ROOT/usr/share/glvnd/egl_vendor.d/50_mesa.json
+export LIBGL_DRIVERS_PATH=$L/dri LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+sed "s|/tmp/radv/libvulkan_radeon.so|$L/libvulkan_lvp.so|" out/radeon*.json >"$VK_DRIVER_FILES"
+sed -e 's/CHECK(zink_radv(r));/CHECK(strstr(r,"zink") \&\& strstr(r,"llvmpipe"));/' \
+    -e "s|/tmp/fb/fb.bin|$work/fb.bin|" src/live.c >"$work/live.c"
+zig cc -target aarch64-linux-gnu.2.38 -O2 -g0 -D_GNU_SOURCE -Isrc \
+    -I"$ROOT/opt/x540/include" -I"$X/include" "$work/live.c" \
+    "$L/libEGL.so.1" "$L/libGL.so.1" "$L/libX11.so.6" -o "$work/live"
+python3 - <<'PY'
+import os,secrets,struct
+with open(os.environ['XAUTHORITY'],'xb') as f:
+    fields=(b'',b'179',b'MIT-MAGIC-COOKIE-1',secrets.token_bytes(16))
+    f.write(b'\xff\xff'+b''.join(struct.pack('>H',len(b))+b for b in fields))
+PY
+"${loader[@]}" "$ROOT/opt/fe/bin/Xvfb" "$DISPLAY" -screen 0 2304x1440x24 -nolisten tcp \
+    -noreset -auth "$XAUTHORITY" -fbdir "$work" -extension MIT-SHM &
+xs=$!
+trap 'kill "$xs" ${fs:-} ${grid:-} 2>/dev/null || true; wait || true' EXIT
+for n in {1..150}; do
+    if xdpyinfo >/dev/null 2>&1; then break; fi
+    kill -0 "$xs"
+    sleep .1
+done
+xdpyinfo >/dev/null
+"${loader[@]}" "$ROOT/opt/fe/frames-arm64" "$work/Xvfb_screen0" "$work/fb.bin" stream &
+fs=$!
+"${loader[@]}" "$ROOT/usr/local/bin/static-grid" --show-30s &
+grid=$!
+sleep 3
+kill -0 "$grid"
+python3 -B "$ROOT/opt/fe/frame-audit.py" "$work/Xvfb_screen0" "$work/fb.bin" --pattern
+kill "$grid"
+wait "$grid" || true
+unset grid
+sleep .5
+export MESA_LOADER_DRIVER_OVERRIDE=zink GALLIUM_DRIVER=zink
+rc=0
+LIBGL_KOPPER_DISABLE=true timeout 90 "${loader[@]}" "$work/live" >"$work/black" 2>&1 || rc=$?
+test "$rc" = 1
+grep 'EGL back buffer verified' "$work/black"
+grep 'FAIL live X11 swap frame=0 .*X11\[0\]=000000 X4FB\[0\]=ff000000' "$work/black"
+echo 'PASS reproduced black swap with Kopper disabled'
+export LIBGL_KOPPER_DISABLE=false LIBGL_KOPPER_DRI2=true
+timeout 90 "${loader[@]}" "$work/live"
+export PYTHONHOME=$ROOT/usr PYTHONPATH=$ROOT/usr/lib/python3/dist-packages GI_TYPELIB_PATH=$L/girepository-1.0
+shaders=$(realpath ../gpu/shaders)
+export G_RESOURCE_OVERLAYS="/io/elementary/desktop/gala/shaders/box-blur.frag=$shaders/box-blur.frag:/io/elementary/desktop/gala/shaders/rounded-corners.frag=$shaders/rounded-corners.frag"
+sed "s|/run/one-elementary|$shaders|" ../gpu/render_check.py >"$work/render.py"
+timeout 90 "${loader[@]}" "$ROOT/usr/bin/python3.12" -B "$work/render.py" | grep 'OE_RENDER zink .*llvmpipe'
+echo 'PASS Zink software control, direct GLX, Gala shaders and X11 pixels'

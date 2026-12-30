@@ -175,7 +175,7 @@ def zink_trial(run, probe=trial):
         os.environ.pop(key,None)
     env=dict(VK_DRIVER_FILES=str(kit/'radeon_xclipse_icd.aarch64.json'),
              MESA_LOADER_DRIVER_OVERRIDE='zink',GALLIUM_DRIVER='zink',
-             LIBGL_KOPPER_DISABLE='true',MESA_SHADER_CACHE_DISABLE='true')
+             LIBGL_KOPPER_DISABLE='false',LIBGL_KOPPER_DRI2='true',MESA_SHADER_CACHE_DISABLE='true')
     def gate(cmd,marker,seconds=25,**extra):
         if (run/'stop').exists():raise RuntimeError('Stopped before GPU operation')
         print('OE_GPU checking',cmd[0].name,*cmd[1:],flush=True)

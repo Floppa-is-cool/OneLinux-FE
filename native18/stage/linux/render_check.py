@@ -1,6 +1,6 @@
 """GLX/Gallium end-to-end rendering gate. No assumed renderer strings."""
 import ctypes as C
-import sys
+import sys,time
 I,U,F,P,S=C.c_int,C.c_uint,C.c_float,C.c_void_p,C.c_char_p
 gl=C.CDLL('libGL.so.1')
 x=C.CDLL('libX11.so.6')
@@ -83,11 +83,20 @@ def pixels():
     fn('glXSwapBuffers',None,P,W)(d,surface)
     fn('glFinish',None)()
     fn('XSync',I,P,I)(d,0)
-    img=fn('XGetImage',P,P,W,I,I,U,U,W,I)(d,surface,0,0,32,32,0xffffff,2)
-    require(img,'X image')
+    image=fn('XGetImage',P,P,W,I,I,U,U,W,I)
     get=fn('XGetPixel',W,P,I,I)
-    for px,py,target in [(4,27,0x00ff00),(26,5,0xff00ff)]:
-        actual=get(img,px,py)&0xffffff
-        require(actual==target,'X11 presentation '+hex(actual))
+    destroy=fn('XDestroyImage',I,P)
+    # Kopper can deliver a swap on a different X connection after XSync.
+    deadline=time.monotonic()+2 if 'zink' in renderer.lower() else 0
+    while True:
+        img=image(d,surface,0,0,32,32,0xffffff,2)
+        require(img,'X image')
+        try:
+            actual=(get(img,4,27)&0xffffff,get(img,26,5)&0xffffff)
+        finally:
+            destroy(img)
+        if actual==(0x00ff00,0xff00ff):break
+        require(time.monotonic()<deadline,'X11 presentation '+str(tuple(map(hex,actual))))
+        time.sleep(.008)
     print('OE_RENDER '+renderer,flush=True)
 if __name__=='__main__':pixels()

@@ -15,6 +15,55 @@
 #include <time.h>
 #define CHECK(v) do { if(!(v)){fprintf(stderr,"FAIL live EGL line %d %s\n",__LINE__,#v);return 1;} }while(0)
 enum {W=2304,H=1440,S=64};
+static long millis(void){
+ struct timespec t;
+ if(clock_gettime(CLOCK_MONOTONIC,&t))return -1;
+ return t.tv_sec*1000+t.tv_nsec/1000000;
+}
+
+// XSync only orders requests from this X client. Kopper can deliver the
+// swap later on another connection. Read a fresh image on each attempt.
+static int presented(Display *x,Window win,const uint32_t *p,int frame,
+                     uint64_t before,int split){
+ const uint64_t *seq=(const uint64_t*)(p+8);
+ long start=millis();
+ CHECK(start>=0);
+ for(;;){
+    XImage *im=XGetImage(x,win,0,0,S,S,AllPlanes,ZPixmap);
+    CHECK(im);
+    uint64_t now=__atomic_load_n(seq,__ATOMIC_ACQUIRE);
+    int bad_x=-1,bad_fb=-1;
+    unsigned actual_x=0,actual_fb=0;
+    for(int y=0;y<S;y++)for(int k=0;k<S;k++){
+       unsigned want=k<split?0xff0000:0xff;
+       unsigned rgb=XGetPixel(im,k,y)&0xffffff;
+       unsigned fb=__atomic_load_n(p+1024+y*W+k,__ATOMIC_RELAXED);
+       if(rgb!=want && bad_x<0){bad_x=y*S+k;actual_x=rgb;}
+       if(fb!=(0xff000000|want) && bad_fb<0){bad_fb=y*S+k;actual_fb=fb;}
+    }
+    XDestroyImage(im);
+    __atomic_thread_fence(__ATOMIC_ACQUIRE);
+    uint64_t end=__atomic_load_n(seq,__ATOMIC_ACQUIRE);
+    long t=millis();
+    CHECK(t>=start);
+    if(bad_x<0 && bad_fb<0 && now>before && now==end){
+       if(frame%30==0 || frame==119)
+          printf("OE_GPU live frame=%d seq=%llu wait_ms=%ld pixels=4096\n",
+                 frame,(unsigned long long)now,t-start);
+       return 0;
+    }
+    if(t-start>=2000){
+       fprintf(stderr,"FAIL live %s frame=%d split=%d X11[%d]=%06x X4FB[%d]=%08x seq=%llu/%llu/%llu wait_ms=%ld\n",
+               bad_x>=0?"X11 swap":bad_fb>=0?"X4FB pixels":"X4FB sequence",
+               frame,split,bad_x,actual_x,bad_fb,actual_fb,
+               (unsigned long long)before,(unsigned long long)now,
+               (unsigned long long)end,t-start);
+       return 1;
+    }
+    usleep(8000);
+ }
+}
+
 int main(void){
  setbuf(stdout,NULL);
  CHECK(getuid()!=0);
@@ -56,21 +105,22 @@ int main(void){
     glClearColor(0,0,1,1);glClear(GL_COLOR_BUFFER_BIT);
     glColor3f(1,0,0);glRectf(-1,-1,split/32.0f-1,1);
     glFinish();
+    if(!j){
+       unsigned char rgba[S*S*4];
+       glReadPixels(0,0,S,S,GL_RGBA,GL_UNSIGNED_BYTE,rgba);
+       CHECK(glGetError()==GL_NO_ERROR);
+       for(int i=0;i<S*S;i++){
+          unsigned char *v=rgba+4*i;
+          if(v[0]!=(i%S<split?255:0) || v[1] || v[2]!=(i%S<split?0:255)){
+             fprintf(stderr,"FAIL live GL back buffer pixel=%d rgb=%02x%02x%02x\n",i,v[0],v[1],v[2]);
+             return 1;
+          }
+       }
+       puts("OE_GPU EGL back buffer verified");
+    }
     CHECK(glGetError()==GL_NO_ERROR && eglSwapBuffers(d,surface));
     XSync(x,False);
-    XImage *im=XGetImage(x,win,0,0,S,S,AllPlanes,ZPixmap);
-    CHECK(im);
-    usleep(250000);
-    uint64_t now=__atomic_load_n(seq,__ATOMIC_ACQUIRE);
-    CHECK(now>before);
-    for(int y=0;y<S;y++)for(int k=0;k<S;k++){
-       unsigned want=k<split?0xff0000:0xff;
-       CHECK((XGetPixel(im,k,y)&0xffffff)==want);
-       CHECK(p[1024+y*W+k]==(0xff000000|want));
-    }
-    CHECK(now==__atomic_load_n(seq,__ATOMIC_ACQUIRE));
-    XDestroyImage(im);
-    printf("OE_GPU live frame=%d seq=%llu pixels=4096\n",j,(unsigned long long)now);
+    if(presented(x,win,p,j,before,split))return 1;
  }
  eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);
  eglDestroySurface(d,surface);eglDestroyContext(d,ctx);eglTerminate(d);

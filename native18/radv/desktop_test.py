@@ -26,6 +26,7 @@ def execute(run,renderer,fail=None):
         assert 'LIBGL_ALWAYS_SOFTWARE' not in os.environ
         assert os.environ['MESA_LOADER_DRIVER_OVERRIDE']==os.environ['GALLIUM_DRIVER']=='zink'
         assert os.environ['VK_DRIVER_FILES']=='/tmp/radv/radeon_xclipse_icd.aarch64.json'
+        assert os.environ['LIBGL_KOPPER_DISABLE']=='false' and os.environ['LIBGL_KOPPER_DRI2']=='true'
         assert renderer in (run/'renderer').read_text()
 
 for step in [None,*range(1,9)]:

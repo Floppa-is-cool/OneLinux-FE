@@ -17,7 +17,7 @@ def environment():
                 LANG='C.UTF-8', VK_DRIVER_FILES=str(kit/'radeon_xclipse_icd.aarch64.json'),
                 MESA_LOADER_DRIVER_OVERRIDE='zink', GALLIUM_DRIVER='zink',
                 MESA_SHADER_CACHE_DISABLE='true', RADV_XCLIPSE_LOG='1',
-                VK_LOADER_DEBUG='error', LIBGL_KOPPER_DISABLE='true')
+                VK_LOADER_DEBUG='error', LIBGL_KOPPER_DISABLE='false',LIBGL_KOPPER_DRI2='true')
 
 
 def check(cmd, marker, env, seconds=25):

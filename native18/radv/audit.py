@@ -18,6 +18,7 @@ with patch.dict(os.environ, LIBGL_ALWAYS_SOFTWARE='1', GALLIUM_DRIVER='llvmpipe'
                 VK_ICD_FILENAMES='wrong', VK_INSTANCE_LAYERS='bad'):
     env=diagnose.environment()
     assert env['GALLIUM_DRIVER']==env['MESA_LOADER_DRIVER_OVERRIDE']=='zink'
+    assert env['LIBGL_KOPPER_DISABLE']=='false' and env['LIBGL_KOPPER_DRI2']=='true'
     assert not {'VK_ICD_FILENAMES','VK_INSTANCE_LAYERS','LIBGL_ALWAYS_SOFTWARE'} & env.keys()
 sys.path.insert(0,'out')
 import selector

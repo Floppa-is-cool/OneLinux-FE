@@ -1,7 +1,7 @@
 <div align="center">
 
 # OneLinux FE
-[0.20 RADV 1.3 · Select GPU renderer and start Pantheon](native18/radv/README.md) · [Download prerelease](https://github.com/Floppa-is-cool/OneLinux-FE/releases/tag/v0.20.0-radv1.3)
+[0.20 RADV 1.4 · Zink window presentation](native18/radv/README.md) · [Download prerelease](https://github.com/Floppa-is-cool/OneLinux-FE/releases/tag/v0.20.0-radv1.4)
 
 [0.20 alpha 3 · OneOS takeover and optional RadeonSI desktop](native18/rebuild/ALPHA3.md)
 
