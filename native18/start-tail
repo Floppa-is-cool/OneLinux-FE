@@ -1,9 +1,30 @@
 [ "$n" -lt 50 ] || exit 3
 snapshot
+echo "OE_NET handoff=$net wlan=$link bluetooth=$bt" >>"$session_log"
+last_radios="$link/$bt"
+# The FIFO lives under a root-owned tmpfs directory. Its name cannot be
+# redirected by a guest, and the reader sees only headerless PCM.
+if "$BB" mkfifo -m 600 "$OE/playback" && chown 12000:12000 "$OE/playback"; then
+    CLASSPATH="$LSTAGE/fe-audio.dex" /system/bin/app_process /system/bin FEAudio \
+        <"$OE/playback" >>"$session_log" 2>&1 &
+else
+    echo "OE_AUDIO no session FIFO" >>"$session_log"
+fi
 X400_HZ=$ONEOS_HZ
 export X400_HZ X400_NOFD=1
-$BB chroot "$R" /bin/sh /tmp/session-inner.sh "$FE_GPU" 3<"$INPUT_TOUCH" 4<"$INPUT_PEN" >>"$D/logs/session-inner.log" 2>&1 &
+# The optional keyboard must advertise Q..P, Enter, A and S in its low word.
+# The guest rechecks the full alphabet on the actual read-only descriptor.
+exec 5</dev/null
+for dev in /sys/class/input/event*; do
+    bits=$(cat "$dev/device/capabilities/key" 2>/dev/null || true)
+    case "$bits" in *[dDfF][37bBfF][fF][fF]????) ;; *) continue;; esac
+    node=/dev/input/$(basename "$dev")
+    [ -c "$node" ] && [ ! -L "$node" ] || continue
+    if command exec 5<"$node"; then break; fi
+done
+$BB chroot "$R" /bin/sh /tmp/session-inner.sh "$FE_GPU" "$ONEOS_HZ" "$net" 3<"$INPUT_TOUCH" 4<"$INPUT_PEN" >>"$D/logs/session-inner.log" 2>&1 &
 DESK=$!
+exec 5<&-
 n=0
 while [ "$n" -lt 120 ]; do
     kill -0 "$DESK" 2>/dev/null || exit 3
@@ -24,6 +45,10 @@ while kill -0 "$DESK" 2>/dev/null; do
     power_tick=$(((power_tick + 1) % 10))
     if [ "$power_tick" = 1 ]; then
         snapshot
+        if [ "$last_radios" != "$link/$bt" ]; then
+            echo "OE_NET wlan=$link bluetooth=$bt" >>"$session_log"
+            last_radios="$link/$bt"
+        fi
     fi
     if [ -e "$STAGE/data/oneos_rec_stop" ]; then
         (set -C; : > "$R/run/user/12000/stop") 2>/dev/null || true

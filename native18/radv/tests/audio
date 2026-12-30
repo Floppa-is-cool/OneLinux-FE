@@ -1,0 +1,70 @@
+#!/bin/bash
+# Non-root host control using the paired ARM64 PipeWire and a disposable FIFO.
+set -euo pipefail
+tmp=$(mktemp -d)
+export XDG_RUNTIME_DIR="$tmp" HOME="$tmp" XDG_CONFIG_HOME="$tmp"
+L=$ROOT/usr/lib/aarch64-linux-gnu
+export PIPEWIRE_MODULE_DIR="$L/pipewire-0.3" SPA_PLUGIN_DIR="$L/spa-0.2"
+mkdir -p "$tmp/pipewire/pipewire.conf.d"
+cp "$ROOT"/usr/share/pipewire/*.conf "$tmp/pipewire/"
+mkfifo -m 600 "$tmp/playback"
+python3 - "$tmp" <<'PY'
+from pathlib import Path
+import ast,sys
+d=Path(sys.argv[1])
+config,=[n.value for n in ast.walk(ast.parse(Path('stage/linux/fe-desktop.py').read_text())) if isinstance(n,ast.Constant) and isinstance(n.value,str) and 'libpipewire-module-pipe-tunnel' in n.value]
+(d/'pipewire/pipewire.conf.d/70-oneos.conf').write_text(config.replace('/run/one-elementary/playback',str(d/'playback')))
+PY
+qemu-aarch64 "$L/ld-linux-aarch64.so.1" --library-path "$L" "$ROOT/usr/bin/pipewire" >"$tmp/log" 2>&1 &
+pw=$!
+trap 'kill "$pw" 2>/dev/null || true; wait || true' EXIT
+for n in {1..100}; do if [ -S "$tmp/pipewire-0" ]; then break; fi; sleep .1; done
+sleep 1
+if ! timeout 12 qemu-aarch64 "$L/ld-linux-aarch64.so.1" --library-path "$L" "$ROOT/usr/bin/pw-dump" >"$tmp/nodes" || ! grep -q '"node.name": "fe_output"' "$tmp/nodes"; then
+    tail -15 "$tmp/log"
+    exit 1
+fi
+echo 'PASS ARM64 PipeWire created fe_output from staged config with an existing private FIFO'
+qemu-aarch64 "$L/ld-linux-aarch64.so.1" --library-path "$L:$L/pulseaudio" "$ROOT/usr/bin/pipewire-pulse" >"$tmp/pulse.log" 2>&1 &
+pulse=$!
+trap 'kill "$pulse" "$pw" 2>/dev/null || true; wait || true' EXIT
+for n in {1..100}; do if [ -S "$tmp/pulse/native" ]; then break; fi; sleep .1; done
+sleep 1
+export PULSE_SERVER="unix:$tmp/pulse/native"
+if ! timeout 12 qemu-aarch64 "$L/ld-linux-aarch64.so.1" --library-path "$L:$L/pulseaudio" "$ROOT/usr/bin/pactl" list short sinks >"$tmp/sinks" || ! grep -qw fe_output "$tmp/sinks"; then
+    tail -10 "$tmp/pulse.log"
+    cat "$tmp/sinks"
+    exit 1
+fi
+echo 'PASS ARM64 pactl listing via pipewire-pulse contains fe_output'
+export WIREPLUMBER_CONFIG_DIR="$ROOT/usr/share/wireplumber" WIREPLUMBER_DATA_DIR="$ROOT/usr/share/wireplumber"
+export WIREPLUMBER_MODULE_DIR="$L/wireplumber-0.4"
+python3 - "$WIREPLUMBER_CONFIG_DIR" "$tmp/wp" <<'PY'
+from pathlib import Path
+import runpy,sys
+runpy.run_path('stage/linux/fe-desktop.py')['playback_policy'](*map(Path,sys.argv[1:]))
+PY
+export WIREPLUMBER_CONFIG_DIR="$tmp/wp"
+qemu-aarch64 "$L/ld-linux-aarch64.so.1" --library-path "$L" "$ROOT/usr/bin/wireplumber" >"$tmp/wp.log" 2>&1 &
+wp=$!
+trap 'kill "$wp" "$pulse" "$pw" 2>/dev/null || true; wait || true' EXIT
+sleep 3
+if ! kill -0 "$wp"; then tail -12 "$tmp/wp.log"; exit 1; fi
+# A short constant PCM test buffer. No physical output in this test.
+python3 - "$tmp/input" <<'PY'
+import sys
+open(sys.argv[1],'wb').write(b'\x00\x01\x00\x02'*48000)
+PY
+timeout 15 head -c 384000 "$tmp/playback" >"$tmp/received" &
+reader=$!
+trap 'kill "$reader" "$wp" "$pulse" "$pw" 2>/dev/null || true; wait || true' EXIT
+if ! timeout 12 qemu-aarch64 "$L/ld-linux-aarch64.so.1" --library-path "$L:$L/pulseaudio" "$ROOT/usr/bin/pacat" --playback --raw --rate=48000 --channels=2 --format=s16le <"$tmp/input"; then
+    tail -10 "$tmp/wp.log"; exit 1
+fi
+sleep 1
+python3 - "$tmp/received" <<'PY'
+import sys
+data=open(sys.argv[1],'rb').read()
+assert b'\x00\x01\x00\x02'*480 in data, (len(data),max(data,default=0))
+print('PASS ARM64 pacat through WirePlumber and PipeWire to FIFO, exact 480-frame stereo sample sequence')
+PY

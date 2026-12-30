@@ -28,7 +28,7 @@ with open(os.environ['XAUTHORITY'],'xb') as f:
     fields=(b'',b'179',b'MIT-MAGIC-COOKIE-1',secrets.token_bytes(16))
     f.write(b'\xff\xff'+b''.join(struct.pack('>H',len(b))+b for b in fields))
 PY
-"${loader[@]}" "$ROOT/opt/fe/bin/Xvfb" "$DISPLAY" -screen 0 2304x1440x24 -nolisten tcp \
+"${loader[@]}" "$ROOT/opt/fe/bin/Xvfb" "$DISPLAY" -fakescreenfps 90 -screen 0 2304x1440x24 -nolisten tcp \
     -noreset -auth "$XAUTHORITY" -fbdir "$work" -extension MIT-SHM &
 xs=$!
 trap 'kill "$xs" ${fs:-} ${grid:-} 2>/dev/null || true; wait || true' EXIT
@@ -38,7 +38,7 @@ for n in {1..150}; do
     sleep .1
 done
 xdpyinfo >/dev/null
-"${loader[@]}" "$ROOT/opt/fe/frames-arm64" "$work/Xvfb_screen0" "$work/fb.bin" stream &
+FE_HZ=90 "${loader[@]}" ../stage/linux/fe-frames "$work/Xvfb_screen0" "$work/fb.bin" stream &
 fs=$!
 "${loader[@]}" "$ROOT/usr/local/bin/static-grid" --show-30s &
 grid=$!

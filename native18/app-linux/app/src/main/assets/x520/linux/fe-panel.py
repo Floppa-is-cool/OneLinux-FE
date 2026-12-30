@@ -1,5 +1,5 @@
 """User-level controls. A return request ends only this desktop."""
-import gi,subprocess,json,time
+import gi,subprocess,json,time,os
 from pathlib import Path
 gi.require_version('Gtk','3.0')
 from gi.repository import Gtk,Gdk,GLib,GdkPixbuf,Gio
@@ -38,6 +38,9 @@ def refresh_power():
     return True
 refresh_power()
 GLib.timeout_add_seconds(10,refresh_power)
+handoff=os.getenv('FE_NET','none')
+if handoff!='wifi':
+    label({'private':'Private DNS active · no resolver shared','vpn':'VPN active · no resolver shared'}.get(handoff,'No validated Wi-Fi resolver available'))
 def saving(button):
     flag=run/'save-power'
     if button.get_active():flag.touch(exist_ok=True)
@@ -88,6 +91,54 @@ for title,command in [('Code','io.elementary.code'),('Calculator','gnome-calcula
     button=Gtk.Button(label=title)
     button.connect('clicked',open_app,[command])
     tools.add(button)
+# XTest sends evdev keycodes to the focused X11 client. Never capture text.
+def keyboard(button):
+    import ctypes as c
+    if getattr(button,'keys',None):
+        button.keys.destroy()
+        return
+    x=c.CDLL('libX11.so.6')
+    xt=c.CDLL('libXtst.so.6')
+    x.XOpenDisplay.restype=c.c_void_p
+    d=c.c_void_p(x.XOpenDisplay(None))
+    if not d:return
+    keys=button.keys=Gtk.Window(title='Keyboard')
+    keys.set_accept_focus(False)
+    keys.set_focus_on_map(False)
+    keys.set_keep_above(True)
+    keys.set_resizable(False)
+    def close(*_):
+        button.keys=None
+        x.XCloseDisplay(d)
+    keys.connect('destroy',close)
+    rows=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=4,margin=8)
+    keys.add(rows)
+    shift=Gtk.ToggleButton(label='Shift')
+    def send(_,code):
+        if shift.get_active():xt.XTestFakeKeyEvent(d,50,1,0)
+        xt.XTestFakeKeyEvent(d,code+8,1,0)
+        xt.XTestFakeKeyEvent(d,code+8,0,0)
+        if shift.get_active():
+            xt.XTestFakeKeyEvent(d,50,0,0)
+            shift.set_active(False)
+        x.XFlush(d)
+    for chars,first,extra in [('1234567890-=',2,[('⌫',14)]),('qwertyuiop[]',16,[('Tab',15)]),
+                              ("asdfghjkl;'",30,[('Enter',28)]),('zxcvbnm,./',44,[('Shift',42)]),
+                              ('',0,[('Esc',1),('Space',57),('←',105),('↑',103),('↓',108),('→',106)])]:
+        line=Gtk.Box(spacing=4)
+        rows.add(line)
+        for text,code in [(ch,i) for i,ch in enumerate(chars,first)]+extra:
+            key=shift if code==42 else Gtk.Button(label=text)
+            key.set_can_focus(False)
+            key.set_size_request(64,58)
+            if code!=42:key.connect('clicked',send,code)
+            line.pack_start(key,True,True,0)
+    keys.show_all()
+    w,h=keys.get_size()
+    keys.move(max(0,(2304-w)//2),max(0,1440-h-100))
+kb=Gtk.Button(label='Keyboard')
+kb.connect('clicked',keyboard)
+tools.add(kb)
 clients=Gtk.Box(spacing=10,homogeneous=True)
 box.add(clients)
 for title in ['Web','Maps','Music','Videos']:

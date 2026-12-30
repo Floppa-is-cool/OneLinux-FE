@@ -35,7 +35,7 @@ class LinuxStageManager(private val context: Context) {
 
     // The pinned OneOS scripts common to both releases stay in place.
     fun updateStage(series:String):ShellResult {
-        require(series in setOf("LEGACY-11","LEGACY-12","LEGACY-13","LEGACY-15","LEGACY-16","LEGACY-17","LEGACY-171","LEGACY-180","LEGACY-190","LEGACY-201","LEGACY-202","LEGACY-203","LEGACY-204","LEGACY-205","LEGACY-206","LEGACY-207","LEGACY-194","LEGACY-192"))
+        require(series in setOf("LEGACY-11","LEGACY-12","LEGACY-13","LEGACY-15","LEGACY-16","LEGACY-17","LEGACY-171","LEGACY-180","LEGACY-190","LEGACY-201","LEGACY-202","LEGACY-203","LEGACY-204","LEGACY-205","LEGACY-206","LEGACY-207","LEGACY-208","LEGACY-194","LEGACY-192"))
         val dir=File(context.cacheDir,"stage-"+java.util.UUID.randomUUID())
         return try{
             check(dir.mkdir() && File(dir,"linux").mkdir())
@@ -84,19 +84,22 @@ class LinuxStageManager(private val context: Context) {
     fun saveOptions(options: LinuxOptions): ShellResult =
         shell.run("write-user-env", stdin = options.toUserEnv(), timeoutSeconds = 15L)
 
-    // Snapshot one validated WLAN resolver before Android services stop.
+    // Snapshot up to three validated WLAN resolvers before Android services stop.
     // Avoid overriding private DNS or VPN policy with a public resolver.
     private fun wifiResolver():String {
         val cm=context.getSystemService(android.net.ConnectivityManager::class.java) ?: return "none"
         val network=cm.activeNetwork ?: return "none"
         val info=cm.getNetworkCapabilities(network) ?: return "none"
         if (!info.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
-            !info.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) ||
-            !info.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) return "none"
+            !info.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return "unvalidated"
+        if (!info.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) return "vpn"
         val link=cm.getLinkProperties(network) ?: return "none"
-        if (link.isPrivateDnsActive || link.interfaceName!="wlan0") return "none"
-        return link.dnsServers.firstOrNull { it is java.net.Inet4Address && !it.isLoopbackAddress &&
-            !it.isAnyLocalAddress && !it.isMulticastAddress }?.hostAddress ?: "none"
+        if (link.interfaceName!="wlan0") return "interface"
+        if (link.isPrivateDnsActive || link.privateDnsServerName!=null) return "private"
+        return link.dnsServers.filter { !it.isLoopbackAddress && (it is java.net.Inet4Address || !it.isLinkLocalAddress) &&
+            !it.isAnyLocalAddress && !it.isMulticastAddress }
+            .mapNotNull { it.hostAddress?.substringBefore('%') }
+            .distinct().take(3).joinToString(",").ifEmpty { "nodns" }
     }
 
     fun launchLinux(options: LinuxOptions): ShellResult {

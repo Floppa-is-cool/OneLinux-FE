@@ -29,11 +29,13 @@ chown 12000:12000 "$R/run/user/12000"
 chmod 700 "$R/run/user/12000"
 cp "$LSTAGE/session-inner.sh" "$R/tmp/session-inner.sh"
 chmod 644 "$R/tmp/session-inner.sh"
+cp "$LSTAGE/fe-frames" "$R/tmp/fe-frames"
+chmod 755 "$R/tmp/fe-frames"
 [ "$(cat /sys/class/input/event10/device/name)" = sec_touchscreen ]
 [ "$(cat /sys/class/input/event8/device/name)" = sec_e-pen ]
 # Use the common OneOS SurfaceFlinger handoff below.
 
-for fe in native_x540.py selector.py render_check.py fe-session.py fe-power.py fe-panel.py fe-desktop.py fe-pantheon.sh; do
+for fe in native_x540.py selector.py render_check.py fe-session.py fe-input.py fe-power.py fe-panel.py fe-desktop.py fe-pantheon.sh; do
     cp "$LSTAGE/$fe" "$R/tmp/$fe"
     chmod 644 "$R/tmp/$fe"
 done
@@ -52,14 +54,19 @@ done
 
 # No persistent resolver writes. The guest may use the existing Wi-Fi route only
 # where Android permits it. Do not mount Android network or control sockets.
-if [ "${FE_DNS:-none}" != none ]; then
-    case "$FE_DNS" in *[!0-9.]*|'') exit 3;; esac
-    printf '%s\n' "$FE_DNS" | "$BB" awk -F '[.]' 'NF!=4 {exit 1} {for(i=1;i<=4;i++)if($i==""||length($i)>3||$i>255)exit 1}' || exit 3
-    [ -f "$R/etc/resolv.conf" ] && [ ! -L "$R/etc/resolv.conf" ] || exit 3
-    printf 'nameserver %s\noptions timeout:2 attempts:2\n' "$FE_DNS" > "$OE/resolver"
-    chmod 644 "$OE/resolver"
-    "$BB" mount --bind "$OE/resolver" "$R/etc/resolv.conf"
-    say "Guest DNS configured from validated Wi-Fi"
-else
-    say "No eligible Wi-Fi resolver, guest DNS unavailable"
-fi
+case "${FE_DNS:-none}" in
+    none|private|vpn|interface|unvalidated|nodns) net=${FE_DNS:-none} ;;
+    *[!a-fA-F0-9:.,]*) exit 3 ;;
+    *)
+        [ -f "$R/etc/resolv.conf" ] && [ ! -L "$R/etc/resolv.conf" ] || exit 3
+        printf '%s\n' "$FE_DNS" | "$BB" awk -F, '
+            NF>3 {exit 1}
+            {for(i=1;i<=NF;i++){
+                if (!length($i) || length($i)>45) exit 1
+                print "nameserver " $i
+            }}' > "$OE/resolver" || exit 3
+        echo 'options timeout:2 attempts:2' >> "$OE/resolver"
+        chmod 644 "$OE/resolver"
+        "$BB" mount --bind "$OE/resolver" "$R/etc/resolv.conf"
+        net=wifi ;;
+esac

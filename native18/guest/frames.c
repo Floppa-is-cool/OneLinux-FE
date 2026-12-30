@@ -20,6 +20,35 @@ static int valid(const uint32_t *p){
     for(size_t i=0;i<sizeof wanted/sizeof *wanted;i++)if(ntohl(p[i])!=wanted[i])return 0;
     return 1;
 }
+// Only dirty cache lines are written. XWD has undefined alpha, X4FB is opaque.
+#ifdef __aarch64__
+#include <arm_neon.h>
+#endif
+static int transfer(uint32_t *restrict dst, const uint32_t *restrict src){
+    int changed=0;
+#ifdef __aarch64__
+    const uint32x4_t alpha=vdupq_n_u32(0xff000000u);
+    _Static_assert(N%16==0,"whole cache lines");
+    for(int i=0;i<N;i+=16){
+        uint32x4_t pixels[4],diff=vdupq_n_u32(0);
+        for(int j=0;j<4;j++){
+            pixels[j]=vorrq_u32(vld1q_u32(src+i+4*j),alpha);
+            diff=vorrq_u32(diff,veorq_u32(pixels[j],vld1q_u32(dst+i+4*j)));
+        }
+        if(vmaxvq_u32(diff)){
+            for(int j=0;j<4;j++)vst1q_u32(dst+i+4*j,pixels[j]);
+            changed=1;
+        }
+    }
+#else
+    for(int i=0;i<N;i++){
+        uint32_t c=src[i]|0xff000000u;
+        if(dst[i]!=c){dst[i]=c;changed=1;}
+    }
+#endif
+    return changed;
+}
+static int64_t nanos(struct timespec t){return t.tv_sec*1000000000LL+t.tv_nsec;}
 int main(int argc,char **argv){
     if(getuid()==0||argc!=4||(strcmp(argv[3],"once")&&strcmp(argv[3],"stream")))return 64;
     int input=open(argv[1],O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK);
@@ -39,21 +68,40 @@ int main(int argc,char **argv){
     unsigned idle=0, tick=0; int saving=0;
     struct timespec next;
     if (clock_gettime(CLOCK_MONOTONIC, &next) < 0) return 69;
+    const int hz=getenv("FE_HZ")&&!strcmp(getenv("FE_HZ"),"90")?90:60;
+    fprintf(stderr,"OE_FRAME publisher target_hz=%d size=%dx%d\n",hz,W,H);
+    int64_t last=0,start=0,cost=0;
+    unsigned samples=0;
     do{
-        int changed=0;
-        for(int i=0;i<N;i++){
-            uint32_t c=src[i]|0xff000000u;
-            if(dst[i]!=c){dst[i]=c;changed=1;}
+        struct timespec begin,end;
+        if(clock_gettime(CLOCK_MONOTONIC,&begin))return 69;
+        int changed=transfer(dst,src);
+        if(changed){
+            __atomic_store_n(&h->seq,++seq,__ATOMIC_RELEASE);
+            if(clock_gettime(CLOCK_MONOTONIC,&end))return 69;
+            int64_t t=nanos(end);
+            if(!last||t-last>250000000){
+                start=t;
+                cost=samples=0;
+            }else{
+                cost+=t-nanos(begin);
+                if(++samples==120){
+                    fprintf(stderr,"OE_FRAME changed_fps=%.2f scan_ms=%.2f saving=%d\n",
+                            samples*1e9/(t-start),cost/1e6/samples,saving);
+                    start=t;
+                    cost=samples=0;
+                }
+            }
+            last=t;
         }
-        if(changed)__atomic_store_n(&h->seq,++seq,__ATOMIC_RELEASE);
         if(!strcmp(argv[3],"once"))break;
         // Reduce memory bandwidth on static screens. No Android power changes.
-        if (changed) idle=0; else if (idle<60) ++idle;
+        if (changed) idle=0; else if (idle<(unsigned)hz) ++idle;
         if (++tick>=30) {
             tick=0;
             saving=access("/run/user/12000/save-power", F_OK)==0;
         }
-        next.tv_nsec += idle>=60 ? 50000000 : saving ? 33333333 : 16666667;
+        next.tv_nsec += idle>=(unsigned)hz ? 33333333 : saving ? 33333333 : 1000000000L/hz;
         if (next.tv_nsec >= 1000000000) {
             next.tv_sec++;
             next.tv_nsec -= 1000000000;

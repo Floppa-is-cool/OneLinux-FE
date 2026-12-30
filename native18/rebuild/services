@@ -1,0 +1,10 @@
+#!/bin/bash
+# From native18, using the same Zig as the RADV probes and the controller SDK.
+set -euo pipefail
+tmp=$(mktemp -d)
+android=$ANDROID_HOME/platforms/android-35/android.jar
+zig cc -target aarch64-linux-gnu.2.38 -O3 -g0 -Wall -Werror -Idisplay guest/frames.c -o stage/linux/fe-frames
+javac --release 8 -cp "$android" -g:none -d "$tmp" display/FEAudio.java
+"$ANDROID_HOME/build-tools/36.0.0/d8" --min-api 30 --lib "$android" --output "$tmp" "$tmp/FEAudio.class"
+cp "$tmp/classes.dex" stage/linux/fe-audio.dex
+chmod 644 stage/linux/fe-audio.dex

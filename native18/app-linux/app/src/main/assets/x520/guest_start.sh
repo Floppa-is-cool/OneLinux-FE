@@ -86,11 +86,13 @@ chown 12000:12000 "$R/run/user/12000"
 chmod 700 "$R/run/user/12000"
 cp "$LSTAGE/session-inner.sh" "$R/tmp/session-inner.sh"
 chmod 644 "$R/tmp/session-inner.sh"
+cp "$LSTAGE/fe-frames" "$R/tmp/fe-frames"
+chmod 755 "$R/tmp/fe-frames"
 [ "$(cat /sys/class/input/event10/device/name)" = sec_touchscreen ]
 [ "$(cat /sys/class/input/event8/device/name)" = sec_e-pen ]
 # Use the common OneOS SurfaceFlinger handoff below.
 
-for fe in native_x540.py selector.py render_check.py fe-session.py fe-power.py fe-panel.py fe-desktop.py fe-pantheon.sh; do
+for fe in native_x540.py selector.py render_check.py fe-session.py fe-input.py fe-power.py fe-panel.py fe-desktop.py fe-pantheon.sh; do
     cp "$LSTAGE/$fe" "$R/tmp/$fe"
     chmod 644 "$R/tmp/$fe"
 done
@@ -109,17 +111,22 @@ done
 
 # No persistent resolver writes. The guest may use the existing Wi-Fi route only
 # where Android permits it. Do not mount Android network or control sockets.
-if [ "${FE_DNS:-none}" != none ]; then
-    case "$FE_DNS" in *[!0-9.]*|'') exit 3;; esac
-    printf '%s\n' "$FE_DNS" | "$BB" awk -F '[.]' 'NF!=4 {exit 1} {for(i=1;i<=4;i++)if($i==""||length($i)>3||$i>255)exit 1}' || exit 3
-    [ -f "$R/etc/resolv.conf" ] && [ ! -L "$R/etc/resolv.conf" ] || exit 3
-    printf 'nameserver %s\noptions timeout:2 attempts:2\n' "$FE_DNS" > "$OE/resolver"
-    chmod 644 "$OE/resolver"
-    "$BB" mount --bind "$OE/resolver" "$R/etc/resolv.conf"
-    say "Guest DNS configured from validated Wi-Fi"
-else
-    say "No eligible Wi-Fi resolver, guest DNS unavailable"
-fi
+case "${FE_DNS:-none}" in
+    none|private|vpn|interface|unvalidated|nodns) net=${FE_DNS:-none} ;;
+    *[!a-fA-F0-9:.,]*) exit 3 ;;
+    *)
+        [ -f "$R/etc/resolv.conf" ] && [ ! -L "$R/etc/resolv.conf" ] || exit 3
+        printf '%s\n' "$FE_DNS" | "$BB" awk -F, '
+            NF>3 {exit 1}
+            {for(i=1;i<=NF;i++){
+                if (!length($i) || length($i)>45) exit 1
+                print "nameserver " $i
+            }}' > "$OE/resolver" || exit 3
+        echo 'options timeout:2 attempts:2' >> "$OE/resolver"
+        chmod 644 "$OE/resolver"
+        "$BB" mount --bind "$OE/resolver" "$R/etc/resolv.conf"
+        net=wifi ;;
+esac
 # Source from the Android side only. No SSID, address, or paired device data.
 snapshot() {
     base=${1:-/sys/class}
@@ -198,7 +205,7 @@ FE_GPU=0
 # Keep mount failures visible even before the guest supervisor can write a log.
 session_log="$D/logs/session-inner.log"
 [ ! -L "$session_log" ] || exit 3
-echo "OE_SESSION RADV 1.5 OneOS requested=$ONEOS_GPU" >"$session_log"
+echo "OE_SESSION RADV 1.6 OneOS requested=$ONEOS_GPU" >"$session_log"
 node_step(){ echo "OE_GPU $*" >>"$session_log"; }
 if [ "$ONEOS_GPU" = virgl ]; then
     if [ -f "$LSTAGE/fe-libs" ] && [ ! -L "$LSTAGE/fe-libs" ]; then
@@ -293,10 +300,31 @@ with tempfile.NamedTemporaryFile(dir="/home/pantheon",prefix=".oe-check-") as f:
 fi
 [ "$n" -lt 50 ] || exit 3
 snapshot
+echo "OE_NET handoff=$net wlan=$link bluetooth=$bt" >>"$session_log"
+last_radios="$link/$bt"
+# The FIFO lives under a root-owned tmpfs directory. Its name cannot be
+# redirected by a guest, and the reader sees only headerless PCM.
+if "$BB" mkfifo -m 600 "$OE/playback" && chown 12000:12000 "$OE/playback"; then
+    CLASSPATH="$LSTAGE/fe-audio.dex" /system/bin/app_process /system/bin FEAudio \
+        <"$OE/playback" >>"$session_log" 2>&1 &
+else
+    echo "OE_AUDIO no session FIFO" >>"$session_log"
+fi
 X400_HZ=$ONEOS_HZ
 export X400_HZ X400_NOFD=1
-$BB chroot "$R" /bin/sh /tmp/session-inner.sh "$FE_GPU" 3<"$INPUT_TOUCH" 4<"$INPUT_PEN" >>"$D/logs/session-inner.log" 2>&1 &
+# The optional keyboard must advertise Q..P, Enter, A and S in its low word.
+# The guest rechecks the full alphabet on the actual read-only descriptor.
+exec 5</dev/null
+for dev in /sys/class/input/event*; do
+    bits=$(cat "$dev/device/capabilities/key" 2>/dev/null || true)
+    case "$bits" in *[dDfF][37bBfF][fF][fF]????) ;; *) continue;; esac
+    node=/dev/input/$(basename "$dev")
+    [ -c "$node" ] && [ ! -L "$node" ] || continue
+    if command exec 5<"$node"; then break; fi
+done
+$BB chroot "$R" /bin/sh /tmp/session-inner.sh "$FE_GPU" "$ONEOS_HZ" "$net" 3<"$INPUT_TOUCH" 4<"$INPUT_PEN" >>"$D/logs/session-inner.log" 2>&1 &
 DESK=$!
+exec 5<&-
 n=0
 while [ "$n" -lt 120 ]; do
     kill -0 "$DESK" 2>/dev/null || exit 3
@@ -317,6 +345,10 @@ while kill -0 "$DESK" 2>/dev/null; do
     power_tick=$(((power_tick + 1) % 10))
     if [ "$power_tick" = 1 ]; then
         snapshot
+        if [ "$last_radios" != "$link/$bt" ]; then
+            echo "OE_NET wlan=$link bluetooth=$bt" >>"$session_log"
+            last_radios="$link/$bt"
+        fi
     fi
     if [ -e "$STAGE/data/oneos_rec_stop" ]; then
         (set -C; : > "$R/run/user/12000/stop") 2>/dev/null || true

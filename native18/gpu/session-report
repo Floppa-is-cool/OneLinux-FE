@@ -1,7 +1,12 @@
                 target="$LOGDIR/session-inner.log"
                 [ -f "$target" ] && [ ! -L "$target" ] || { echo "No Linux session log yet"; exit 0; }
-                report=$("$BB" grep -aE '^OE_(HOME|GPU|SESSION|SHELL) |^X520 GLX |^Rejected VirGL |^VirGL draw |Failed to (compile|link) GLSL|^(RuntimeError|PermissionError|OSError|TimeoutError|FileNotFoundError): |amdgpu_get_auth|^FAIL |^(_?amdgpu_|libdrm:)' "$target" | "$BB" cut -c1-300 | "$BB" tail -n 80)
+                report=$("$BB" grep -aE '^OE_(HOME|GPU|SESSION|SHELL|NET|INPUT|AUDIO) |^X520 GLX |^Rejected VirGL |^VirGL draw |Failed to (compile|link) GLSL|^(RuntimeError|PermissionError|OSError|TimeoutError|FileNotFoundError): |amdgpu_get_auth|^FAIL |^(_?amdgpu_|libdrm:)' "$target" | "$BB" cut -c1-300 | "$BB" tail -n 80)
                 echo "${report:-No renderer recorded in the last session}"
+                "$BB" grep -a "^OE_FRAME publisher " "$target" | "$BB" cut -c1-120 | "$BB" head -n 1
+                "$BB" grep -a "^OE_FRAME changed_fps=" "$target" | "$BB" cut -c1-120 | "$BB" tail -n 5
+                if [ -f "$LOGDIR/display.log" ] && [ ! -L "$LOGDIR/display.log" ]; then
+                    "$BB" grep -a "^X520_TIMING " "$LOGDIR/display.log" | "$BB" tail -n 5
+                fi
                 case "$report" in
                     *'amdgpu_get_auth'*)
                         echo "AMDGPU authentication failed. Check node_type and the libdrm error above. Stop here." ;;

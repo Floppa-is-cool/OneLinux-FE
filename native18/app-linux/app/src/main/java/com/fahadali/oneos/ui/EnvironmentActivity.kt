@@ -146,8 +146,17 @@ class SettingsFragment:Fragment(){
         PrebootCards.row(card,"Check setup","Check or install the desktop image",true){
             DeviceGate.reason(a)?.let{a.notice("Device",it)}?:startActivity(Intent(a,SetupProgressActivity::class.java))
         }
+        val radios=PrebootCards.section(c,"Before switching")
+        fun radio(title:String,subtitle:String,action:String) {
+            PrebootCards.row(radios,title,subtitle,true){
+                try { startActivity(Intent(action)) }
+                catch (_:ActivityNotFoundException){ a.notice(title,"Open One UI Settings to connect.") }
+            }
+        }
+        radio("Wi-Fi","Connect in One UI • Linux can reuse a surviving link",android.provider.Settings.ACTION_WIFI_SETTINGS)
+        radio("Bluetooth","Pair in One UI • connections may drop during switching",android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)
         Presets.more(c,a)
-        PrebootCards.row(PrebootCards.section(c),"About","OneLinux-FE 0.20 RADV 1.5 • Mayo • Independent engineering build",true){
+        PrebootCards.row(PrebootCards.section(c),"About","OneLinux-FE 0.20 RADV 1.6 • Mayo • Independent engineering build",true){
             a.notice("OneLinux-FE • elementary OS","SM-X520 compatibility fork of crisazas/OneOS, based on OneLineage by WeWaffles. Experimental. Host tests only. OneOS Authors, Apache 2.0. The elementary icon and license are in assets/credits.")
         }
         return scroll

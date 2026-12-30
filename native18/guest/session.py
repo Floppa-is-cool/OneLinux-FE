@@ -93,14 +93,17 @@ def main():
     fields=(b'',b'47',b'MIT-MAGIC-COOKIE-1',secrets.token_bytes(16))
     with (run/'auth').open('xb') as f:f.write(b'\xff\xff'+b''.join(struct.pack('>H',len(b))+b for b in fields))
     try:
-        x=sp.Popen(['/opt/fe/bin/Xvfb',':47','-screen','0','2304x1440x24','-nolisten','tcp','-noreset','-auth',str(run/'auth'),'-fbdir',str(run),'-extension','MIT-SHM'])
+        hz=os.environ.get('FE_HZ','60')
+        if hz not in ('60','90'):raise ValueError('refresh rate')
+        x=sp.Popen(['/opt/fe/bin/Xvfb',':47','-fakescreenfps',hz,'-screen','0','2304x1440x24','-nolisten','tcp','-noreset','-auth',str(run/'auth'),'-fbdir',str(run),'-extension','MIT-SHM'])
         wait_for(lambda: Path('/tmp/.X11-unix/X47').is_socket() and (run/'Xvfb_screen0').exists(),[x],40)
         sp.run(['xdpyinfo'],check=True,timeout=12,stdout=sp.DEVNULL)
         reject=sp.run(['xdpyinfo'],env={**os.environ,'XAUTHORITY':'/dev/null'},timeout=12,stdout=sp.DEVNULL)
         if not reject.returncode:raise RuntimeError('unauthorized display connection')
         print('Private ARM64 X server ready, cookie enforced',flush=True)
-        frames=sp.Popen(['/opt/fe/frames-arm64',str(run/'Xvfb_screen0'),'/tmp/fb/fb.bin','stream'])
-        control=sp.Popen(['/usr/bin/python3','-B','/opt/fe/input.py'],pass_fds=(3,4))
+        frames=sp.Popen(['/tmp/fe-frames',str(run/'Xvfb_screen0'),'/tmp/fb/fb.bin','stream'])
+        control=sp.Popen(['/usr/bin/python3','-B','/tmp/fe-input.py'],pass_fds=(3,4,5))
+        for fd in (3,4,5):os.close(fd)
         wait_for(lambda:(run/'input-ready').is_file(),[x,control],15)
         desk=sp.Popen(['/usr/local/bin/pantheon-session'])
         wait_for(lambda:(run/'ready').is_file(),[x,desk,frames,control],240)
@@ -108,6 +111,24 @@ def main():
         wait_for(lambda:(run/'panel-visible').is_file(),[x,desk,frames,control],120)
         print('OE_GPU session panel colors verified in presenter buffer',flush=True)
         (run/'desktop-online').touch()
+        # Query routing locally, then perform a bounded lookup as the actual
+        # desktop UID. No HTTP telemetry, addresses or network names in logs.
+        if os.getenv('FE_NET')=='wifi':
+            import socket
+            try:
+                for line in Path('/etc/resolv.conf').read_text().splitlines():
+                    if not line.startswith('nameserver '):continue
+                    addr=line.split()[1]
+                    with socket.socket(socket.AF_INET6 if ':' in addr else socket.AF_INET,socket.SOCK_DGRAM) as sock:
+                        sock.connect((addr,53))
+                    print('OE_NET resolver route available',flush=True)
+                    break
+            except OSError as err:
+                print('OE_NET resolver route errno='+str(err.errno),flush=True)
+            try:
+                dns=sp.run(['getent','ahosts','elementary.io'],stdout=sp.DEVNULL,stderr=sp.DEVNULL,timeout=6)
+                print('OE_NET DNS '+('passed' if dns.returncode==0 else 'failed'),flush=True)
+            except (OSError,sp.SubprocessError):print('OE_NET DNS unavailable or timed out',flush=True)
         sp.run(['xwininfo','-root','-tree'],stdout=(run/'windows').open('w'),timeout=8,check=True)
         def leaving():
             if (run/'stop').exists():return True

@@ -35,6 +35,16 @@ def panel_state(tree):
         if result.returncode==0 and 'IsViewable' in result.stdout:state[kind]=True
     return state
 
+def playback_policy(source,destination):
+    # This root has no logind seat or Linux Bluetooth stack. On Noble the
+    # Bluetooth monitor can terminate WirePlumber when the seat is absent.
+    import shutil
+    shutil.copytree(source,destination)
+    config=destination/'wireplumber.conf'
+    lines=config.read_text().splitlines(keepends=True)
+    config.write_text(''.join(line for line in lines if 'name = bluetooth.lua' not in line))
+    return 'WIREPLUMBER_CONFIG_DIR='+str(destination)
+
 def session():
     children=[]
     wm=None
@@ -67,6 +77,38 @@ def session():
             if sp.run(['dbus-send','--system','--print-reply','--dest=org.freedesktop.UPower','/org/freedesktop/UPower','org.freedesktop.UPower.GetDisplayDevice'],stdout=sp.DEVNULL,stderr=sp.DEVNULL,timeout=10).returncode==0: break
             time.sleep(.2)
         else: raise RuntimeError('guest UPower timeout')
+        # Use the stock PipeWire configuration plus one playback-only sink.
+        # Nothing gets installed in the persistent home or the Android audio stack.
+        if Path('/run/one-elementary/playback').is_fifo():
+            try:
+                cfg=run/'audio-config'
+                drop=cfg/'pipewire/pipewire.conf.d'
+                drop.mkdir(mode=0o700,parents=True)
+                (drop/'70-oneos.conf').write_text("""context.modules = [
+  { name = libpipewire-module-pipe-tunnel args = {
+      tunnel.mode = sink
+      pipe.filename = /run/one-elementary/playback
+      node.name = fe_output
+      node.description = "One UI audio"
+      audio.format = S16LE
+      audio.rate = 48000
+      audio.channels = 2
+      audio.position = [ FL FR ]
+  } }
+]
+""")
+                pw=spawn('env','XDG_CONFIG_HOME='+str(cfg),'pipewire')
+                for _ in range(40):
+                    if (run/'pipewire-0').is_socket() or pw.poll() is not None:break
+                    time.sleep(.05)
+                if (run/'pipewire-0').is_socket():
+                    policy=playback_policy(Path('/usr/share/wireplumber'),cfg/'wireplumber')
+                    wp=spawn('env',policy,'wireplumber')
+                    spawn('pipewire-pulse')
+                    os.environ['PULSE_SERVER']='unix:'+str(run/'pulse/native')
+                    print('OE_AUDIO PipeWire started',flush=True)
+                else:print('OE_AUDIO PipeWire unavailable',flush=True)
+            except OSError as exc:print('OE_AUDIO setup failed',exc.errno,flush=True)
         for service in ('keyboard','sound'):
             spawn('/usr/libexec/gsd-'+service)
         # Delay ancillary services until the shell has mapped both surfaces.
@@ -86,6 +128,13 @@ primary-color='#263950'
 [io.elementary.desktop.wingpanel.power]
 show-percentage=true
 """)
+        if os.getenv('GALLIUM_DRIVER')=='zink':
+            # Avoid full-screen copy bursts during window transitions. Only
+            # Gala sees this default. Explicit user preferences take priority.
+            xml='org.gnome.desktop.interface.gschema.xml'
+            shutil.copyfile('/usr/share/glib-2.0/schemas/'+xml,schemas/xml)
+            with (schemas/'99-oe.gschema.override').open('a') as f:
+                f.write('\n[org.gnome.desktop.interface]\nenable-animations=false\n')
         sp.run(['glib-compile-schemas','--strict',str(schemas)],check=True,timeout=12)
         wm=spawn('env','-u','DBUS_SYSTEM_BUS_ADDRESS','GSETTINGS_SCHEMA_DIR='+str(schemas),'NO_AT_BRIDGE=1' ,'gala','--x11','--sm-disable')
         deadline=time.monotonic()+170
@@ -104,6 +153,12 @@ show-percentage=true
                     if not shell['wingpanel']:
                         (run/'backup-bar').touch()
                     print('OE_SHELL Dock mapped, top bar='+('Wingpanel' if shell['wingpanel'] else 'FE backup'),flush=True)
+                    if 'PULSE_SERVER' in os.environ:
+                        try:
+                            if wp.poll() is not None:print('OE_AUDIO WirePlumber exited',flush=True)
+                            sinks=sp.check_output(['pactl','list','short','sinks'],timeout=2)
+                            print('OE_AUDIO sink='+('ready' if b'fe_output' in sinks else 'missing'),flush=True)
+                        except (OSError,sp.SubprocessError):print('OE_AUDIO server unreachable',flush=True)
                     shell_hints(tree)
                     spawn('io.elementary.settings-daemon')
                     spawn('/usr/libexec/gsd-xsettings')

@@ -1,5 +1,5 @@
         FE_DNS=${3:-none}
-        case "$FE_DNS" in none) ;; *[!0-9.]*|'') die "Invalid Wi-Fi DNS";; esac
+        case "$FE_DNS" in none|private|vpn|interface|unvalidated|nodns) ;; *[!a-fA-F0-9:.,]*|'') die "Invalid Wi-Fi DNS";; esac
         export FE_DNS
         # Record the signed APK's verified library location while package services are running.
         # Neither the argument nor this record is sourced or evaluated as shell code.

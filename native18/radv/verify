@@ -12,6 +12,7 @@ tools=$ANDROID_HOME/build-tools/36.0.0
 python3 -B tests/pair18.py "$apk" "$image" "$upstream"
 python3 -B radv/desktop_test.py
 python3 -B radv/tests/home.py
+python3 -B radv/tests/services.py
 (cd radv; python3 -B audit.py "$apk")
 mkdir -p out/trial
 if [ ! -e out/trial/x540 ]; then ln -s "$ROOT/opt/x540" out/trial/x540; fi
