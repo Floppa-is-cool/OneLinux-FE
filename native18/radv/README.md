@@ -1,6 +1,18 @@
-# OneLinux-FE 0.20 RADV 1.7 • SM-X520 desktop
+# OneLinux-FE 0.20 RADV 1.8 • Experimental Wi-Fi and Bluetooth
 
-**Install over 1.6 and run Settings → Check setup → Update files.** Keep your installed 0.20 ARM64 image. This is the full experimental Pantheon controller for the Galaxy Tab S10 FE Wi-Fi, Android 17 X520XXUBDZJA. [Fresh-install image](https://github.com/Floppa-is-cool/OneLinux-FE/releases/download/v0.20.0-alpha3/OneLinux-FE-0.20-arm64.raw) · [Previous 1.6 release](https://github.com/Floppa-is-cool/OneLinux-FE/releases/tag/v0.20.0-radv1.6)
+**Install over 1.7, then run Settings → Check setup → Update files.** Keep your installed 0.20 ARM64 image. This is the full Pantheon controller for the Galaxy Tab S10 FE Wi-Fi, SM-X520, Android 17 X520XXUBDZJA. [Fresh-install image](https://github.com/Floppa-is-cool/OneLinux-FE/releases/download/v0.20.0-alpha3/OneLinux-FE-0.20-arm64.raw) · [Previous release](https://github.com/Floppa-is-cool/OneLinux-FE/releases/tag/v0.20.0-radv1.7)
+
+## Try the radios on your tablet
+
+1. Save your work. Enable Wi-Fi and Bluetooth in One UI before switching. Connect to Wi-Fi there first. For the first test use the software renderer to separate network problems from GPU problems.
+2. Open **Wi-Fi & Bluetooth** in Applications or the Pantheon session window. If the existing Android link survived, choose **Check internet access via elementary.io**. This optional check tries DNS and TCP port 443. Also open a page in the browser to check HTTPS.
+3. When Linux sees an idle wlan0, select **Scan**. Choose a WPA2 Personal network or type its name, enter the password and select **Connect**. The Linux client needs IPv4 DHCP with a gateway and DNS. It keeps the password in memory for the session. Disconnect affects only a Linux connection. A protected or unvalidated Android network, an active Android supplicant, missing firmware or missing kernel support can prevent joining.
+4. On **Bluetooth**, select **Scan**, put your accessory into pairing mode, choose it and select **Pair**, then **Connect**. Confirm any code on both devices. Only pair your own accessories. Pairing is temporary here and can replace a pairing stored on the accessory. Linux Bluetooth audio profiles and hot-plug keyboard input are outside this build. A connection alone does not establish profile support.
+5. Disconnect, select **Stop Linux Bluetooth** and use **Switch to One UI**. Confirm both radios still work on Android. A forced exit can interrupt Linux route cleanup. Restart Android if connectivity fails to recover.
+
+**Hardware status** — The packaged tools loaded against the ARM64 image. Simulated radio and window tests passed. Actual Samsung radio availability, Wi-Fi association, internet access and Bluetooth pairing still need an SM-X520 test. Disabled controls indicate that no eligible interface was detected. Please share only the OE_NET lines from Last session → OneLinux-FE logs and the message shown in the window. Keep network names, passwords and pairing codes private.
+
+The GPU choices and OneOS SELinux behavior are unchanged from 1.7. The guest launcher now starts a session radio service and requests cleanup before returning to Android.
 
 ## Two drivers, one Zink stack
 
@@ -24,9 +36,7 @@ The [upstream release](https://github.com/JimVulkan/radv-xclipse/releases/tag/v2
 3. Check text in GTK and Firefox where installed. Watch for missing glyphs, corruption and stalls. Scroll continuously for 30 seconds after warm-up. In **Last session → OneLinux-FE logs → Session summary**, keep the OE_GPU driver line, OE_FRAME and X520_TIMING. Compare steady-motion submit_fps, median_ms, p95_ms and cpu_copy_mean_ms over multiple complete 120-interval windows. Discard startup and idle windows. These are presenter submissions, not physical scanout. Fixed-resolution CPU image transfers can still limit performance.
 4. Return with **Switch to One UI**. Verify Android recovery and enforcing SELinux. Existing recovery shortcuts are both volume buttons for three seconds or, if frozen, Side and Volume Down for over seven seconds to force restart. Unsaved work may be lost.
 
-No changes to the 1.6 input, audio, home, networking, display presenter or Android return path. The earlier limitations still apply, including radio connections that may drop during takeover and fixed landscape orientation. No new device results are claimed.
-
-Controller package com.oneos.linux.x520.nativeport.radv1, version code 35. Debug certificate SHA-256 f11f3fbc6dd2d04a1516bfc4ab16f450d7d2997114fef64cada764d3405d8a17. [Source and build instructions](https://github.com/Floppa-is-cool/OneLinux-FE/blob/v0.20.0-radv1.7/native18/radv/README.md)
+Controller package com.oneos.linux.x520.nativeport.radv1, version code 36. Debug certificate SHA-256 f11f3fbc6dd2d04a1516bfc4ab16f450d7d2997114fef64cada764d3405d8a17. [Source and build instructions](https://github.com/Floppa-is-cool/OneLinux-FE/blob/v0.20.0-radv1.8/native18/radv/README.md)
 
 ## Optional enforcing diagnostics
 
@@ -36,7 +46,7 @@ The other limits include all preceding checks. Proceed in order only after a cle
 
 ## Rebuild on x86-64 Linux
 
-Use the complete native18-oneos-alpha3 history based at 48acb56a81c5e3fce4a6ea1280b2d1c1834689e8 with the supplied changes. Clone the native18-radv1 branch with full history and check out tag v0.20.0-radv1.7. Install JDK 21, Gradle 9.9.4, Android SDK 35, build-tools 36.0.0, erofs-utils 1.8.6, Python 3.11+ with pip, curl, unzip, dpkg-deb, patch, pkg-config, binutils, a native C/C++ toolchain, Git and Bash. Export JAVA_HOME and ANDROID_HOME and add Gradle and Java to PATH. From the project root run the following in a fresh checkout. The raw input is the unchanged [published image](https://github.com/Floppa-is-cool/OneLinux-FE/releases/download/v0.20.0-alpha3/OneLinux-FE-0.20-arm64.raw).
+Use the complete native18-oneos-alpha3 history based at 48acb56a81c5e3fce4a6ea1280b2d1c1834689e8 with the supplied changes. Clone the native18-radv1 branch with full history and check out tag v0.20.0-radv1.8. Install JDK 21, Gradle 9.9.4, Android SDK 35, build-tools 36.0.0, erofs-utils 1.8.6, Python 3.11+ with pip, curl, unzip, dpkg-deb, patch, pkg-config, binutils, a native C/C++ toolchain, Git and Bash. Export JAVA_HOME and ANDROID_HOME and add Gradle and Java to PATH. From the project root run the following in a fresh checkout. The raw input is the unchanged [published image](https://github.com/Floppa-is-cool/OneLinux-FE/releases/download/v0.20.0-alpha3/OneLinux-FE-0.20-arm64.raw).
 
 ```sh
 git clone https://github.com/crisazas/OneOS.git ../upstream
@@ -51,6 +61,7 @@ bash radv/x11/build ../../x540-source "$ZINK_BUILD"
 source out/radv-input/env
 (cd radv && bash build)
 bash rebuild/services
+bash radio/build out/radio-packages ../../upstream
 python3 -B gpu/stage.py
 bash make-stage ../../upstream
 python3 generate.py ../../upstream "$image"
@@ -59,6 +70,26 @@ bash radv/verify "$image" ../../upstream
 ```
 
 The stage extends Alpha 3 with a verified driver payload and desktop selection. The release image is reused. The full image rebuild remains documented in rebuild/HANDOFF.md and needs the RADV preparation environment as well. The driver build generates assets excluded from Git. Always run the RADV build before Gradle. APK output is app-linux/app/build/outputs/apk/debug/app-debug.apk. Local debug keys and hashes can differ. The image must match exactly.
+
+## Radio build and tests
+
+The radio build checks the Ubuntu Noble ARM64 archives in radio/packages.lock by SHA-256, extracts the programs and libraries without running package scripts, then packs them with their copyright files and notices. Use a Debian or Ubuntu build host with common license texts, GNU tar and dpkg-deb. The H4 relay comes from the same pinned OneOS checkout used by the switcher. Radio-sources.tar in the release contains the corresponding Ubuntu source files pinned in radio/sources.lock. To verify that archive after extraction, run the following from native18 with the extracted directory in RADIO_SOURCES.
+
+~~~sh
+awk '{n=split($2,p,"/"); print $1 "  " p[n]}' radio/sources.lock | (cd "$RADIO_SOURCES" && sha256sum -c -)
+python3 -B radio/test.py
+bash radio/host-test
+# ROOT is the extracted 0.20 image. Install qemu-user, python3-gi,
+# gir1.2-gtk-3.0, xauth, x11-utils and dbus-daemon for these checks.
+bash radio/arm-test
+bash radio/control
+~~~
+
+The Android side detects interfaces and reports availability without importing Android keys, saved profiles or pairing records. A root service with a reduced capability set accepts only fixed operations from UID 12000 through a private socket. It starts wpa_supplicant or BlueZ on request. With no active Android network the Wi-Fi path also checks airplane mode, Wi-Fi state, always-on VPN and Private DNS policy. The existing active-network handoff requires validated Wi-Fi and excludes VPN and active Private DNS.
+
+The Linux DHCP client adds a temporary IPv4 address with noprefixroute and routes in table 10520 for an otherwise unaddressed interface. It adds a UID 12000 rule at priority 31990 after ordinary Android rules. Normal shutdown removes its changes and restores the session resolver. Android and Linux share the kernel network namespace. The address and routes are kernel state, so an abrupt interruption can leave changes behind. There is no global default route replacement. A successful DHCP negotiation alone cannot guarantee internet access.
+
+Bluetooth needs a single available kernel hci0 or a compatible idle Samsung SCSC H4 device with HCI UART and an already configured address. A private D-Bus instance carries the BlueZ requests. The launcher leaves the Samsung libraries, firmware and Android pairing database in place. The tests simulate device discovery and actions. They do not prove that the Samsung transport is available on this firmware.
 
 ## Provenance and synchronization
 

@@ -1,0 +1,18 @@
+#!/bin/bash
+# Radio tests, host GTK3 on a disposable private instance of the image's ARM64 X server.
+set -euo pipefail
+test "$(id -u)" != 0
+umask 077
+work=$(mktemp -d)
+L=$ROOT/usr/lib/aarch64-linux-gnu
+export DISPLAY=:185 XAUTHORITY=$work/auth XDG_RUNTIME_DIR=$work HOME=$work
+export GDK_BACKEND=x11 NO_AT_BRIDGE=1 GSETTINGS_BACKEND=memory
+touch "$XAUTHORITY"
+xauth add "$DISPLAY" . "$(python3 -c 'import secrets;print(secrets.token_hex(16))')"
+qemu-aarch64 "$L/ld-linux-aarch64.so.1" --library-path "$L" "$ROOT/opt/fe/bin/Xvfb" "$DISPLAY" \
+    -fakescreenfps 90 -screen 0 2304x1440x24 -nolisten tcp -noreset -auth "$XAUTHORITY" -extension MIT-SHM &
+xs=$!
+trap 'kill "$xs" 2>/dev/null || true; wait || true' EXIT
+for n in {1..100}; do if xdpyinfo >/dev/null 2>&1; then break; fi; sleep .1; done
+xdpyinfo >/dev/null
+timeout 20 dbus-run-session -- /usr/bin/python3 -B radio/ui_test.py

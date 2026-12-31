@@ -1,0 +1,11 @@
+dbb661fe2e7e84bfc3c5d57aa81a558fbdb5f7b8a857221805791af35a7df117 https://ports.ubuntu.com/ubuntu-ports/pool/main/w/wpa/wpasupplicant_2.10-21ubuntu0.4_arm64.deb wpasupplicant
+be2e96607e4c6e745b9ef1ec11d8192f5603721a7a5a9989524ea3d7a7f6db16 https://ports.ubuntu.com/ubuntu-ports/pool/main/libn/libnl3/libnl-3-200_3.7.0-0.3build1.1_arm64.deb libnl-3-200
+2670fb9316dbe34c688c06d5ebc737394ae65e5210a677ec08e58fd70a2c6d27 https://ports.ubuntu.com/ubuntu-ports/pool/main/libn/libnl3/libnl-genl-3-200_3.7.0-0.3build1.1_arm64.deb libnl-genl-3-200
+cce89a1737de041f03f47f71a7b177c3c22b4bc8085a39d84158ce56a8d07032 https://ports.ubuntu.com/ubuntu-ports/pool/main/libn/libnl3/libnl-route-3-200_3.7.0-0.3build1.1_arm64.deb libnl-route-3-200
+5b107b3dc85fa6f3b051c63b4cbbd064d13543e9881dd777653f0e48c3d85d51 https://ports.ubuntu.com/ubuntu-ports/pool/main/p/pcsc-lite/libpcsclite1_2.0.3-1build1_arm64.deb libpcsclite1
+88fbffa6ef5a816704240d99f4558fb33dd3b3346ed50eb713fab5b7e6c5ab69 https://ports.ubuntu.com/ubuntu-ports/pool/main/b/bluez/bluez_5.72-0ubuntu5.8_arm64.deb bluez
+d96535e0402c011e0ee43449799df2f4504d44b842e4f2b3a6cbc845508eaafc https://ports.ubuntu.com/ubuntu-ports/pool/main/b/busybox/busybox-static_1.36.1-6ubuntu3.1_arm64.deb busybox-static
+5cc0bfac0a176309c10c6ef2796c550c6a0ecfc53b9f428b4a632b4f4a2ce8df https://ports.ubuntu.com/ubuntu-ports/pool/main/i/iproute2/iproute2_6.1.0-1ubuntu6.4_arm64.deb iproute2
+0444357897e4400770b7d569db2d3af3d9c24e79fd70b20587183856c432c975 https://ports.ubuntu.com/ubuntu-ports/pool/main/libb/libbpf/libbpf1_1.3.0-2ubuntu0.1_arm64.deb libbpf1
+9442f15a4bbc6148e527045adaf85c86ae3ffe159176d6a5f3b471b49150e470 https://ports.ubuntu.com/ubuntu-ports/pool/main/libm/libmnl/libmnl0_1.0.5-2build1_arm64.deb libmnl0
+72cd6add0f8eaaa45f44dd5c0903df083ab3847091d0633b4e46e8f80443718a https://ports.ubuntu.com/ubuntu-ports/pool/main/i/iptables/libxtables12_1.8.10-3ubuntu2_arm64.deb libxtables12

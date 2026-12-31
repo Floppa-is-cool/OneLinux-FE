@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+T=$(mktemp -d)
+tar -xzf stage/linux/radio.payload -C "$T"
+L=$ROOT/usr/lib/aarch64-linux-gnu
+arm(){
+    qemu-aarch64 "$L/ld-linux-aarch64.so.1" --library-path "$T:$L" "$@"
+}
+for f in btattach bluetoothd ip wpa_supplicant; do
+    arm --list "$T/$f" >/dev/null
+    echo "PASS AArch64 dependency resolution $f"
+done
+arm "$T/wpa_supplicant" -v
+arm "$T/bluetoothd" --version
+arm "$T/ip" -V
+qemu-aarch64 "$T/busybox" --list | grep -x udhcpc

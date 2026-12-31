@@ -1,5 +1,18 @@
         FE_DNS=${3:-none}
-        case "$FE_DNS" in none|private|vpn|interface|unvalidated|nodns) ;; *[!a-fA-F0-9:.,]*|'') die "Invalid Wi-Fi DNS";; esac
+        case "$FE_DNS" in none|private|vpn|interface|unvalidated|nodns|offline) ;; *[!a-fA-F0-9:.,]*|'') die "Invalid Wi-Fi DNS";; esac
+        if [ "$FE_DNS" = offline ]; then
+            # Keep unavailable or restricted networks out of the Linux join path.
+            if [ "$(settings get global airplane_mode_on 2>/dev/null)" != 0 ] ||
+               [ "$(settings get global wifi_on 2>/dev/null)" != 1 ] ||
+               [ "$(settings --user 0 get secure always_on_vpn_app 2>/dev/null)" != null ]; then
+                FE_DNS=none
+            else
+                case "$(settings get global private_dns_mode 2>/dev/null)" in
+                    off|opportunistic|null) ;;
+                    *) FE_DNS=private ;;
+                esac
+            fi
+        fi
         export FE_DNS
         # Record the signed APK's verified library location while package services are running.
         # Neither the argument nor this record is sourced or evaluated as shell code.

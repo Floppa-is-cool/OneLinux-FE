@@ -11,6 +11,7 @@ return_if_needed(){
     rc=$?
     trap - EXIT INT TERM HUP
     set +e
+    if command -v radio_stop >/dev/null; then radio_stop; fi
     if [ -d "$R/run/user/12000" ]; then (set -C; : > "$R/run/user/12000/stop") 2>/dev/null || true; fi
 SH
  sed -n '554,$p' "$s"
@@ -22,6 +23,6 @@ SH
  cat start-body guest/status.sh
  sed -n '337,343p;363,381p' "$s" | sed '/sf_pids=/d; /for sp in /d; /\/system\/bin\/surfaceflinger >/i\    pidof surfaceflinger >/dev/null \&\& exit 3'
  cat gpu/sgpu-discovery.sh gpu/before-desk
- cat start-tail
+ sed "/^# INSERT_RADIO/r radio/host.sh" start-tail
 } >stage/guest_start.sh
 for s in stage/*.sh stage/linux/*.sh;do sh -n "$s";done

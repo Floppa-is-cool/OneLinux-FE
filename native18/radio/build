@@ -1,0 +1,28 @@
+#!/bin/bash
+# From native18. Download architecture-pinned packages only. Never run maintainer scripts.
+set -euo pipefail
+cache=$(realpath -m "$1")
+mkdir -p "$cache"
+tmp=$(mktemp -d)
+kit=$tmp/kit
+arm=$tmp/arm
+mkdir -p "$kit/notices" "$arm"
+while read -r hash url name; do
+    file="$cache/$name.deb"
+    if ! test -f "$file"; then curl -fsSL --retry 2 "$url" -o "$file"; fi
+    echo "$hash  $file" | sha256sum -c -
+    test "$(dpkg-deb -f "$file" Architecture)" = arm64
+    dpkg-deb -x "$file" "$arm"
+    cp -L "$arm/usr/share/doc/$name/copyright" "$kit/notices/$name"
+done <radio/packages.lock
+cp -L "$arm"/usr/lib/aarch64-linux-gnu/*.so.[0-9] "$arm"/usr/lib/aarch64-linux-gnu/*.so.200 "$arm"/usr/lib/aarch64-linux-gnu/*.so.12 "$kit/"
+cp "$arm"/usr/bin/{busybox,btattach} "$arm"/usr/sbin/wpa_supplicant "$arm"/bin/ip "$arm"/usr/libexec/bluetooth/bluetoothd "$kit/"
+cp radio/{server.py,lease.py,wireless.py,main.conf,bus.conf,packages.lock,sources.lock} "$kit/"
+upstream=$2
+test "$(git -C "$upstream" rev-parse HEAD)" = b7d466449c9e3e6f40124d1541b2a5a5888d6b57
+git -C "$upstream" show HEAD:linux/distros/debian/radio/stage/btbridge.py >"$kit/btbridge.py"
+git -C "$upstream" show HEAD:LICENSE > "$kit/notices/OneOS"
+cp /usr/share/common-licenses/{GPL-2,GPL-3,LGPL-2.1,Apache-2.0} "$kit/notices/"
+chmod 755 "$kit" "$kit/notices" "$kit"/{busybox,ip,wpa_supplicant,btattach,bluetoothd,lease.py}
+chmod 644 "$kit"/notices/* "$kit"/*.so.* "$kit"/*.conf "$kit"/*.lock "$kit"/{server,btbridge,wireless}.py
+tar --sort=name -C "$kit" --owner=0 --group=0 --mtime=@0 --mode=u=rwX,go=rX -czf stage/linux/radio.payload .

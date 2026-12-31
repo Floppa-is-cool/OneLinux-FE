@@ -30,9 +30,10 @@ bash rebuild/finish "$T/root" out/extra "$T/x540"
 bash rebuild/image "$T/root" "$raw"
 (cd radv; ROOT="$T/root" bash build)
 bash rebuild/services
+bash radio/build out/radio-packages "$U"
 bash rebuild/pair "$raw" "$U"
 (cd app-linux && gradle --no-daemon --max-workers=4 -Pkotlin.incremental=false :app:assembleDebug)
-apk=out/OneLinux-FE-0.20-radv1.7.apk
+apk=out/OneLinux-FE-0.20-radv1.8.apk
 cp app-linux/app/build/outputs/apk/debug/app-debug.apk "$apk"
 python3 -B tests/pair18.py "$apk" "$raw" "$U"
 "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"

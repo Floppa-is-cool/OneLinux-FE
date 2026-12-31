@@ -35,7 +35,7 @@ class LinuxStageManager(private val context: Context) {
 
     // The pinned OneOS scripts common to both releases stay in place.
     fun updateStage(series:String):ShellResult {
-        require(series in setOf("LEGACY-11","LEGACY-12","LEGACY-13","LEGACY-15","LEGACY-16","LEGACY-17","LEGACY-171","LEGACY-180","LEGACY-190","LEGACY-201","LEGACY-202","LEGACY-203","LEGACY-204","LEGACY-205","LEGACY-206","LEGACY-207","LEGACY-208","LEGACY-209","LEGACY-194","LEGACY-192"))
+        require(series in setOf("LEGACY-11","LEGACY-12","LEGACY-13","LEGACY-15","LEGACY-16","LEGACY-17","LEGACY-171","LEGACY-180","LEGACY-190","LEGACY-201","LEGACY-202","LEGACY-203","LEGACY-204","LEGACY-205","LEGACY-206","LEGACY-207","LEGACY-208","LEGACY-209","LEGACY-210","LEGACY-194","LEGACY-192"))
         val dir=File(context.cacheDir,"stage-"+java.util.UUID.randomUUID())
         return try{
             check(dir.mkdir() && File(dir,"linux").mkdir())
@@ -88,7 +88,8 @@ class LinuxStageManager(private val context: Context) {
     // Avoid overriding private DNS or VPN policy with a public resolver.
     private fun wifiResolver():String {
         val cm=context.getSystemService(android.net.ConnectivityManager::class.java) ?: return "none"
-        val network=cm.activeNetwork ?: return "none"
+        // The root-side handoff also checks airplane mode, VPN and DNS policy.
+        val network=cm.activeNetwork ?: return "offline"
         val info=cm.getNetworkCapabilities(network) ?: return "none"
         if (!info.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
             !info.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return "unvalidated"

@@ -1,7 +1,7 @@
 <div align="center">
 
 # OneLinux FE
-[0.20 RADV 1.7 · RADV Xclipse 2.0.0 with 1.6 fallback](native18/radv/README.md) · [Download prerelease](https://github.com/Floppa-is-cool/OneLinux-FE/releases/tag/v0.20.0-radv1.7)
+[0.20 RADV 1.8 · Experimental Wi-Fi and Bluetooth](native18/radv/README.md) · [Download prerelease](https://github.com/Floppa-is-cool/OneLinux-FE/releases/tag/v0.20.0-radv1.8)
 
 [0.20 alpha 3 · OneOS takeover and optional RadeonSI desktop](native18/rebuild/ALPHA3.md)
 

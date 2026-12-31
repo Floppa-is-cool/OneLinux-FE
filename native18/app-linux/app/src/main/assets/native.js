@@ -38,7 +38,7 @@
  $('label[for="prefPreview"] small').textContent='Boot animation and pictures • No root';
  $('label[for="prefSession"] small').textContent='Hardware report or OneLinux-FE logs';
  document.querySelectorAll('p,small,span').forEach(function(e){
-   if(!e.children.length)e.textContent=e.textContent.replace('OneLinux-FE 0.18','OneLinux-FE 0.20 RADV 1.7').replace('This switcher previews elementary OS and One UI 9 without restarting your device.','Independent Galaxy Tab S10 FE test build. Switching closes Android applications.');
+   if(!e.children.length)e.textContent=e.textContent.replace('OneLinux-FE 0.18','OneLinux-FE 0.20 RADV 1.8').replace('This switcher previews elementary OS and One UI 9 without restarting your device.','Independent Galaxy Tab S10 FE test build. Switching closes Android applications.');
  });
  const row=$('label[for="prefRate"]').cloneNode(true);
  row.htmlFor='feGpu';

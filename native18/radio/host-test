@@ -1,0 +1,26 @@
+#!/bin/bash
+# Exercise the packaged shell decision logic against synthetic interface metadata.
+set -eu
+R=$(mktemp -d)
+session_log=$R/session.log
+mkdir -p "$R/run/fe-radio/private" "$R/sys/class/net/wlan0/wireless" "$R/sys/class/bluetooth/hci0"
+sed -n '/^radio_interfaces(){/,/^}/p' stage/guest_start.sh | sed 's@/sys/@$R/sys/@g;s@/dev/scsc_h4_0@$R/dev/scsc_h4_0@g' >"$R/check"
+source "$R/check"
+pidof(){ [ "$owner" = "$1" ]; }
+check(){
+    net=$1 link=$2 bt=$3 owner=$4
+    radio_interfaces
+    test "$(cat "$R/run/fe-radio/host")" = "$5"
+}
+last_interfaces=
+check wifi up unblocked none 'shared hci'
+check offline down unknown none 'wifi hci'
+check offline down unblocked wpa_supplicant 'unavailable hci'
+check wifi up blocked none 'shared absent'
+check offline down unknown com.android.bluetooth 'wifi absent'
+check offline down unknown bluetoothd 'wifi absent'
+mkdir "$R/sys/class/bluetooth/hci1"
+for net in private none vpn unvalidated nodns interface; do
+    check "$net" down unknown none 'unavailable absent'
+done
+echo 'PASS simulated host interface selection, active owners, policy exclusions, blocked and ambiguous Bluetooth'

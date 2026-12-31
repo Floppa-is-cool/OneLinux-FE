@@ -55,7 +55,7 @@ done
 # No persistent resolver writes. The guest may use the existing Wi-Fi route only
 # where Android permits it. Do not mount Android network or control sockets.
 case "${FE_DNS:-none}" in
-    none|private|vpn|interface|unvalidated|nodns) net=${FE_DNS:-none} ;;
+    none|private|vpn|interface|unvalidated|nodns|offline) net=${FE_DNS:-none} ;;
     *[!a-fA-F0-9:.,]*) exit 3 ;;
     *)
         [ -f "$R/etc/resolv.conf" ] && [ ! -L "$R/etc/resolv.conf" ] || exit 3

@@ -2,6 +2,10 @@
 snapshot
 echo "OE_NET handoff=$net wlan=$link bluetooth=$bt" >>"$session_log"
 last_radios="$link/$bt"
+# INSERT_RADIO
+n_radio=0
+while [ ! -d "$R/run/fe-radio/private" ] && [ "$n_radio" -lt 20 ]; do sleep .05; n_radio=$((n_radio+1)); done
+radio_interfaces
 # The FIFO lives under a root-owned tmpfs directory. Its name cannot be
 # redirected by a guest, and the reader sees only headerless PCM.
 if "$BB" mkfifo -m 600 "$OE/playback" && chown 12000:12000 "$OE/playback"; then
@@ -45,6 +49,7 @@ while kill -0 "$DESK" 2>/dev/null; do
     power_tick=$(((power_tick + 1) % 10))
     if [ "$power_tick" = 1 ]; then
         snapshot
+        radio_interfaces
         if [ "$last_radios" != "$link/$bt" ]; then
             echo "OE_NET wlan=$link bluetooth=$bt" >>"$session_log"
             last_radios="$link/$bt"
@@ -83,6 +88,7 @@ while kill -0 "$DESK" 2>/dev/null; do
     sleep 1
 done
 wait "$DESK" || exit 3
+radio_stop
 # Relay only after a clean guest exit. The app has no access to the Android data tree.
 notify_oneos(){
     dir=$STAGE/data

@@ -39,8 +39,11 @@ def refresh_power():
 refresh_power()
 GLib.timeout_add_seconds(10,refresh_power)
 handoff=os.getenv('FE_NET','none')
-if handoff!='wifi':
+if handoff not in ('wifi','offline'):
     label({'private':'Private DNS active · no resolver shared','vpn':'VPN active · no resolver shared'}.get(handoff,'No validated Wi-Fi resolver available'))
+wireless=Gtk.Button(label='Wi-Fi & Bluetooth')
+wireless.connect('clicked',lambda *_:subprocess.Popen(['/usr/bin/python3','-I','-B','/tmp/fe-radio/wireless.py']))
+box.add(wireless)
 def saving(button):
     flag=run/'save-power'
     if button.get_active():flag.touch(exist_ok=True)
