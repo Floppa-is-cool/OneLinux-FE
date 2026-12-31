@@ -38,7 +38,7 @@
  $('label[for="prefPreview"] small').textContent='Boot animation and pictures • No root';
  $('label[for="prefSession"] small').textContent='Hardware report or OneLinux-FE logs';
  document.querySelectorAll('p,small,span').forEach(function(e){
-   if(!e.children.length)e.textContent=e.textContent.replace('OneLinux-FE 0.18','OneLinux-FE 0.20 RADV 1.6').replace('This switcher previews elementary OS and One UI 9 without restarting your device.','Independent Galaxy Tab S10 FE test build. Switching closes Android applications.');
+   if(!e.children.length)e.textContent=e.textContent.replace('OneLinux-FE 0.18','OneLinux-FE 0.20 RADV 1.7').replace('This switcher previews elementary OS and One UI 9 without restarting your device.','Independent Galaxy Tab S10 FE test build. Switching closes Android applications.');
  });
  const row=$('label[for="prefRate"]').cloneNode(true);
  row.htmlFor='feGpu';
@@ -48,7 +48,7 @@
  row.querySelector('.glyph').innerHTML='<svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM8 2v3m8-3v3M8 19v3m8-3v3M2 8h3m-3 8h3m14-8h3m-3 8h3"/></svg>';
  row.children[1].innerHTML='Select GPU renderer<small></small>';
  window.feRenderer=function(mode){
-   row.querySelector('small').textContent=['llvmpipe • Software','VirGL • Software fallback','RadeonSI • Next start only','RADV + Zink • Next start only'][mode];
+   row.querySelector('small').textContent=['llvmpipe • Software','VirGL • Software fallback','RadeonSI • Next start only','RADV 2.0.0 + Zink • Next start only','RADV 1.9.5 + Zink • Next start only'][mode];
  };
  row.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click();}});
  $('label[for="prefRate"]').after(row);

@@ -51,6 +51,7 @@ class LauncherActivity:EdgeToEdgeActivity(){
     }
     private fun rendererIndex()=when {
         GpuBridge.radvTrial(this) -> 3
+        GpuBridge.radvTrial(this,true) -> 4
         GpuBridge.nativeTrial(this) -> 2
         GpuBridge.enabled(this) -> 1
         else -> 0
@@ -61,7 +62,8 @@ class LauncherActivity:EdgeToEdgeActivity(){
     private fun rendererSetting(){
         DeviceGate.reason(this)?.let{notice("Unsupported tablet",it);return}
         val choices=arrayOf("llvmpipe · Software", "VirGL · Test and enable",
-            "RadeonSI · One desktop start", "RADV + Zink · One desktop start")
+            "RadeonSI · One desktop start", "RADV 2.0.0 + Zink · Experimental",
+            "RADV 1.9.5 + Zink · 1.6 fallback")
         AlertDialog.Builder(this).setTitle("Select GPU renderer")
             .setSingleChoiceItems(choices,rendererIndex()){dialog,index->
                 dialog.dismiss()
@@ -70,18 +72,21 @@ class LauncherActivity:EdgeToEdgeActivity(){
                     1 -> startActivity(Intent(this,HardwareActivity::class.java)
                         .putExtra("gpuTest","virgl"))
                     2 -> radeonSetting()
-                    3 -> radvSetting()
+                    3, 4 -> radvSetting(fallback=index==4)
                 }
             }.setNegativeButton("Cancel",null).show()
     }
-    private fun radvSetting(){
-        val armed=GpuBridge.radvTrial(this)
-        AlertDialog.Builder(this).setTitle(if(armed)"Disable RADV + Zink?" else "Start Pantheon with RADV + Zink?")
+    private fun radvSetting(fallback:Boolean){
+        val armed=GpuBridge.radvTrial(this,fallback)
+        val version=if(fallback)"1.9.5" else "2.0.0"
+        val warning=if(fallback)"This is the 1.6 driver. A freeze was reported on SM-X520."
+            else "This Linux driver has not been verified on SM-X520."
+        AlertDialog.Builder(this).setTitle(if(armed)"Disable RADV $version + Zink?" else "Start with RADV $version + Zink?")
             .setMessage(if(armed)"Use software for the next desktop start." else
-                "Experimental Xclipse 540 desktop. Save your work first. Stock RADV 1.9.5 has a reported freeze on this tablet. OneOS temporarily requests permissive SELinux. Startup checks can take a minute. A failed check ends the session. Do not retry a hang.")
+                "$warning Both drivers have a known synchronization risk. Save work before starting. OneOS temporarily requests permissive SELinux. Checks may take a minute. A failure ends the session. Do not retry a hang.")
             .setNegativeButton("Cancel",null)
             .setPositiveButton(if(armed)"Disable" else "Enable once"){_,_->
-                val ok=if(armed)GpuBridge.consume(this) else GpuBridge.armRadv(this)
+                val ok=if(armed)GpuBridge.consume(this) else GpuBridge.armRadv(this,fallback)
                 if(!ok)notice("Settings","Could not save your selection.")
                 syncRenderer()
             }.show()

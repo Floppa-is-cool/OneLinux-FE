@@ -44,7 +44,7 @@ orig=orig.replace('    launch)','''    launch)
         [ "$free" -ge 10485760 ] || die "Allow 10 GiB free for the overlay and temporary files"
         if [ "$cmd" = launch ]; then
         [ -f "$LSTAGE/user.env" ] && [ ! -L "$LSTAGE/user.env" ] || die "Missing options"
-        [ "$(grep -Ec '^ONEOS_GPU=(sw|virgl|radeonsi|zink)$' "$LSTAGE/user.env")" = 1 ] || die "Unexpected GPU mode"
+        [ "$(grep -Ec '^ONEOS_GPU=(sw|virgl|radeonsi|zink|zink2)$' "$LSTAGE/user.env")" = 1 ] || die "Unexpected GPU mode"
         while IFS= read -r line; do validate_user_env_line "$line"; done < "$LSTAGE/user.env"
         for required in ONEOS_SHARE=0 ONEOS_DE=pantheon; do grep -qx "$required" "$LSTAGE/user.env" || die "Unsupported guest options"; done
         fi
@@ -75,7 +75,7 @@ def hashes(data):
 current=hashes(manifest)
 update=Path('compat/upgrade.sh.in').read_text()
 legacy=[]
-for version in ('11','12','13','15','16','17','171','180','190','192','194','201','202','203','204','205','206','207','208'):
+for version in ('11','12','13','15','16','17','171','180','190','192','194','201','202','203','204','205','206','207','208','209'):
  b=Path('compat/v'+version+'.sha256').read_bytes()
  update=update.replace('@OLD'+version+'@',hashlib.sha256(b).hexdigest())
  prev=hashes(b.decode())
@@ -94,7 +94,7 @@ r=r.replace('cmd=${1:-}',Path('guards.sh.in').read_text()+update+'\ncmd=${1:-}')
 esac
 case "$cmd" in''',1)
 r=r.replace('    status)\n','    status)\n        if [ -e "$STAGE" ] || [ -L "$STAGE" ]; then own_stage; fi\n')
-r=r.replace('kde|omarchy|cosmic','pantheon').replace('auto|turnip|hybris|zink|sw','sw|virgl|radeonsi|zink').replace('ro|rw|0','0').replace('60|90|120','60|90')
+r=r.replace('kde|omarchy|cosmic','pantheon').replace('auto|turnip|hybris|zink|sw','sw|virgl|radeonsi|zink|zink2').replace('ro|rw|0','0').replace('60|90|120','60|90')
 r=r.replace('kwin)          target="$LOGDIR/kwin.log"','kwin)          target="$LOGDIR/display.log"')
 r=r.replace('gpu-choice)    target="$LOGDIR/gpu-choice.txt" ;;','gpu-choice)\n'+Path('gpu/session-report').read_text())
 assert 'gpu-choice.txt' not in r

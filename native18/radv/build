@@ -4,7 +4,7 @@ export ZIG_GLOBAL_CACHE_DIR=${ZIG_GLOBAL_CACHE_DIR:-/tmp/zig-cache}
 L=$ROOT/usr/lib/aarch64-linux-gnu
 out=$PWD/out
 mkdir -p "$out"
-echo "457b19ef3d26a7a8593b798697df6acec7fbaff5039cd6aff9f91c4801f8fef7  $ZIP" | sha256sum -c -
+echo "920c09dd89168ee51ca81251fc7ee86abac3b2732d957369d01b9b73135e2ff6  $ZIP" | sha256sum -c -
 unzip -jo "$ZIP" '*.so' '*.txt' '*.json' -d "$out"
 sed -i 's|/usr/lib/xclipse/|/tmp/radv/|' "$out"/radeon*.json
 bash x11/package "${ZINK_BUILD:?Run x11/build first}" "$out"
@@ -34,7 +34,10 @@ mkdir -p "$assets/out"
 cp run.sh "$assets/"
 cp out/SHA256SUMS "$assets/out/"
 while read -r hash file; do cp "out/$file" "$assets/out/"; done <out/SHA256SUMS
+# Keep the byte-identical desktop fallback from controller 1.6.
+echo "148e75d65b8e17cac049f9ad89a7840d5d0c69688e21f90ff593d05cb9ea6277  ../stage/linux/radv.payload" | sha256sum -c -
+echo "778d2f1ee8e2113e554b8fb8e4105563f3d587385ddcbd64cc1d7d03ca24af5b  out/libvulkan_radeon.so" | sha256sum -c -
 # A fixed, hash-pinned stage component for the desktop mount namespace.
-tar -C out --owner=0 --group=0 --mtime=@0 --mode=0644 -czf ../stage/linux/radv.payload \
+tar -C out --owner=0 --group=0 --mtime=@0 --mode=0644 -czf ../stage/linux/radv2.payload \
   "${xlibs[@]}" Mesa-X11.txt libvulkan_radeon.so radeon_xclipse_icd.aarch64.json NOTICE.txt README.txt meta.json \
   LICENSE live.NOTICE stage2_compute stage3_graphics stage4_zink live

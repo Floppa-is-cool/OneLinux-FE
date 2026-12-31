@@ -58,7 +58,7 @@ say "Linux guest ($ONEOS_DISTRO on ${DEVICE_ID:-x400}) starting in mount namespa
 # S10 FE compatibility path. Original switcher owns the Android lifecycle.
 set -eu
 [ "$DEVICE_ID" = x520 ] && [ "$ONEOS_DISTRO" = elementary ] && [ "$ONEOS_DE" = pantheon ] || exit 3
-{ [ "$ONEOS_GPU" = sw ] || [ "$ONEOS_GPU" = virgl ] || [ "$ONEOS_GPU" = radeonsi ] || [ "$ONEOS_GPU" = zink ]; } && [ "$ONEOS_SHARE" = 0 ] || exit 3
+{ [ "$ONEOS_GPU" = sw ] || [ "$ONEOS_GPU" = virgl ] || [ "$ONEOS_GPU" = radeonsi ] || [ "$ONEOS_GPU" = zink ] || [ "$ONEOS_GPU" = zink2 ]; } && [ "$ONEOS_SHARE" = 0 ] || exit 3
 case "$ONEOS_HZ" in 60|90) ;; *) exit 3;; esac
 [ -x "$R/usr/bin/gala" ] && [ -x "$R/opt/fe/bin/Xvfb" ] || exit 3
 [ "$(readlink /proc/self/ns/mnt)" != "$(readlink /proc/1/ns/mnt)" ] || exit 3
@@ -205,7 +205,7 @@ FE_GPU=0
 # Keep mount failures visible even before the guest supervisor can write a log.
 session_log="$D/logs/session-inner.log"
 [ ! -L "$session_log" ] || exit 3
-echo "OE_SESSION RADV 1.6 OneOS requested=$ONEOS_GPU" >"$session_log"
+echo "OE_SESSION RADV 1.7 OneOS requested=$ONEOS_GPU" >"$session_log"
 node_step(){ echo "OE_GPU $*" >>"$session_log"; }
 if [ "$ONEOS_GPU" = virgl ]; then
     if [ -f "$LSTAGE/fe-libs" ] && [ ! -L "$LSTAGE/fe-libs" ]; then
@@ -228,7 +228,7 @@ printf '%s\n' "$dbid" > "$R/run/oe-machine-id"
 chmod 444 "$R/run/oe-machine-id"
 [ -f "$R/etc/machine-id" ] && [ ! -L "$R/etc/machine-id" ] || exit 3
 "$BB" mount --bind "$R/run/oe-machine-id" "$R/etc/machine-id"
-if [ "$ONEOS_GPU" = radeonsi ] || [ "$ONEOS_GPU" = zink ]; then
+if [ "$ONEOS_GPU" = radeonsi ] || [ "$ONEOS_GPU" = zink ] || [ "$ONEOS_GPU" = zink2 ]; then
     node_step "checking SGPU host identity 226:128"
     [ -c /dev/dri/renderD128 ] && grep -qx DRIVER=sgpu /sys/class/drm/renderD128/device/uevent || exit 3
     # libdrm identifies render fds through sysfs before amdgpu initialization.
@@ -249,14 +249,17 @@ if [ "$ONEOS_GPU" = radeonsi ] || [ "$ONEOS_GPU" = zink ]; then
     node_step "SGPU metadata and device mounted"
     FE_GPU=2
 fi
-if [ "$ONEOS_GPU" = zink ]; then
+if [ "$ONEOS_GPU" = zink ] || [ "$ONEOS_GPU" = zink2 ]; then
     node_step "checking SGPU platform metadata"
     stage_sgpu_platform /sys "$R/sys"
     node_step "SGPU platform subsystem and uevent staged"
-    node_step "staging private RADV ICD for Zink"
+    case "$ONEOS_GPU" in
+        zink2) payload=radv2.payload; node_step "RADV 2.0.0 27c7d7c + Mesa 26.1 Zink" ;;
+        zink) payload=radv.payload; node_step "RADV 1.9.5 1fb017b + Mesa 26.1 Zink (1.6 fallback)" ;;
+    esac
     mkdir "$R/tmp/radv"
     chmod 755 "$R/tmp/radv"
-    "$BB" tar -xzf "$LSTAGE/radv.payload" -C "$R/tmp/radv" || exit 3
+    "$BB" tar -xzf "$LSTAGE/$payload" -C "$R/tmp/radv" || exit 3
     chmod 644 "$R/tmp/radv/"*
     chmod 755 "$R/tmp/radv/"stage* "$R/tmp/radv/live"
     FE_GPU=3

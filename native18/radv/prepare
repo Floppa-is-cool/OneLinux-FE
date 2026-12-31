@@ -13,7 +13,7 @@ fetch() {
   curl -fLSs "$1" -o "$2"
   echo "$3  $2" | sha256sum -c -
 }
-fetch https://github.com/JimVulkan/radv-xclipse/releases/download/v1.9.5/radv-xclipse-glibc-27.0.0-devel-1fb017b.zip driver.zip 457b19ef3d26a7a8593b798697df6acec7fbaff5039cd6aff9f91c4801f8fef7
+fetch https://github.com/JimVulkan/radv-xclipse/releases/download/v2.0.0/radv-xclipse-glibc-27.0.0-devel-27c7d7c.zip driver.zip 920c09dd89168ee51ca81251fc7ee86abac3b2732d957369d01b9b73135e2ff6
 deb=https://deb.debian.org/debian/pool/main
 fetch "$deb/g/glslang/glslang-tools_12.0.0-2_amd64.deb" gl.deb 28e8cd493ccc83a7e803c637b5d96536400583730f3a70e7cc1431fa1585f819
 fetch "$deb/x/xorgproto/x11proto-dev_2022.1-1_all.deb" proto.deb 3cab66a6591774188a568f9b54c4e7956f18da76e0e0fc4a779db5f6bcc3f148

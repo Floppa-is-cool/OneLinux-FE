@@ -1,26 +1,29 @@
-# OneLinux-FE 0.20 RADV 1.6 • SM-X520 desktop
+# OneLinux-FE 0.20 RADV 1.7 • SM-X520 desktop
 
-Full controller update for the Galaxy Tab S10 FE Wi-Fi, Android 17 X520XXUBDZJA. **Install over 1.5 and open Settings → Check setup → Update files.** Keep the existing 0.20 image and home. A fresh installation uses the same [ARM64 runtime](https://github.com/Floppa-is-cool/OneLinux-FE/releases/download/v0.20.0-alpha3/OneLinux-FE-0.20-arm64.raw).
+**Install over 1.6 and run Settings → Check setup → Update files.** Keep your installed 0.20 ARM64 image. This is the full experimental Pantheon controller for the Galaxy Tab S10 FE Wi-Fi, Android 17 X520XXUBDZJA. [Fresh-install image](https://github.com/Floppa-is-cool/OneLinux-FE/releases/download/v0.20.0-alpha3/OneLinux-FE-0.20-arm64.raw) · [Previous 1.6 release](https://github.com/Floppa-is-cool/OneLinux-FE/releases/tag/v0.20.0-radv1.6)
 
-## Changes from 1.5
+## Two drivers, one Zink stack
 
-The submitted SM-X520 log reached Gala, Wingpanel and the dock using RADV ARIEL and Zink. Both triangles passed. All 120 small live frames reached X11 and X4FB. This establishes a working GPU path but gives no full-desktop frame rate. The RADV and Mesa 26.1 Zink XImage payload is unchanged. The CPU still transfers images at 2304×1440. VirGL, llvmpipe and experimental RadeonSI remain selectable.
+In **Settings → Select GPU renderer**, choose a driver and press **Enable once**.
 
-* **Refresh rate** now reaches Xvfb and the X4FB publisher as well as the Android presenter. The publisher uses ARM64 NEON to compare pixels and skips writes to unchanged 64-byte blocks. It reduces polling when idle. Zink gives Gala a session-only default to skip window animations. The 90 Hz option is a request. Sustained FPS and physical refresh need tablet testing.
-* **Keyboard** opens a floating US-layout keyboard in the Pantheon session window. Tap a text field after opening it. One full physical keyboard attached before switching can also work if its Linux input device survives takeover. No exclusive grab or keystroke logging. Reconnects require a new session.
-* **Wi-Fi and Bluetooth** open One UI settings before launch. The desktop can reuse a surviving Wi-Fi link. A validated non-VPN WLAN with no active Private DNS supplies up to three IPv4 or IPv6 resolvers and Android's internet group to the unprivileged session. After startup the guest tries a DNS lookup for elementary.io. No exported Wi-Fi passwords, public fallback DNS, route changes or radio takeover. No independent Linux pairing or Wi-Fi reconnection. Android framework shutdown can drop either connection.
-* **Playback** uses the guest PipeWire, WirePlumber and PulseAudio compatibility server. A session FIFO feeds 48 kHz stereo PCM to Android AudioTrack. The bridge leaves system volume and Samsung routing alone. No microphone. Output can still be silent if the framework drops audio policy or routing.
+| Desktop choice | Private ARM64 glibc ICD | Session summary |
+| --- | --- | --- |
+| RADV 2.0.0 + Zink · Experimental | JimVulkan 27c7d7c | requested=zink2 |
+| RADV 1.9.5 + Zink · 1.6 fallback | Original 1.6 payload, 1fb017b | requested=zink |
 
-The guest startup scripts changed. The OneOS switch, temporary permissive SELinux transition, Android return and Samsung libraries are unchanged. The private ext4 fallback at /run/fe-home remains separate from /home/pantheon. Check OE_HOME before saving files. Temporary home contents disappear on exit.
+Only the chosen payload is extracted. The 1.6 option works inside this APK without an Android downgrade. An unused 1.6 selection keeps the older driver. A failed gate ends the session without trying another driver. The optional enforcing diagnostic tests 2.0.0. Software, VirGL and RadeonSI are unchanged.
 
-## Testing
+The [upstream release](https://github.com/JimVulkan/radv-xclipse/releases/tag/v2.0.0) reports Xclipse 540 improvements, fixes for shader corruption and event hangs, and a dual-source blending fix for missing text. Its A56 and Tab S10 FE+ results cover most changes. The author had not tested this glibc package on a phone. Neither those results nor host tests establish an SM-X520 FPS change. Upstream disabled VK_EXT_external_memory_host on Xclipse 540. The pinned Zink implementation treats the feature as optional.
 
-**Stock RADV v1.9.5 can freeze the tablet.** The separate [issue 51](https://github.com/JimVulkan/radv-xclipse/issues/51) synchronization patch is absent. Save work first. Stop after a failure or hang. OneOS requests system-wide permissive SELinux during takeover and attempts to restore enforcement on return.
+**Both drivers can freeze the tablet.** The three synchronization shortcuts from [issue 51](https://github.com/JimVulkan/radv-xclipse/issues/51) remain in both source revisions. No local synchronization patch is applied. Save work first and stop after any failure or hang. OneOS still requests temporary system-wide permissive SELinux during takeover and attempts to restore enforcement on return. No flashing or Samsung library replacement.
 
-1. Verify the SHA-256 files, install as primary user, then run **Settings → Check setup → Update files**. Stop on unknown or busy stages. Use only this controller with the updated stage. Verify a software desktop round trip first.
-2. Connect Wi-Fi and any keyboard in One UI. Select **Settings → Refresh rate → 90 Hz** and **Select GPU renderer → RADV + Zink → Enable once**. Start elementary OS. Startup checks still run before Gala. Most of the screen may stay black until the desktop appears.
-3. Keep Save power off. Move a window continuously and scroll the same local document for 20 seconds each. Compare with 60 Hz at the same resolution and brightness. Check touch, pen, typing, audio at low volume, a web page, Bluetooth connection, heat and stability. The desktop is fixed landscape. Automatic rotation remains unsupported.
-4. Choose **Switch to One UI**. Verify Android recovery and enforcing SELinux. Existing recovery shortcuts are both volume buttons for three seconds or, if frozen, Side and Volume Down for over seven seconds to force restart. Unsaved work may be lost.
-5. In **Last session → OneLinux-FE logs → Session summary**, check OE_SESSION RADV 1.6, OE_NET, OE_AUDIO, OE_INPUT, OE_FRAME and X520_TIMING. The publisher measures consecutive changes, resetting after 250 ms gaps. The presenter reports 120 changed-frame submission intervals including idle gaps, median, p95 and copy time. Use continuous motion and skip the first sample window. Neither metric measures physical scanout. A ready sink or submitted PCM does not establish audible output.
+## Tablet comparison
 
-Package code 34 uses the existing com.oneos.linux.x520.nativeport.radv1 debug signing identity. Certificate SHA-256 is f11f3fbc6dd2d04a1516bfc4ab16f450d7d2997114fef64cada764d3405d8a17. See [source and build instructions](https://github.com/Floppa-is-cool/OneLinux-FE/blob/v0.20.0-radv1.6/native18/radv/README.md).
+1. Verify SHA256SUMS. Use the same primary Android user. Install and update files as above. Stop if setup reports an unknown or busy stage. Verify a software desktop round trip first.
+2. Choose 90 Hz with Save power off. Hold 2304×1440, brightness, charge state and starting temperature constant. Use the same local document, application and scroll motion for both choices. Start each in a fresh session. The driver line must agree with the selection. Verify hardware Zink, both triangles, 120 live X11/X4FB swaps, GLX and the panel colors before comparing.
+3. Check text in GTK and Firefox where installed. Watch for missing glyphs, corruption and stalls. Scroll continuously for 30 seconds after warm-up. In **Last session → OneLinux-FE logs → Session summary**, keep the OE_GPU driver line, OE_FRAME and X520_TIMING. Compare steady-motion submit_fps, median_ms, p95_ms and cpu_copy_mean_ms over multiple complete 120-interval windows. Discard startup and idle windows. These are presenter submissions, not physical scanout. Fixed-resolution CPU image transfers can still limit performance.
+4. Return with **Switch to One UI**. Verify Android recovery and enforcing SELinux. Existing recovery shortcuts are both volume buttons for three seconds or, if frozen, Side and Volume Down for over seven seconds to force restart. Unsaved work may be lost.
+
+No changes to the 1.6 input, audio, home, networking, display presenter or Android return path. The earlier limitations still apply, including radio connections that may drop during takeover and fixed landscape orientation. No new device results are claimed.
+
+Controller package com.oneos.linux.x520.nativeport.radv1, version code 35. Debug certificate SHA-256 f11f3fbc6dd2d04a1516bfc4ab16f450d7d2997114fef64cada764d3405d8a17. [Source and build instructions](https://github.com/Floppa-is-cool/OneLinux-FE/blob/v0.20.0-radv1.7/native18/radv/README.md)

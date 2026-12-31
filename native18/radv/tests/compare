@@ -1,0 +1,34 @@
+#!/bin/bash
+# Non-root, CPU-only host. Both real ICDs use the same release image loader.
+# There is intentionally no Vulkan device. No timings are derived from QEMU.
+set -euo pipefail
+test "$(id -u)" != 0
+test ! -e /dev/dri/renderD128
+tmp=$(mktemp -d)
+L=$ROOT/usr/lib/aarch64-linux-gnu
+loader=(qemu-aarch64 -E LD_BIND_NOW=1 "$L/ld-linux-aarch64.so.1")
+export XDG_RUNTIME_DIR="$tmp" MESA_SHADER_CACHE_DISABLE=true
+unset VK_ICD_FILENAMES VK_ADD_DRIVER_FILES VK_INSTANCE_LAYERS LD_PRELOAD
+for variant in radv radv2; do
+    kit=$tmp/$variant
+    mkdir "$kit"
+    tar -xzf "stage/linux/$variant.payload" -C "$kit"
+    chmod +x "$kit/stage2_compute"
+    echo "Checking $variant"
+    sha256sum "$kit/libvulkan_radeon.so" "$kit/libgallium-26.1.0.so" | sed "s|$kit/||"
+    sed "s|/tmp/radv/|$kit/|" "$kit"/radeon*.json >"$kit/private.json"
+    export VK_DRIVER_FILES="$kit/private.json"
+    for file in libvulkan_radeon.so libgallium-26.1.0.so libEGL.so.1 libGL.so.1 libGLESv2.so.2 libGLESv1_CM.so.1; do
+        "${loader[@]}" --library-path "$kit:$L" --list "$kit/$file" >/dev/null
+    done
+    rc=0
+    VK_LOADER_DEBUG=driver timeout 45 "${loader[@]}" --library-path "$kit:$L" "$kit/stage2_compute" device >"$kit/probe" 2>&1 || rc=$?
+    test "$rc" = 1
+    grep -Fq "$kit/libvulkan_radeon.so" "$kit/probe"
+    grep -q 'FAIL no physical device (-3)' "$kit/probe"
+    echo "PASS resolved private GL stack and ICD, Vulkan instance created, stopped without SGPU"
+done
+for file in libgallium-26.1.0.so libEGL.so.1 libGL.so.1 libGLESv2.so.2 libGLESv1_CM.so.1 stage2_compute stage3_graphics stage4_zink live; do
+    cmp "$tmp/radv/$file" "$tmp/radv2/$file"
+done
+echo 'PASS identical Zink XImage, EGL, GLX, GLES and desktop probes'

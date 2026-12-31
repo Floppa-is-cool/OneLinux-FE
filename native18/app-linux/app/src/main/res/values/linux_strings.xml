@@ -9,7 +9,8 @@
     <string name="gpu_auto">Automatic (device profile default)</string>
     <string name="gpu_turnip">Turnip KGSL (Qualcomm Adreno)</string>
     <string name="gpu_hybris">libhybris (Mali / Adreno)</string>
-    <string name="gpu_zink">Venus / Zink</string>
+    <string name="gpu_zink">RADV 1.9.5 + Zink</string>
+    <string name="gpu_zink2">RADV 2.0.0 + Zink</string>
     <string name="gpu_sw">Software (llvmpipe)</string>
     <string name="status_root_error">Could not obtain root access (su exit=%1$d)</string>
     <string name="phase_decompressing">Decompressing image…</string>

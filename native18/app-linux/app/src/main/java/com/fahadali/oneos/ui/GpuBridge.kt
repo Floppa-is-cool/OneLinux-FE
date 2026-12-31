@@ -11,8 +11,10 @@ import java.util.concurrent.TimeUnit
 
 internal object GpuBridge {
     private const val KEY="virgl13"
-    fun radvTrial(c:Context)=c.prefs.getString("x540Trial",null)=="radv:"+stamp
-    fun armRadv(c:Context)=c.prefs.edit().putString("x540Trial","radv:"+stamp).remove(KEY).commit()
+    // Keep an unconsumed 1.6 trial on its original driver after an APK update.
+    private fun radvKey(fallback:Boolean)=(if(fallback)"radv:" else "radv2:")+stamp
+    fun radvTrial(c:Context,fallback:Boolean=false)=c.prefs.getString("x540Trial",null)==radvKey(fallback)
+    fun armRadv(c:Context,fallback:Boolean)=c.prefs.edit().putString("x540Trial",radvKey(fallback)).remove(KEY).commit()
     fun nativeTrial(c:Context)=c.prefs.getString("x540Trial",null)==stamp
     fun arm(c:Context)=c.prefs.edit().putString("x540Trial",stamp).remove(KEY).commit()
     fun consume(c:Context)=c.prefs.edit().remove("x540Trial").commit()

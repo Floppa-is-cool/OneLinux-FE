@@ -34,10 +34,10 @@ class HardwareActivity:EdgeToEdgeActivity(),SensorEventListener{
         DeviceGate.reason(this)?.let{notice("Unsupported tablet",it);return}
         val modes=listOf("device","compute","triangle","zink","x11")
         val labels=arrayOf("1 · Device only","2 · Upload, fences and compute","3 · Vulkan triangle","4 · Zink offscreen","5 · Zink X11 and X4FB")
-        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("RADV + Zink diagnostics")
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("RADV 2.0.0 + Zink diagnostics")
             .setItems(labels){_,index->
                 androidx.appcompat.app.AlertDialog.Builder(this).setTitle(labels[index])
-                    .setMessage("Save your work. Requires the installed 0.20 image and temporary root. Android stays active with SELinux enforcing. Includes preceding checks. Stock RADV 1.9.5 can freeze the tablet. Stop after any failure. This does not enable desktop acceleration.")
+                    .setMessage("Save your work. Requires the installed 0.20 image and temporary root. Android stays active with SELinux enforcing. Includes preceding checks. RADV 2.0.0 is experimental and can freeze the tablet. Stop after any failure. This does not enable desktop acceleration.")
                     .setNegativeButton("Cancel",null)
                     .setPositiveButton("Run once"){_,_->
                         testing=RadvDiagnostic.start(this,modes[index]){text->
@@ -48,7 +48,7 @@ class HardwareActivity:EdgeToEdgeActivity(),SensorEventListener{
                     }.show()
             }.show()
     }
-    private val testState get()=if(GpuBridge.radvTrial(this))"RADV + Zink • next start only" else if(GpuBridge.nativeTrial(this))"RadeonSI • next start only" else if(GpuBridge.enabled(this))"Try VirGL with verified fallback" else "Software only"
+    private val testState get()=if(GpuBridge.radvTrial(this))"RADV 2.0.0 + Zink • next start only" else if(GpuBridge.radvTrial(this,true))"RADV 1.9.5 + Zink • next start only" else if(GpuBridge.nativeTrial(this))"RadeonSI • next start only" else if(GpuBridge.enabled(this))"Try VirGL with verified fallback" else "Software only"
     private fun bridgeTest(){
         if(testing)return
         testing=true

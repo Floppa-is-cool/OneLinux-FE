@@ -9,6 +9,9 @@ class LinuxOptionsTest {
     check(opts.gpuMode==GpuMode.SW && !opts.lockscreenEnabled)
     check("ONEOS_GPU=zink\n" in opts.copy(gpuMode=GpuMode.ZINK).toUserEnv())
     check(GpuMode.fromEnv("zink")==GpuMode.ZINK)
+    check("ONEOS_GPU=zink2\n" in opts.copy(gpuMode=GpuMode.ZINK2).toUserEnv())
+    check(GpuMode.fromEnv("zink2")==GpuMode.ZINK2)
+    check(GpuMode.fromEnv("zink3")==GpuMode.SW)
     check("ONEOS_GPU=virgl\n" in opts.copy(gpuMode=GpuMode.VIRGL).toUserEnv())
     for(hz in listOf(60,90)){
         val v=opts.copy(refreshHz=hz)
